@@ -1,0 +1,4907 @@
+{
+  "monthKey": "2026-11",
+  "entries": [
+    {
+      "id": "nov_1",
+      "day": 1,
+      "code": "D400-H10-4M",
+      "name": "Cống D400-H10-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (đọc từ scan ngày 01)"
+    },
+    {
+      "id": "nov_2",
+      "day": 1,
+      "code": "D600-H30-2M",
+      "name": "Cống D600-H30-2M",
+      "diam": 600,
+      "length": 2,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (đọc từ scan ngày 01)"
+    },
+    {
+      "id": "nov_3",
+      "day": 1,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (đọc từ scan ngày 01)"
+    },
+    {
+      "id": "nov_4",
+      "day": 1,
+      "code": "D600-H30-4M",
+      "name": "Cống D600-H30-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (đọc từ scan ngày 01)"
+    },
+    {
+      "id": "nov_5",
+      "day": 1,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (đọc từ scan ngày 01)"
+    },
+    {
+      "id": "nov_6",
+      "day": 1,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (đọc từ scan ngày 01)"
+    },
+    {
+      "id": "nov_7",
+      "day": 2,
+      "code": "D1200-H30-2M",
+      "name": "Cống D1200-H30-2M",
+      "diam": 1200,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Trung · lưu ý dòng D600-H5-4M=4 có dấu ✕)"
+    },
+    {
+      "id": "nov_8",
+      "day": 2,
+      "code": "D400-H10-4M",
+      "name": "Cống D400-H10-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Trung · lưu ý dòng D600-H5-4M=4 có dấu ✕)"
+    },
+    {
+      "id": "nov_9",
+      "day": 2,
+      "code": "D600-H30-2M",
+      "name": "Cống D600-H30-2M",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Trung · lưu ý dòng D600-H5-4M=4 có dấu ✕)"
+    },
+    {
+      "id": "nov_10",
+      "day": 2,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 4,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Trung · lưu ý dòng D600-H5-4M=4 có dấu ✕)"
+    },
+    {
+      "id": "nov_11",
+      "day": 2,
+      "code": "D600-H30-4M",
+      "name": "Cống D600-H30-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Trung · lưu ý dòng D600-H5-4M=4 có dấu ✕)"
+    },
+    {
+      "id": "nov_12",
+      "day": 2,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Trung · lưu ý dòng D600-H5-4M=4 có dấu ✕)"
+    },
+    {
+      "id": "nov_13",
+      "day": 2,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 4,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Trung · lưu ý dòng D600-H5-4M=4 có dấu ✕)"
+    },
+    {
+      "id": "nov_14",
+      "day": 2,
+      "code": "D800-H30-4M",
+      "name": "Cống D800-H30-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Trung · lưu ý dòng D600-H5-4M=4 có dấu ✕)"
+    },
+    {
+      "id": "nov_15",
+      "day": 3,
+      "code": "D1200-H30-2M",
+      "name": "Cống D1200-H30-2M",
+      "diam": 1200,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (lưu ý chưa ký QĐ; D800-H30-4M=1 có dấu ✕*)"
+    },
+    {
+      "id": "nov_16",
+      "day": 3,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (lưu ý chưa ký QĐ; D800-H30-4M=1 có dấu ✕*)"
+    },
+    {
+      "id": "nov_17",
+      "day": 3,
+      "code": "D600-H10-4M",
+      "name": "Cống D600-H10-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (lưu ý chưa ký QĐ; D800-H30-4M=1 có dấu ✕*)"
+    },
+    {
+      "id": "nov_18",
+      "day": 3,
+      "code": "D600-H30-2M",
+      "name": "Cống D600-H30-2M",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (lưu ý chưa ký QĐ; D800-H30-4M=1 có dấu ✕*)"
+    },
+    {
+      "id": "nov_19",
+      "day": 3,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 4,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (lưu ý chưa ký QĐ; D800-H30-4M=1 có dấu ✕*)"
+    },
+    {
+      "id": "nov_20",
+      "day": 3,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (lưu ý chưa ký QĐ; D800-H30-4M=1 có dấu ✕*)"
+    },
+    {
+      "id": "nov_21",
+      "day": 3,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (lưu ý chưa ký QĐ; D800-H30-4M=1 có dấu ✕*)"
+    },
+    {
+      "id": "nov_22",
+      "day": 3,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (lưu ý chưa ký QĐ; D800-H30-4M=1 có dấu ✕*)"
+    },
+    {
+      "id": "nov_23",
+      "day": 3,
+      "code": "D800-H30-4M",
+      "name": "Cống D800-H30-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (lưu ý chưa ký QĐ; D800-H30-4M=1 có dấu ✕*)"
+    },
+    {
+      "id": "nov_24",
+      "day": 4,
+      "code": "D1200-H30-1M",
+      "name": "Cống D1200-H30-1M",
+      "diam": 1200,
+      "length": 1,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_25",
+      "day": 4,
+      "code": "D400-H30-3M",
+      "name": "Cống D400-H30-3M",
+      "diam": 400,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_26",
+      "day": 4,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_27",
+      "day": 4,
+      "code": "D600-H10-4M",
+      "name": "Cống D600-H10-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_28",
+      "day": 4,
+      "code": "D600-H30-2M",
+      "name": "Cống D600-H30-2M",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_29",
+      "day": 4,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 4,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_30",
+      "day": 4,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_31",
+      "day": 4,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_32",
+      "day": 4,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_33",
+      "day": 4,
+      "code": "D800-H30-4M",
+      "name": "Cống D800-H30-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_34",
+      "day": 5,
+      "code": "D1200-H30-2M",
+      "name": "Cống D1200-H30-2M",
+      "diam": 1200,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D600-H5-4M=3 đọc đối khớp Bravo)"
+    },
+    {
+      "id": "nov_35",
+      "day": 5,
+      "code": "D400-H30-3M",
+      "name": "Cống D400-H30-3M",
+      "diam": 400,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D600-H5-4M=3 đọc đối khớp Bravo)"
+    },
+    {
+      "id": "nov_36",
+      "day": 5,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D600-H5-4M=3 đọc đối khớp Bravo)"
+    },
+    {
+      "id": "nov_37",
+      "day": 5,
+      "code": "D600-H10-4M",
+      "name": "Cống D600-H10-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D600-H5-4M=3 đọc đối khớp Bravo)"
+    },
+    {
+      "id": "nov_38",
+      "day": 5,
+      "code": "D600-H30-2M",
+      "name": "Cống D600-H30-2M",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D600-H5-4M=3 đọc đối khớp Bravo)"
+    },
+    {
+      "id": "nov_39",
+      "day": 5,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 4,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D600-H5-4M=3 đọc đối khớp Bravo)"
+    },
+    {
+      "id": "nov_40",
+      "day": 5,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D600-H5-4M=3 đọc đối khớp Bravo)"
+    },
+    {
+      "id": "nov_41",
+      "day": 5,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D600-H5-4M=3 đọc đối khớp Bravo)"
+    },
+    {
+      "id": "nov_42",
+      "day": 5,
+      "code": "D800-H10-2M",
+      "name": "Cống D800-H10-2m",
+      "diam": 800,
+      "length": 2,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D600-H5-4M=3 đọc đối khớp Bravo)"
+    },
+    {
+      "id": "nov_43",
+      "day": 5,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D600-H5-4M=3 đọc đối khớp Bravo)"
+    },
+    {
+      "id": "nov_44",
+      "day": 5,
+      "code": "D800-H5-4M",
+      "name": "Cống D800-H5-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D600-H5-4M=3 đọc đối khớp Bravo)"
+    },
+    {
+      "id": "nov_45",
+      "day": 6,
+      "code": "D400-H30-3M",
+      "name": "Cống D400-H30-3M",
+      "diam": 400,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_46",
+      "day": 6,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_47",
+      "day": 6,
+      "code": "D600-H30-2M",
+      "name": "Cống D600-H30-2M",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_48",
+      "day": 6,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 4,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_49",
+      "day": 6,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_50",
+      "day": 6,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_51",
+      "day": 6,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_52",
+      "day": 6,
+      "code": "D800-H5-4M",
+      "name": "Cống D800-H5-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_53",
+      "day": 7,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_54",
+      "day": 7,
+      "code": "D600-H10-2M",
+      "name": "Cống D600-H10-2M",
+      "diam": 600,
+      "length": 2,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_55",
+      "day": 7,
+      "code": "D600-H30-2M",
+      "name": "Cống D600-H30-2M",
+      "diam": 600,
+      "length": 2,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_56",
+      "day": 7,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 4,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_57",
+      "day": 7,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_58",
+      "day": 7,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_59",
+      "day": 7,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_60",
+      "day": 7,
+      "code": "D800-H5-4M",
+      "name": "Cống D800-H5-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_61",
+      "day": 8,
+      "code": "D600-H10-2M",
+      "name": "Cống D600-H10-2M",
+      "diam": 600,
+      "length": 2,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w5",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lâm, Trung)"
+    },
+    {
+      "id": "nov_62",
+      "day": 8,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w5",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lâm, Trung)"
+    },
+    {
+      "id": "nov_63",
+      "day": 8,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w5",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lâm, Trung)"
+    },
+    {
+      "id": "nov_64",
+      "day": 8,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w5",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lâm, Trung)"
+    },
+    {
+      "id": "nov_65",
+      "day": 8,
+      "code": "D800-H30-4M",
+      "name": "Cống D800-H30-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w5",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lâm, Trung)"
+    },
+    {
+      "id": "nov_66",
+      "day": 9,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_67",
+      "day": 9,
+      "code": "D600-H10-2M",
+      "name": "Cống D600-H10-2M",
+      "diam": 600,
+      "length": 2,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_68",
+      "day": 9,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_69",
+      "day": 9,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_70",
+      "day": 9,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 9,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_71",
+      "day": 9,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_72",
+      "day": 9,
+      "code": "D800-H5-4M",
+      "name": "Cống D800-H5-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_73",
+      "day": 10,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC — tạm tính 6 công"
+    },
+    {
+      "id": "nov_74",
+      "day": 10,
+      "code": "D600-H10-1M",
+      "name": "Cống D600-H10-1M",
+      "diam": 600,
+      "length": 1,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC — tạm tính 6 công"
+    },
+    {
+      "id": "nov_75",
+      "day": 10,
+      "code": "D600-H10-4M",
+      "name": "Cống D600-H10-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC — tạm tính 6 công"
+    },
+    {
+      "id": "nov_76",
+      "day": 10,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC — tạm tính 6 công"
+    },
+    {
+      "id": "nov_77",
+      "day": 10,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC — tạm tính 6 công"
+    },
+    {
+      "id": "nov_78",
+      "day": 10,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC — tạm tính 6 công"
+    },
+    {
+      "id": "nov_79",
+      "day": 10,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC — tạm tính 6 công"
+    },
+    {
+      "id": "nov_80",
+      "day": 10,
+      "code": "D800-H5-4M",
+      "name": "Cống D800-H5-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC — tạm tính 6 công"
+    },
+    {
+      "id": "nov_81",
+      "day": 11,
+      "code": "D1000-H10-3M",
+      "name": "Cống D1000-H10-3M",
+      "diam": 1000,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC + D600-H10-4M giống số 8 (Bravo=3)"
+    },
+    {
+      "id": "nov_82",
+      "day": 11,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC + D600-H10-4M giống số 8 (Bravo=3)"
+    },
+    {
+      "id": "nov_83",
+      "day": 11,
+      "code": "D600-H10-4M",
+      "name": "Cống D600-H10-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC + D600-H10-4M giống số 8 (Bravo=3)"
+    },
+    {
+      "id": "nov_84",
+      "day": 11,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC + D600-H10-4M giống số 8 (Bravo=3)"
+    },
+    {
+      "id": "nov_85",
+      "day": 11,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC + D600-H10-4M giống số 8 (Bravo=3)"
+    },
+    {
+      "id": "nov_86",
+      "day": 11,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 7,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC + D600-H10-4M giống số 8 (Bravo=3)"
+    },
+    {
+      "id": "nov_87",
+      "day": 11,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC + D600-H10-4M giống số 8 (Bravo=3)"
+    },
+    {
+      "id": "nov_88",
+      "day": 11,
+      "code": "D800-H5-4M",
+      "name": "Cống D800-H5-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC + D600-H10-4M giống số 8 (Bravo=3)"
+    },
+    {
+      "id": "nov_89",
+      "day": 12,
+      "code": "D1000-H10-3M",
+      "name": "Cống D1000-H10-3M",
+      "diam": 1000,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC — tạm tính 6 công"
+    },
+    {
+      "id": "nov_90",
+      "day": 12,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC — tạm tính 6 công"
+    },
+    {
+      "id": "nov_91",
+      "day": 12,
+      "code": "D600-H10-4M",
+      "name": "Cống D600-H10-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC — tạm tính 6 công"
+    },
+    {
+      "id": "nov_92",
+      "day": 12,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC — tạm tính 6 công"
+    },
+    {
+      "id": "nov_93",
+      "day": 12,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC — tạm tính 6 công"
+    },
+    {
+      "id": "nov_94",
+      "day": 12,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 7,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC — tạm tính 6 công"
+    },
+    {
+      "id": "nov_95",
+      "day": 12,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC — tạm tính 6 công"
+    },
+    {
+      "id": "nov_96",
+      "day": 12,
+      "code": "D800-H5-4M",
+      "name": "Cống D800-H5-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "CẢNH BÁO: Tờ scan trống tên NC — tạm tính 6 công"
+    },
+    {
+      "id": "nov_97",
+      "day": 13,
+      "code": "D1000-H10-3M",
+      "name": "Cống D1000-H10-3M",
+      "diam": 1000,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_98",
+      "day": 13,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_99",
+      "day": 13,
+      "code": "D600-C-4M",
+      "name": "Cống D600-C-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 8,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_100",
+      "day": 13,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 4,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_101",
+      "day": 13,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_102",
+      "day": 13,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_103",
+      "day": 14,
+      "code": "D1000-H10-3M",
+      "name": "Cống D1000-H10-3M",
+      "diam": 1000,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lâm, Lộc)"
+    },
+    {
+      "id": "nov_104",
+      "day": 14,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lâm, Lộc)"
+    },
+    {
+      "id": "nov_105",
+      "day": 14,
+      "code": "D600-C-4M",
+      "name": "Cống D600-C-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lâm, Lộc)"
+    },
+    {
+      "id": "nov_106",
+      "day": 14,
+      "code": "D600-H10-4M",
+      "name": "Cống D600-H10-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lâm, Lộc)"
+    },
+    {
+      "id": "nov_107",
+      "day": 14,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lâm, Lộc)"
+    },
+    {
+      "id": "nov_108",
+      "day": 14,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lâm, Lộc)"
+    },
+    {
+      "id": "nov_109",
+      "day": 14,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 7,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lâm, Lộc)"
+    },
+    {
+      "id": "nov_110",
+      "day": 14,
+      "code": "D800-H5-4M",
+      "name": "Cống D800-H5-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lâm, Lộc)"
+    },
+    {
+      "id": "nov_111",
+      "day": 15,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D600-H10-4M scan=5 vs Bravo=3)"
+    },
+    {
+      "id": "nov_112",
+      "day": 15,
+      "code": "D600-H10-4M",
+      "name": "Cống D600-H10-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D600-H10-4M scan=5 vs Bravo=3)"
+    },
+    {
+      "id": "nov_113",
+      "day": 15,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D600-H10-4M scan=5 vs Bravo=3)"
+    },
+    {
+      "id": "nov_114",
+      "day": 15,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D600-H10-4M scan=5 vs Bravo=3)"
+    },
+    {
+      "id": "nov_115",
+      "day": 15,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 7,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D600-H10-4M scan=5 vs Bravo=3)"
+    },
+    {
+      "id": "nov_116",
+      "day": 16,
+      "code": "D1000-H10-3M",
+      "name": "Cống D1000-H10-3M",
+      "diam": 1000,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Nhóm dưới/phải (5 công · Vắng Lộc)"
+    },
+    {
+      "id": "nov_117",
+      "day": 16,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Nhóm dưới/phải (5 công · Vắng Lộc)"
+    },
+    {
+      "id": "nov_118",
+      "day": 16,
+      "code": "D600-H10-4M",
+      "name": "Cống D600-H10-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 7,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Nhóm trên ngoặc } (6 công)"
+    },
+    {
+      "id": "nov_119",
+      "day": 16,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Nhóm trên ngoặc } (6 công)"
+    },
+    {
+      "id": "nov_120",
+      "day": 16,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Nhóm dưới ngoặc } (5 công · Vắng Lộc)"
+    },
+    {
+      "id": "nov_121",
+      "day": 16,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Nhóm trên ngoặc } (6 công)"
+    },
+    {
+      "id": "nov_122",
+      "day": 16,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Nhóm dưới ngoặc } (5 công · Vắng Lộc)"
+    },
+    {
+      "id": "nov_123",
+      "day": 16,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Nhóm trên ngoặc } (6 công)"
+    },
+    {
+      "id": "nov_124",
+      "day": 16,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Nhóm dưới/phải (5 công · Vắng Lộc)"
+    },
+    {
+      "id": "nov_125",
+      "day": 16,
+      "code": "D800-H5-4M",
+      "name": "Cống D800-H5-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Nhóm dưới/phải (5 công · Vắng Lộc)"
+    },
+    {
+      "id": "nov_126",
+      "day": 17,
+      "code": "D1000-H10-3M",
+      "name": "Cống D1000-H10-3M",
+      "diam": 1000,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lộc, Nhơn)"
+    },
+    {
+      "id": "nov_127",
+      "day": 17,
+      "code": "D600-H10-4M",
+      "name": "Cống D600-H10-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 7,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lộc, Nhơn)"
+    },
+    {
+      "id": "nov_128",
+      "day": 17,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 4,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lộc, Nhơn)"
+    },
+    {
+      "id": "nov_129",
+      "day": 17,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lộc, Nhơn)"
+    },
+    {
+      "id": "nov_130",
+      "day": 17,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lộc, Nhơn)"
+    },
+    {
+      "id": "nov_131",
+      "day": 17,
+      "code": "D800-H5-4M",
+      "name": "Cống D800-H5-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lộc, Nhơn)"
+    },
+    {
+      "id": "nov_132",
+      "day": 18,
+      "code": "D1000-H10-3M",
+      "name": "Cống D1000-H10-3M",
+      "diam": 1000,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lộc)"
+    },
+    {
+      "id": "nov_133",
+      "day": 18,
+      "code": "D1500-H30-3M",
+      "name": "Cống D1500-H30-3M",
+      "diam": 1500,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lộc)"
+    },
+    {
+      "id": "nov_134",
+      "day": 18,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lộc)"
+    },
+    {
+      "id": "nov_135",
+      "day": 18,
+      "code": "D600-H10-4M",
+      "name": "Cống D600-H10-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 7,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lộc)"
+    },
+    {
+      "id": "nov_136",
+      "day": 18,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 4,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lộc)"
+    },
+    {
+      "id": "nov_137",
+      "day": 18,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lộc)"
+    },
+    {
+      "id": "nov_138",
+      "day": 18,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lộc)"
+    },
+    {
+      "id": "nov_139",
+      "day": 18,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lộc)"
+    },
+    {
+      "id": "nov_140",
+      "day": 18,
+      "code": "D800-H5-4M",
+      "name": "Cống D800-H5-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lộc)"
+    },
+    {
+      "id": "nov_141",
+      "day": 19,
+      "code": "D1000-H10-3M",
+      "name": "Cống D1000-H10-3M",
+      "diam": 1000,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan ghi 4M dấu ✕ vs Bravo 3M)"
+    },
+    {
+      "id": "nov_142",
+      "day": 19,
+      "code": "D1500-H30-3M",
+      "name": "Cống D1500-H30-3M",
+      "diam": 1500,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan ghi 4M dấu ✕ vs Bravo 3M)"
+    },
+    {
+      "id": "nov_143",
+      "day": 19,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan ghi 4M dấu ✕ vs Bravo 3M)"
+    },
+    {
+      "id": "nov_144",
+      "day": 19,
+      "code": "D600-H10-4M",
+      "name": "Cống D600-H10-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 7,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan ghi 4M dấu ✕ vs Bravo 3M)"
+    },
+    {
+      "id": "nov_145",
+      "day": 19,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan ghi 4M dấu ✕ vs Bravo 3M)"
+    },
+    {
+      "id": "nov_146",
+      "day": 19,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan ghi 4M dấu ✕ vs Bravo 3M)"
+    },
+    {
+      "id": "nov_147",
+      "day": 19,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan ghi 4M dấu ✕ vs Bravo 3M)"
+    },
+    {
+      "id": "nov_148",
+      "day": 19,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan ghi 4M dấu ✕ vs Bravo 3M)"
+    },
+    {
+      "id": "nov_149",
+      "day": 19,
+      "code": "D800-H5-4M",
+      "name": "Cống D800-H5-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan ghi 4M dấu ✕ vs Bravo 3M)"
+    },
+    {
+      "id": "nov_150",
+      "day": 20,
+      "code": "D1000-H10-3M",
+      "name": "Cống D1000-H10-3M",
+      "diam": 1000,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_151",
+      "day": 20,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_152",
+      "day": 20,
+      "code": "D600-H10-4M",
+      "name": "Cống D600-H10-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_153",
+      "day": 20,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_154",
+      "day": 20,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_155",
+      "day": 20,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_156",
+      "day": 20,
+      "code": "D800-H30-4M",
+      "name": "Cống D800-H30-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_157",
+      "day": 20,
+      "code": "D800-H5-4M",
+      "name": "Cống D800-H5-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_158",
+      "day": 21,
+      "code": "D1000-H10-3M",
+      "name": "Cống D1000-H10-3M",
+      "diam": 1000,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_159",
+      "day": 21,
+      "code": "D1000-H10-4M",
+      "name": "Cống D1000-H10-4M",
+      "diam": 1000,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_160",
+      "day": 21,
+      "code": "D1500-H30-3M",
+      "name": "Cống D1500-H30-3M",
+      "diam": 1500,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_161",
+      "day": 21,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_162",
+      "day": 21,
+      "code": "D600-H10-4M",
+      "name": "Cống D600-H10-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 5,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_163",
+      "day": 21,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_164",
+      "day": 21,
+      "code": "D600-H5-2M-KA",
+      "name": "Cống D600-H5-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_165",
+      "day": 21,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_166",
+      "day": 21,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_167",
+      "day": 21,
+      "code": "D800-H30-4M",
+      "name": "Cống D800-H30-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 4,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_168",
+      "day": 22,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_169",
+      "day": 22,
+      "code": "D600-H10-4M",
+      "name": "Cống D600-H10-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 5,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_170",
+      "day": 22,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_171",
+      "day": 22,
+      "code": "D600-H5-2M-KA",
+      "name": "Cống D600-H5-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_172",
+      "day": 22,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_173",
+      "day": 22,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_174",
+      "day": 23,
+      "code": "D400-H30-4M",
+      "name": "Cống D400-H30-4M",
+      "diam": 400,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_175",
+      "day": 23,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_176",
+      "day": 23,
+      "code": "D600-H5-2M-KA",
+      "name": "Cống D600-H5-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_177",
+      "day": 23,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_178",
+      "day": 23,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_179",
+      "day": 25,
+      "code": "D1000-H10-3M",
+      "name": "Cống D1000-H10-3M",
+      "diam": 1000,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5"
+      ],
+      "note": "5 công (Vắng Nghĩa)"
+    },
+    {
+      "id": "nov_180",
+      "day": 25,
+      "code": "D1000-H10-4M",
+      "name": "Cống D1000-H10-4M",
+      "diam": 1000,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5"
+      ],
+      "note": "5 công (Vắng Nghĩa)"
+    },
+    {
+      "id": "nov_181",
+      "day": 25,
+      "code": "D1500-H30-3M",
+      "name": "Cống D1500-H30-3M",
+      "diam": 1500,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5"
+      ],
+      "note": "5 công (Vắng Nghĩa)"
+    },
+    {
+      "id": "nov_182",
+      "day": 25,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5"
+      ],
+      "note": "5 công (Vắng Nghĩa)"
+    },
+    {
+      "id": "nov_183",
+      "day": 25,
+      "code": "D600-H5-2M-KA",
+      "name": "Cống D600-H5-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5"
+      ],
+      "note": "5 công (Vắng Nghĩa)"
+    },
+    {
+      "id": "nov_184",
+      "day": 25,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5"
+      ],
+      "note": "5 công (Vắng Nghĩa)"
+    },
+    {
+      "id": "nov_185",
+      "day": 25,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5"
+      ],
+      "note": "5 công (Vắng Nghĩa)"
+    },
+    {
+      "id": "nov_186",
+      "day": 25,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5"
+      ],
+      "note": "5 công (Vắng Nghĩa)"
+    },
+    {
+      "id": "nov_187",
+      "day": 25,
+      "code": "D800-H30-4M",
+      "name": "Cống D800-H30-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5"
+      ],
+      "note": "5 công (Vắng Nghĩa)"
+    },
+    {
+      "id": "nov_188",
+      "day": 26,
+      "code": "D1000-H10-3M",
+      "name": "Cống D1000-H10-3M",
+      "diam": 1000,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan giống 4M vs Bravo 3M)"
+    },
+    {
+      "id": "nov_189",
+      "day": 26,
+      "code": "D1000-H10-4M",
+      "name": "Cống D1000-H10-4M",
+      "diam": 1000,
+      "length": 4,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan giống 4M vs Bravo 3M)"
+    },
+    {
+      "id": "nov_190",
+      "day": 26,
+      "code": "D1000-H5-2MKDA",
+      "name": "Cống D1000-H5-2M Không đầu âm",
+      "diam": 1000,
+      "length": 2,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan giống 4M vs Bravo 3M)"
+    },
+    {
+      "id": "nov_191",
+      "day": 26,
+      "code": "D1500-H30-3M",
+      "name": "Cống D1500-H30-3M",
+      "diam": 1500,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan giống 4M vs Bravo 3M)"
+    },
+    {
+      "id": "nov_192",
+      "day": 26,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan giống 4M vs Bravo 3M)"
+    },
+    {
+      "id": "nov_193",
+      "day": 26,
+      "code": "D600-H5-2M-KA",
+      "name": "Cống D600-H5-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan giống 4M vs Bravo 3M)"
+    },
+    {
+      "id": "nov_194",
+      "day": 26,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan giống 4M vs Bravo 3M)"
+    },
+    {
+      "id": "nov_195",
+      "day": 26,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan giống 4M vs Bravo 3M)"
+    },
+    {
+      "id": "nov_196",
+      "day": 26,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan giống 4M vs Bravo 3M)"
+    },
+    {
+      "id": "nov_197",
+      "day": 26,
+      "code": "D800-H30-4M",
+      "name": "Cống D800-H30-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (D1500 scan giống 4M vs Bravo 3M)"
+    },
+    {
+      "id": "nov_198",
+      "day": 27,
+      "code": "D1000-H10-3M",
+      "name": "Cống D1000-H10-3M",
+      "diam": 1000,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_199",
+      "day": 27,
+      "code": "D1000-H10-4M",
+      "name": "Cống D1000-H10-4M",
+      "diam": 1000,
+      "length": 4,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_200",
+      "day": 27,
+      "code": "D1000-H5-2MKDA",
+      "name": "Cống D1000-H5-2M Không đầu âm",
+      "diam": 1000,
+      "length": 2,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_201",
+      "day": 27,
+      "code": "D1500-H30-3M",
+      "name": "Cống D1500-H30-3M",
+      "diam": 1500,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_202",
+      "day": 27,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_203",
+      "day": 27,
+      "code": "D600-H5-2M-KA",
+      "name": "Cống D600-H5-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_204",
+      "day": 27,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_205",
+      "day": 27,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 5,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_206",
+      "day": 27,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_207",
+      "day": 27,
+      "code": "D800-H30-4M",
+      "name": "Cống D800-H30-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công"
+    },
+    {
+      "id": "nov_208",
+      "day": 28,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 4,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (Chưa ký Quản đốc)"
+    },
+    {
+      "id": "nov_209",
+      "day": 28,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (Chưa ký Quản đốc)"
+    },
+    {
+      "id": "nov_210",
+      "day": 28,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (Chưa ký Quản đốc)"
+    },
+    {
+      "id": "nov_211",
+      "day": 28,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5",
+        "w6"
+      ],
+      "note": "Đủ 6 công (Chưa ký Quản đốc)"
+    },
+    {
+      "id": "nov_212",
+      "day": 29,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 4,
+      "workerIds": [
+        "w2",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lâm, Lực)"
+    },
+    {
+      "id": "nov_213",
+      "day": 29,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 2,
+      "workerIds": [
+        "w2",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lâm, Lực)"
+    },
+    {
+      "id": "nov_214",
+      "day": 29,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 6,
+      "workerIds": [
+        "w2",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "4 công (Vắng Lâm, Lực)"
+    },
+    {
+      "id": "nov_215",
+      "day": 30,
+      "code": "D1000-H30-4M",
+      "name": "Cống D1000-H30-4M",
+      "diam": 1000,
+      "length": 4,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lâm)"
+    },
+    {
+      "id": "nov_216",
+      "day": 30,
+      "code": "D1500-H30-3M",
+      "name": "Cống D1500-H30-3M",
+      "diam": 1500,
+      "length": 3,
+      "qty": 1,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lâm)"
+    },
+    {
+      "id": "nov_217",
+      "day": 30,
+      "code": "D600-H30-2M-KA",
+      "name": "Cống D600-H30-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lâm)"
+    },
+    {
+      "id": "nov_218",
+      "day": 30,
+      "code": "D600-H5-2M-KA",
+      "name": "Cống D600-H5-2m không đầu âm",
+      "diam": 600,
+      "length": 2,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lâm)"
+    },
+    {
+      "id": "nov_219",
+      "day": 30,
+      "code": "D600-H5-3M-KA",
+      "name": "Cống D600-H5-3m không đầu âm",
+      "diam": 600,
+      "length": 3,
+      "qty": 2,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lâm)"
+    },
+    {
+      "id": "nov_220",
+      "day": 30,
+      "code": "D600-H5-4M",
+      "name": "Cống D600-H5-4M",
+      "diam": 600,
+      "length": 4,
+      "qty": 4,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lâm)"
+    },
+    {
+      "id": "nov_221",
+      "day": 30,
+      "code": "D800-H30-1M",
+      "name": "Cống D800-H30-1m",
+      "diam": 800,
+      "length": 1,
+      "qty": 6,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lâm)"
+    },
+    {
+      "id": "nov_222",
+      "day": 30,
+      "code": "D800-H5-4M",
+      "name": "Cống D800-H5-4M",
+      "diam": 800,
+      "length": 4,
+      "qty": 3,
+      "workerIds": [
+        "w1",
+        "w2",
+        "w3",
+        "w5",
+        "w6"
+      ],
+      "note": "5 công (Vắng Lâm)"
+    }
+  ],
+  "approvals": {
+    "1": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-01T17:30:00.000Z",
+      "note": ""
+    },
+    "2": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-02T17:30:00.000Z",
+      "note": ""
+    },
+    "3": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-03T17:30:00.000Z",
+      "note": ""
+    },
+    "4": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-04T17:30:00.000Z",
+      "note": ""
+    },
+    "5": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-05T17:30:00.000Z",
+      "note": ""
+    },
+    "6": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-06T17:30:00.000Z",
+      "note": ""
+    },
+    "7": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-07T17:30:00.000Z",
+      "note": ""
+    },
+    "8": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-08T17:30:00.000Z",
+      "note": ""
+    },
+    "9": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-09T17:30:00.000Z",
+      "note": ""
+    },
+    "10": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-10T17:30:00.000Z",
+      "note": ""
+    },
+    "11": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-11T17:30:00.000Z",
+      "note": ""
+    },
+    "12": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-12T17:30:00.000Z",
+      "note": ""
+    },
+    "13": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-13T17:30:00.000Z",
+      "note": ""
+    },
+    "14": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-14T17:30:00.000Z",
+      "note": ""
+    },
+    "15": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-15T17:30:00.000Z",
+      "note": ""
+    },
+    "16": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-16T17:30:00.000Z",
+      "note": ""
+    },
+    "17": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-17T17:30:00.000Z",
+      "note": ""
+    },
+    "18": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-18T17:30:00.000Z",
+      "note": ""
+    },
+    "19": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-19T17:30:00.000Z",
+      "note": ""
+    },
+    "20": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-20T17:30:00.000Z",
+      "note": ""
+    },
+    "21": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-21T17:30:00.000Z",
+      "note": ""
+    },
+    "22": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-22T17:30:00.000Z",
+      "note": ""
+    },
+    "23": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-23T17:30:00.000Z",
+      "note": ""
+    },
+    "25": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-25T17:30:00.000Z",
+      "note": ""
+    },
+    "26": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-26T17:30:00.000Z",
+      "note": ""
+    },
+    "27": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-27T17:30:00.000Z",
+      "note": ""
+    },
+    "28": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-28T17:30:00.000Z",
+      "note": ""
+    },
+    "29": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-29T17:30:00.000Z",
+      "note": ""
+    },
+    "30": {
+      "status": "approved",
+      "by": "QC - Anh Quý",
+      "at": "2026-11-30T17:30:00.000Z",
+      "note": ""
+    }
+  },
+  "auditLogs": [
+    {
+      "id": "log_nov_in_30",
+      "timestamp": "2026-11-30T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 30,
+      "targetCode": "8 mã",
+      "summary": "Nhập từ scan ngày 30: 26 cái (67 m)",
+      "beforeText": "Chưa có",
+      "afterText": "26 cái · 67 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_30",
+      "timestamp": "2026-11-30T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 30,
+      "targetCode": "N30",
+      "summary": "QC phê duyệt khóa sổ (Ngày 30)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_29",
+      "timestamp": "2026-11-29T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 29,
+      "targetCode": "3 mã",
+      "summary": "Nhập từ scan ngày 29: 12 cái (38 m)",
+      "beforeText": "Chưa có",
+      "afterText": "12 cái · 38 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_29",
+      "timestamp": "2026-11-29T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 29,
+      "targetCode": "N29",
+      "summary": "QC phê duyệt khóa sổ (Ngày 29)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_28",
+      "timestamp": "2026-11-28T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 28,
+      "targetCode": "4 mã",
+      "summary": "Nhập từ scan ngày 28: 10 cái (21 m)",
+      "beforeText": "Chưa có",
+      "afterText": "10 cái · 21 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_28",
+      "timestamp": "2026-11-28T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 28,
+      "targetCode": "N28",
+      "summary": "QC phê duyệt khóa sổ (Ngày 28)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_27",
+      "timestamp": "2026-11-27T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 27,
+      "targetCode": "10 mã",
+      "summary": "Nhập từ scan ngày 27: 26 cái (64 m)",
+      "beforeText": "Chưa có",
+      "afterText": "26 cái · 64 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_27",
+      "timestamp": "2026-11-27T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 27,
+      "targetCode": "N27",
+      "summary": "QC phê duyệt khóa sổ (Ngày 27)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_26",
+      "timestamp": "2026-11-26T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 26,
+      "targetCode": "10 mã",
+      "summary": "Nhập từ scan ngày 26: 26 cái (64 m)",
+      "beforeText": "Chưa có",
+      "afterText": "26 cái · 64 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_26",
+      "timestamp": "2026-11-26T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 26,
+      "targetCode": "N26",
+      "summary": "QC phê duyệt khóa sổ (Ngày 26)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_25",
+      "timestamp": "2026-11-25T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 25,
+      "targetCode": "9 mã",
+      "summary": "Nhập từ scan ngày 25: 26 cái (66 m)",
+      "beforeText": "Chưa có",
+      "afterText": "26 cái · 66 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_25",
+      "timestamp": "2026-11-25T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 25,
+      "targetCode": "N25",
+      "summary": "QC phê duyệt khóa sổ (Ngày 25)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_23",
+      "timestamp": "2026-11-23T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 23,
+      "targetCode": "5 mã",
+      "summary": "Nhập từ scan ngày 23: 14 cái (47 m)",
+      "beforeText": "Chưa có",
+      "afterText": "14 cái · 47 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_23",
+      "timestamp": "2026-11-23T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 23,
+      "targetCode": "N23",
+      "summary": "QC phê duyệt khóa sổ (Ngày 23)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_22",
+      "timestamp": "2026-11-22T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 22,
+      "targetCode": "6 mã",
+      "summary": "Nhập từ scan ngày 22: 15 cái (51 m)",
+      "beforeText": "Chưa có",
+      "afterText": "15 cái · 51 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_22",
+      "timestamp": "2026-11-22T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 22,
+      "targetCode": "N22",
+      "summary": "QC phê duyệt khóa sổ (Ngày 22)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_21",
+      "timestamp": "2026-11-21T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 21,
+      "targetCode": "10 mã",
+      "summary": "Nhập từ scan ngày 21: 23 cái (81 m)",
+      "beforeText": "Chưa có",
+      "afterText": "23 cái · 81 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_21",
+      "timestamp": "2026-11-21T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 21,
+      "targetCode": "N21",
+      "summary": "QC phê duyệt khóa sổ (Ngày 21)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_20",
+      "timestamp": "2026-11-20T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 20,
+      "targetCode": "8 mã",
+      "summary": "Nhập từ scan ngày 20: 15 cái (50 m)",
+      "beforeText": "Chưa có",
+      "afterText": "15 cái · 50 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_20",
+      "timestamp": "2026-11-20T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 20,
+      "targetCode": "N20",
+      "summary": "QC phê duyệt khóa sổ (Ngày 20)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_19",
+      "timestamp": "2026-11-19T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 19,
+      "targetCode": "9 mã",
+      "summary": "Nhập từ scan ngày 19: 21 cái (72 m)",
+      "beforeText": "Chưa có",
+      "afterText": "21 cái · 72 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_19",
+      "timestamp": "2026-11-19T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 19,
+      "targetCode": "N19",
+      "summary": "QC phê duyệt khóa sổ (Ngày 19)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_18",
+      "timestamp": "2026-11-18T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 18,
+      "targetCode": "9 mã",
+      "summary": "Nhập từ scan ngày 18: 26 cái (85 m)",
+      "beforeText": "Chưa có",
+      "afterText": "26 cái · 85 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_18",
+      "timestamp": "2026-11-18T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 18,
+      "targetCode": "N18",
+      "summary": "QC phê duyệt khóa sổ (Ngày 18)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_17",
+      "timestamp": "2026-11-17T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 17,
+      "targetCode": "6 mã",
+      "summary": "Nhập từ scan ngày 17: 23 cái (77 m)",
+      "beforeText": "Chưa có",
+      "afterText": "23 cái · 77 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_17",
+      "timestamp": "2026-11-17T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 17,
+      "targetCode": "N17",
+      "summary": "QC phê duyệt khóa sổ (Ngày 17)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_16",
+      "timestamp": "2026-11-16T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 16,
+      "targetCode": "10 mã",
+      "summary": "Nhập từ scan ngày 16: 26 cái (86 m)",
+      "beforeText": "Chưa có",
+      "afterText": "26 cái · 86 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_16",
+      "timestamp": "2026-11-16T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 16,
+      "targetCode": "N16",
+      "summary": "QC phê duyệt khóa sổ (Ngày 16)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_15",
+      "timestamp": "2026-11-15T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 15,
+      "targetCode": "5 mã",
+      "summary": "Nhập từ scan ngày 15: 17 cái (61 m)",
+      "beforeText": "Chưa có",
+      "afterText": "17 cái · 61 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_15",
+      "timestamp": "2026-11-15T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 15,
+      "targetCode": "N15",
+      "summary": "QC phê duyệt khóa sổ (Ngày 15)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_14",
+      "timestamp": "2026-11-14T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 14,
+      "targetCode": "8 mã",
+      "summary": "Nhập từ scan ngày 14: 23 cái (81 m)",
+      "beforeText": "Chưa có",
+      "afterText": "23 cái · 81 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_14",
+      "timestamp": "2026-11-14T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 14,
+      "targetCode": "N14",
+      "summary": "QC phê duyệt khóa sổ (Ngày 14)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_13",
+      "timestamp": "2026-11-13T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 13,
+      "targetCode": "6 mã",
+      "summary": "Nhập từ scan ngày 13: 23 cái (77 m)",
+      "beforeText": "Chưa có",
+      "afterText": "23 cái · 77 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_13",
+      "timestamp": "2026-11-13T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 13,
+      "targetCode": "N13",
+      "summary": "QC phê duyệt khóa sổ (Ngày 13)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_12",
+      "timestamp": "2026-11-12T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 12,
+      "targetCode": "8 mã",
+      "summary": "Nhập từ scan ngày 12: 25 cái (83 m)",
+      "beforeText": "Chưa có",
+      "afterText": "25 cái · 83 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_12",
+      "timestamp": "2026-11-12T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 12,
+      "targetCode": "N12",
+      "summary": "QC phê duyệt khóa sổ (Ngày 12)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_11",
+      "timestamp": "2026-11-11T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 11,
+      "targetCode": "8 mã",
+      "summary": "Nhập từ scan ngày 11: 21 cái (70 m)",
+      "beforeText": "Chưa có",
+      "afterText": "21 cái · 70 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_11",
+      "timestamp": "2026-11-11T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 11,
+      "targetCode": "N11",
+      "summary": "QC phê duyệt khóa sổ (Ngày 11)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_10",
+      "timestamp": "2026-11-10T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 10,
+      "targetCode": "8 mã",
+      "summary": "Nhập từ scan ngày 10: 25 cái (79 m)",
+      "beforeText": "Chưa có",
+      "afterText": "25 cái · 79 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_10",
+      "timestamp": "2026-11-10T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 10,
+      "targetCode": "N10",
+      "summary": "QC phê duyệt khóa sổ (Ngày 10)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_9",
+      "timestamp": "2026-11-09T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 9,
+      "targetCode": "7 mã",
+      "summary": "Nhập từ scan ngày 9: 22 cái (73 m)",
+      "beforeText": "Chưa có",
+      "afterText": "22 cái · 73 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_9",
+      "timestamp": "2026-11-09T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 9,
+      "targetCode": "N9",
+      "summary": "QC phê duyệt khóa sổ (Ngày 9)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_8",
+      "timestamp": "2026-11-08T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 8,
+      "targetCode": "5 mã",
+      "summary": "Nhập từ scan ngày 8: 15 cái (51 m)",
+      "beforeText": "Chưa có",
+      "afterText": "15 cái · 51 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_8",
+      "timestamp": "2026-11-08T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 8,
+      "targetCode": "N8",
+      "summary": "QC phê duyệt khóa sổ (Ngày 8)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_7",
+      "timestamp": "2026-11-07T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 7,
+      "targetCode": "8 mã",
+      "summary": "Nhập từ scan ngày 7: 25 cái (76 m)",
+      "beforeText": "Chưa có",
+      "afterText": "25 cái · 76 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_7",
+      "timestamp": "2026-11-07T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 7,
+      "targetCode": "N7",
+      "summary": "QC phê duyệt khóa sổ (Ngày 7)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_6",
+      "timestamp": "2026-11-06T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 6,
+      "targetCode": "8 mã",
+      "summary": "Nhập từ scan ngày 6: 25 cái (75 m)",
+      "beforeText": "Chưa có",
+      "afterText": "25 cái · 75 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_6",
+      "timestamp": "2026-11-06T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 6,
+      "targetCode": "N6",
+      "summary": "QC phê duyệt khóa sổ (Ngày 6)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_5",
+      "timestamp": "2026-11-05T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 5,
+      "targetCode": "11 mã",
+      "summary": "Nhập từ scan ngày 5: 25 cái (72 m)",
+      "beforeText": "Chưa có",
+      "afterText": "25 cái · 72 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_5",
+      "timestamp": "2026-11-05T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 5,
+      "targetCode": "N5",
+      "summary": "QC phê duyệt khóa sổ (Ngày 5)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_4",
+      "timestamp": "2026-11-04T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 4,
+      "targetCode": "10 mã",
+      "summary": "Nhập từ scan ngày 4: 25 cái (69 m)",
+      "beforeText": "Chưa có",
+      "afterText": "25 cái · 69 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_4",
+      "timestamp": "2026-11-04T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 4,
+      "targetCode": "N4",
+      "summary": "QC phê duyệt khóa sổ (Ngày 4)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_3",
+      "timestamp": "2026-11-03T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 3,
+      "targetCode": "9 mã",
+      "summary": "Nhập từ scan ngày 3: 25 cái (72 m)",
+      "beforeText": "Chưa có",
+      "afterText": "25 cái · 72 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_3",
+      "timestamp": "2026-11-03T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 3,
+      "targetCode": "N3",
+      "summary": "QC phê duyệt khóa sổ (Ngày 3)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_2",
+      "timestamp": "2026-11-02T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 2,
+      "targetCode": "8 mã",
+      "summary": "Nhập từ scan ngày 2: 25 cái (78 m)",
+      "beforeText": "Chưa có",
+      "afterText": "25 cái · 78 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_2",
+      "timestamp": "2026-11-02T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 2,
+      "targetCode": "N2",
+      "summary": "QC phê duyệt khóa sổ (Ngày 2)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_in_1",
+      "timestamp": "2026-11-01T17:00:00.000Z",
+      "actorUsername": "kieuvietqd",
+      "actorRole": "foreman",
+      "actorName": "Quản đốc - Anh Tùng",
+      "actionType": "ADD_ENTRY",
+      "day": 1,
+      "targetCode": "6 mã",
+      "summary": "Nhập từ scan ngày 1: 17 cái (59 m)",
+      "beforeText": "Chưa có",
+      "afterText": "17 cái · 59 m",
+      "hasMoney": false
+    },
+    {
+      "id": "log_nov_qc_1",
+      "timestamp": "2026-11-01T17:30:00.000Z",
+      "actorUsername": "kieuvietqc",
+      "actorRole": "qc",
+      "actorName": "QC - Anh Quý",
+      "actionType": "APPROVE_DAY",
+      "day": 1,
+      "targetCode": "N1",
+      "summary": "QC phê duyệt khóa sổ (Ngày 1)",
+      "beforeText": "Chờ QC duyệt",
+      "afterText": "Đã duyệt & Khóa sổ",
+      "hasMoney": false
+    }
+  ]
+}

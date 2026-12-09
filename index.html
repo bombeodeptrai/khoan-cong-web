@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nhà máy VLXD Kiểu Việt · Nhập khối lượng &amp; QC duyệt</title>
+  <link rel="icon" type="image/png" href="./assets/kieu-viet-logo.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="kv-site-header">
+    <div class="kv-utility-bar">
+      <div class="kv-utility-inner">
+        <div class="kv-company-slogan">
+          <strong>CÔNG TY TNHH KIỂU VIỆT</strong>
+          <span>· Xây bền vững – Dựng tương lai · Nhà máy VLXD</span>
+        </div>
+        <div class="kv-utility-right">
+          <span id="syncModeBadge" class="kv-sync-pill">Lưu trên máy</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="kv-main-header">
+      <div class="kv-main-inner">
+        <div class="kv-brand">
+          <img src="./assets/kieu-viet-logo.png" alt="Logo Công ty Kiểu Việt" class="kv-logo-img" />
+          <div class="kv-brand-divider"></div>
+          <div>
+            <div class="kv-app-name">NHÀ MÁY VLXD · KHOÁN CÔNG ĐỘI CỐNG</div>
+            <div class="kv-app-sub-badge">Nhà máy VLXD nhập khối lượng · QC duyệt</div>
+          </div>
+        </div>
+
+        <div class="kv-header-actions">
+          <div class="month-picker">
+            <span>Kỳ tháng</span>
+            <select id="monthNumSelect" class="mp-select" aria-label="Chọn tháng">
+              <option value="01">Tháng 1</option>
+              <option value="02">Tháng 2</option>
+              <option value="03">Tháng 3</option>
+              <option value="04">Tháng 4</option>
+              <option value="05">Tháng 5</option>
+              <option value="06">Tháng 6</option>
+              <option value="07">Tháng 7</option>
+              <option value="08">Tháng 8</option>
+              <option value="09">Tháng 9</option>
+              <option value="10" selected>Tháng 10</option>
+              <option value="11">Tháng 11</option>
+              <option value="12">Tháng 12</option>
+            </select>
+            <select id="yearNumSelect" class="mp-select" aria-label="Chọn năm">
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+            </select>
+            <input type="hidden" id="monthInput" value="2026-10" />
+          </div>
+          <button type="button" class="role-pill" id="btnOpenLogin" title="Đổi tài khoản / phân quyền">
+            <span class="role-dot"></span>
+            <span id="currentRoleLabel">Chưa đăng nhập</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="subnav">
+    <div class="subnav-inner" id="tabBar">
+      <button class="tab active" data-tab="daily">1. Nhập ngày</button>
+      <button class="tab" data-tab="calendar">2. Lịch &amp; Duyệt QC</button>
+      <button class="tab" data-tab="excelview">3. Xem dạng Excel</button>
+      <button class="tab" data-tab="history">4. Lịch sử thay đổi</button>
+      <button class="tab" data-tab="guide">5. Quy trình &amp; Hướng dẫn</button>
+      <button class="tab hidden" data-tab="bravo" id="tabBtnBravo">6. Đối chiếu Bravo</button>
+      <button class="tab hidden" data-tab="payroll" id="tabBtnPayroll">7. Tính lương &amp; Tải Excel</button>
+      <button class="tab hidden" data-tab="settings" id="tabBtnSettings">8. Cài đặt (Đơn giá &amp; Mail)</button>
+    </div>
+  </div>
+
+  <main class="container">
+    <div id="reminderBanner" class="banner-remind hidden"></div>
+    <div id="statsGrid" class="stats-grid"></div>
+
+    <!-- TAB 1: DAILY ENTRY (FOREMAN & ACCOUNTANT) -->
+    <section id="tab-daily" class="tab-panel active">
+      <div class="card">
+        <div class="card-head">
+          <h2>Chọn ngày cập nhật</h2>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span id="dayApprovalBadge" class="tag-warn">Chưa gửi duyệt</span>
+            <span class="hint" id="selectedDayLabel">Ngày 1</span>
+          </div>
+        </div>
+        <div class="day-strip" id="dayStrip"></div>
+      </div>
+
+      <div id="dayLockedNotice" class="alert-warn hidden" style="margin-bottom:14px"></div>
+
+      <div class="grid-2">
+        <div class="card" id="entryFormCard">
+          <div class="card-head">
+            <h2>Nhập sản lượng &amp; nhân công ngày <span id="formDayNum">1</span></h2>
+            <button type="button" class="btn-link" id="btnToggleAllWorkers">Bật/Tắt cả tổ</button>
+          </div>
+
+          <div class="field">
+            <label>Hình thức chấm ca (mặc định nhập 1 lần cả ngày)</label>
+            <div class="mode-switch">
+              <button type="button" class="mode-btn active" id="shiftFullBtn">Cả ngày (cùng số công)</button>
+              <button type="button" class="mode-btn" id="shiftSplitBtn">Chia Ca sáng / Ca chiều (đổi số công)</button>
+            </div>
+          </div>
+
+          <div class="field" id="fullCrewField">
+            <label>1) Công nhân làm cả ngày (<span id="selectedCrewCount">6</span> người)</label>
+            <div class="crew-chips" id="crewChips"></div>
+          </div>
+
+          <div class="field">
+            <label>2) Chọn cống (có sẵn hoặc tự nhập chiều dài theo công trình)</label>
+            <div class="mode-switch">
+              <button type="button" class="mode-btn active" id="modePresetBtn">Mã cống có sẵn</button>
+              <button type="button" class="mode-btn" id="modeCustomBtn">Tự nhập chiều dài</button>
+            </div>
+
+            <div id="presetPipeBox">
+              <div class="diam-filters" id="diamFilters">
+                <button type="button" class="pill active" data-diam="all">Tất cả</button>
+                <button type="button" class="pill" data-diam="400">D400</button>
+                <button type="button" class="pill" data-diam="600">D600</button>
+                <button type="button" class="pill" data-diam="800">D800</button>
+                <button type="button" class="pill" data-diam="1000">D1000</button>
+                <button type="button" class="pill" data-diam="1200">D1200-1500</button>
+              </div>
+              <input type="text" id="pipeSearch" class="input" placeholder="Tìm nhanh mã cống (vd: 3.75, H10, KA...)" />
+              <select id="pipeSelect" class="input select-pipe" size="5"></select>
+            </div>
+
+            <div id="customPipeBox" class="hidden" style="background:#f9fafb;border:1px solid var(--border-color);padding:10px;border-radius:8px;">
+              <div class="field-row">
+                <div class="field" style="flex:1;min-width:110px;margin-bottom:6px">
+                  <label>Đường kính</label>
+                  <select id="customDiam" class="input">
+                    <option value="400">D400</option>
+                    <option value="600" selected>D600</option>
+                    <option value="800">D800</option>
+                    <option value="1000">D1000</option>
+                    <option value="1200">D1200</option>
+                    <option value="1500">D1500</option>
+                  </select>
+                </div>
+                <div class="field" style="flex:1;min-width:100px;margin-bottom:6px">
+                  <label>Chiều dài (m)</label>
+                  <input type="number" id="customLength" class="input" value="2.5" min="0.1" max="10" step="0.05" />
+                </div>
+              </div>
+              <div class="field-row">
+                <div class="field" style="flex:1;min-width:100px;margin-bottom:0">
+                  <label>Loại tải (H5/H10/H30/C)</label>
+                  <input type="text" id="customSpec" class="input" value="H30" placeholder="H30" />
+                </div>
+                <div class="field" style="flex:1;min-width:110px;margin-bottom:0">
+                  <label>Hậu tố (tùy chọn)</label>
+                  <input type="text" id="customSuffix" class="input" placeholder="KA / KDA / để trống" />
+                </div>
+              </div>
+            </div>
+
+            <div class="pipe-preview" id="pipePreview"></div>
+          </div>
+
+          <div id="fullQtyNoteBox">
+            <div class="field-row">
+              <div class="field">
+                <label for="qtyInput">3) Số lượng cả ngày (cái)</label>
+                <div class="stepper">
+                  <button type="button" class="step-btn" id="btnQtyMinus">−</button>
+                  <input type="number" id="qtyInput" class="input qty-input" value="1" min="0.5" step="1" />
+                  <button type="button" class="step-btn" id="btnQtyPlus">+</button>
+                </div>
+              </div>
+              <div class="field" style="flex:1">
+                <label for="noteInput">Ghi chú rõ ca / công (tùy chọn)</label>
+                <input type="text" id="noteInput" class="input" placeholder="Vd: Cả ngày 6 công / Sáng 5 công chiều 6 công..." />
+              </div>
+            </div>
+            <div class="quick-notes" id="quickNotePills">
+              <button type="button" class="pill" data-qnote="Cả ngày đủ công">+ Cả ngày đủ công</button>
+              <button type="button" class="pill" data-qnote="Sáng 5 công · Chiều 6 công">+ Sáng 5 · Chiều 6 công</button>
+              <button type="button" class="pill" data-qnote="Công trình đặt riêng">+ Công trình đặt riêng</button>
+            </div>
+          </div>
+
+          <div id="splitShiftBox" class="hidden">
+            <div class="shift-split-grid">
+              <div class="shift-panel shift-am">
+                <div class="shift-panel-head">
+                  <strong>☀ Ca Sáng</strong>
+                  <span class="tag-info"><span id="amCrewCount">6</span> công</span>
+                </div>
+                <div class="field" style="margin-bottom:8px">
+                  <label>Số lượng Ca sáng (cái)</label>
+                  <input type="number" id="amQtyInput" class="input" value="5" min="0" step="1" />
+                </div>
+                <div class="field" style="margin-bottom:8px">
+                  <label>Công nhân Ca sáng</label>
+                  <div class="crew-chips" id="amCrewChips"></div>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>Ghi chú Ca sáng</label>
+                  <input type="text" id="amNoteInput" class="input" placeholder="Vd: Sáng 5 công..." />
+                </div>
+              </div>
+
+              <div class="shift-panel shift-pm">
+                <div class="shift-panel-head">
+                  <strong>🌇 Ca Chiều</strong>
+                  <span class="tag-info"><span id="pmCrewCount">6</span> công</span>
+                </div>
+                <div class="field" style="margin-bottom:8px">
+                  <label>Số lượng Ca chiều (cái)</label>
+                  <input type="number" id="pmQtyInput" class="input" value="5" min="0" step="1" />
+                </div>
+                <div class="field" style="margin-bottom:8px">
+                  <label>Công nhân Ca chiều</label>
+                  <div class="crew-chips" id="pmCrewChips"></div>
+                </div>
+                <div class="field" style="margin-bottom:0">
+                  <label>Ghi chú Ca chiều</label>
+                  <input type="text" id="pmNoteInput" class="input" placeholder="Vd: Chiều 6 công..." />
+                </div>
+              </div>
+            </div>
+            <div class="field" style="margin-top:8px">
+              <label for="splitCommonNote">Ghi chú chung đọc đối chiếu (tùy chọn)</label>
+              <input type="text" id="splitCommonNote" class="input" placeholder="Vd: Đổi số công giữa ca sáng và chiều..." />
+            </div>
+            <div class="pipe-preview" id="shiftCombinePreview"></div>
+          </div>
+
+          <div class="day-check-bar" id="dayCheckBar">
+            <div class="day-check-top">
+              <span id="dayCheckSummaryText">Đã lưu ngày 1: 0 cái · Sắp lưu: +1 cái</span>
+              <span id="dayCheckMatchBadge" class="tag-info">Chưa nhập số đối chiếu</span>
+            </div>
+            <div class="day-check-input-row">
+              <label for="expectedDayTotalInput">Đối chiếu tổng cống thực tế cả ngày (tùy chọn):</label>
+              <input type="number" id="expectedDayTotalInput" class="input" style="max-width:150px;padding:5px 8px;font-size:13px" min="0" step="1" placeholder="Vd: 12" />
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block" id="btnAddEntry">+ Lưu mẻ cống vào ngày <span id="btnDayNum">1</span></button>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h2>Đã nhập ngày <span id="listDayNum">1</span></h2>
+            <span class="tag-info" id="daySummaryBadge">0 cái · 0 m</span>
+          </div>
+          <div id="dayShiftBreakdown" class="shift-breakdown"></div>
+          <div id="dayEntriesList" class="entries-list"></div>
+          <div id="dayApprovalActions" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border-color);display:flex;gap:8px;flex-wrap:wrap"></div>
+        </div>
+      </div>
+
+      <!-- Quick Excel preview right after selecting/entering a day -->
+      <div class="card">
+        <div class="card-head">
+          <h2>Kiểm tra nhanh dạng Excel — Ngày <span id="quickExcelDayNum">1</span></h2>
+          <button type="button" class="btn btn-outline btn-sm" id="btnGotoFullExcel">Mở bảng Excel cả tháng</button>
+        </div>
+        <div id="quickDayExcelWrap" class="table-wrap"></div>
+      </div>
+
+      <!-- Compact Audit History for selected day -->
+      <div class="card">
+        <div class="card-head">
+          <h2>Lịch sử nhập &amp; chỉnh sửa — Ngày <span id="dayHistoryNum">1</span></h2>
+          <button type="button" class="btn btn-outline btn-sm" id="btnGotoFullHistory">Xem toàn bộ lịch sử tháng</button>
+        </div>
+        <div id="dayHistoryWrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DAILY CALENDAR & QC APPROVAL -->
+    <section id="tab-calendar" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Lịch cập nhật &amp; Phê duyệt khối lượng theo ngày</h2>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-success btn-sm hidden" id="btnQcApproveAllPending">QC duyệt tất cả ngày chờ duyệt</button>
+          </div>
+        </div>
+        <p class="hint" style="margin-top:0">
+          Quy trình: <strong>Quản đốc (Nhà máy VLXD)</strong> nhập sản lượng hàng ngày &amp; gửi duyệt → <strong>QC / Giám đốc nhà máy</strong> kiểm tra khối lượng &amp; phê duyệt → <strong>Kế toán</strong> đối chiếu Bravo &amp; tính lương (lịch nhắc mail ngày 26–27).
+        </p>
+        <div id="calendarGrid" class="calendar-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: EXCEL VIEW (PRODUCTION CHECK) -->
+    <section id="tab-excelview" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Bảng kiểm tra dạng Excel (lương khoán cống)</h2>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <label class="chk-inline"><input type="checkbox" id="chkExcelOnlyNonEmpty" checked /> Chỉ hiện ngày có sản lượng</label>
+          </div>
+        </div>
+        <div id="fullExcelWrap" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AUDIT HISTORY (ALL ROLES) -->
+    <section id="tab-history" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Nhật ký lịch sử nhập liệu &amp; thay đổi</h2>
+            <span class="hint">Ghi nhận tự động ai nhập, ai sửa trước → sau, tách kíp, xóa mẻ, gửi duyệt &amp; QC khóa sổ theo thời gian thực</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btnExportHistoryCsv">Tải lịch sử (.csv)</button>
+        </div>
+
+        <div id="historyCounters" class="history-counters"></div>
+
+        <div class="history-filters">
+          <select id="histDayFilter" class="input"><option value="all">Tất cả ngày</option></select>
+          <select id="histTypeFilter" class="input">
+            <option value="all">Tất cả thao tác</option>
+            <option value="ADD_ENTRY">Nhập mẻ mới</option>
+            <option value="UPDATE_ENTRY">Sửa sản lượng / người</option>
+            <option value="SPLIT_ENTRY">Tách kíp</option>
+            <option value="DELETE_ENTRY">Xóa mẻ</option>
+            <option value="SUBMIT_DAY">Gửi QC duyệt</option>
+            <option value="APPROVE_DAY">QC phê duyệt</option>
+            <option value="REJECT_DAY">QC trả lại</option>
+            <option value="BRAVO_UPLOAD">Đối chiếu Bravo</option>
+            <option value="SAVE_SETTINGS">Cập nhật cài đặt</option>
+          </select>
+          <select id="histRoleFilter" class="input">
+            <option value="all">Tất cả bộ phận</option>
+            <option value="foreman">Quản đốc (Nhà máy VLXD)</option>
+            <option value="qc">QC / GĐNM</option>
+            <option value="accountant">Kế toán</option>
+          </select>
+          <input type="text" id="histSearchInput" class="input" placeholder="Tìm mã cống, tên người, nội dung..." />
+        </div>
+
+        <div id="historyTableWrap" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: WORKFLOW DIAGRAM & VISUAL USER GUIDE (ALL ROLES) -->
+    <section id="tab-guide" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Sơ đồ luồng quy trình Khoán công Đội cống Kiểu Việt</h2>
+            <span class="hint">Hiển thị trực quan 5 bước phối hợp giữa Quản đốc (Nhà máy VLXD) — QC/GĐ nhà máy — Kế toán kèm trạng thái tháng đang xem</span>
+          </div>
+        </div>
+        <div id="workflowLiveBoard"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Hướng dẫn sử dụng &amp; Hình ảnh trực quan thực tế trên App</h2>
+            <span class="hint">Bấm vào từng ảnh để phóng to xem chi tiết nút bấm và vị trí thao tác trên màn hình thật</span>
+          </div>
+        </div>
+        <div id="visualGuideGrid" class="guide-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BRAVO RECONCILE (ACCOUNTANT ONLY) -->
+    <section id="tab-bravo" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <h2>Upload file Bravo (.Xls / .xlsx) &amp; So sánh kiểm tra</h2>
+          <span class="hint" id="bravoFileInfo">Chưa nạp file Bravo cho tháng này</span>
+        </div>
+        <div class="upload-bar">
+          <input type="file" id="bravoFileInput" accept=".xls,.xlsx" />
+          <button type="button" class="btn btn-primary" id="btnUploadBravo">Tải lên &amp; Đối chiếu Bravo</button>
+          <button type="button" class="btn btn-outline hidden" id="btnSyncAllBravo">Nạp sản lượng từ Bravo vào App (mặc định đủ tổ)</button>
+        </div>
+        <div id="bravoWarnings" class="alert-warn hidden"></div>
+        <div id="reconcileSummary" class="reconcile-summary"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Chi tiết so sánh từng ngày (Khối lượng App vs Bravo + Trạng thái QC)</h2>
+          <label class="chk-inline"><input type="checkbox" id="chkOnlyDiff" /> Chỉ hiện ngày lệch</label>
+        </div>
+        <div id="reconcileTableWrap" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: PAYROLL & EXPORT (ACCOUNTANT ONLY) -->
+    <section id="tab-payroll" class="tab-panel">
+      <div id="payrollApprovalWarn" class="alert-err hidden" style="margin-bottom:14px"></div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Bảng tính lương công nhân đội cống</h2>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <label class="chk-inline"><input type="checkbox" id="chkOnlyApprovedPayroll" /> Chỉ tính các ngày QC đã phê duyệt</label>
+            <button type="button" class="btn btn-accent" id="btnExportExcel">Tải file Excel (.xlsx)</button>
+          </div>
+        </div>
+        <div id="workerPayrollWrap" class="table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Chi tiết các đợt sản xuất &amp; thành tiền (1, 1a, 1b...)</h2>
+          <span class="hint" id="batchCountHint"></span>
+        </div>
+        <div id="batchesTableWrap" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: SETTINGS (ACCOUNTANT ONLY) -->
+    <section id="tab-settings" class="tab-panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <h2>Đơn giá &amp; Định mức khoán (Kế toán quản lý)</h2>
+          </div>
+          <div class="settings-grid">
+            <label>Đơn giá 400-600 (đ/m)<input type="number" id="setPrice0" class="input" /></label>
+            <label>Đơn giá 800 (đ/m)<input type="number" id="setPrice1" class="input" /></label>
+            <label>Đơn giá 1000 (đ/m)<input type="number" id="setPrice2" class="input" /></label>
+            <label>Đơn giá 1200-1500 (đ/m)<input type="number" id="setPrice3" class="input" /></label>
+            <label>Định mức tháng (m)<input type="number" id="setQuota" class="input" /></label>
+            <label>Thưởng vượt (đ/m)<input type="number" id="setBonusRate" class="input" /></label>
+          </div>
+
+          <h2 style="font-size:14px;color:var(--primary);margin:16px 0 8px">Lịch nhắc Mail Kế toán (ngày 26–27 hàng tháng)</h2>
+          <div class="settings-grid">
+            <label>Email Kế toán nhận nhắc<input type="email" id="setAccEmail" class="input" placeholder="ketoan@kieuviet.com.vn" /></label>
+            <label>CC (QC / Giám đốc)<input type="text" id="setCcEmails" class="input" placeholder="giamdoc@..., qc@..." /></label>
+            <label>Ngày nhắc hàng tháng<input type="text" id="setReminderDays" class="input" value="26, 27" /></label>
+            <label class="chk-inline" style="justify-content:flex-start;padding-top:20px">
+              <input type="checkbox" id="setReminderEnabled" checked /> Bật tự động nhắc mail 26–27
+            </label>
+          </div>
+          <div class="entry-actions" style="margin-top:10px">
+            <button type="button" class="btn btn-outline btn-sm" id="btnSetupTrigger">Cài lịch tự động 08:00 hàng ngày (GAS)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnTestReminderEmail">Gửi mail nhắc thử ngay</button>
+          </div>
+
+          <h2 style="font-size:14px;color:var(--kv-primary-dark);margin:16px 0 8px">Mật khẩu đăng nhập 3 tài khoản</h2>
+          <div class="settings-grid" style="grid-template-columns:1fr 1fr 1fr">
+            <label>Quản đốc / Nhà máy VLXD (<code>kieuvietqd</code>)<input type="text" id="passForeman" class="input" /></label>
+            <label>QC / GĐNM (<code>kieuvietqc</code>)<input type="text" id="passQc" class="input" /></label>
+            <label>Kế toán (<code>kieuvietkt</code>)<input type="text" id="passAccountant" class="input" /></label>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block" id="btnSaveSettings" style="margin-top:14px">Lưu toàn bộ cài đặt</button>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Nhân sự đội cống</h2>
+              <button type="button" class="btn btn-outline btn-sm" id="btnAddWorker">+ Thêm người</button>
+            </div>
+            <div id="workersEditor" class="workers-editor"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>Kết nối Google Sheets (Đồng bộ 3 bộ phận)</h2>
+              <span class="hint" id="gasStatusHint">Local</span>
+            </div>
+            <div class="field-row">
+              <input type="url" id="gasUrlInput" class="input" style="flex:1" placeholder="https://script.google.com/macros/s/.../exec" />
+              <button type="button" class="btn btn-primary" id="btnConnectGas">Kết nối</button>
+              <button type="button" class="btn btn-outline" id="btnDisconnectGas">Local</button>
+            </div>
+            <div class="entry-actions" style="margin-top:10px">
+              <button type="button" class="btn btn-outline btn-sm" id="btnCopyGasCode">Copy Code.gs</button>
+              <button type="button" class="btn btn-outline btn-sm" id="btnCopyShareLink">Copy link gửi Quản đốc &amp; QC</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LOGIN / SWITCH ACCOUNT MODAL -->
+  <div id="loginBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="login-brand-head">
+        <img src="./assets/kieu-viet-logo.png" alt="Logo Công ty Kiểu Việt" />
+        <h3 style="margin:0;color:var(--kv-primary-dark);font-size:16px">NHÀ MÁY VLXD KIỂU VIỆT · ĐĂNG NHẬP</h3>
+        <div class="kv-app-sub-badge" style="margin-top:6px">Nhà máy VLXD nhập khối lượng · QC duyệt</div>
+      </div>
+      <div class="modal-head" style="margin-bottom:10px">
+        <span class="hint">Đăng nhập bằng tài khoản bộ phận được cấp</span>
+        <button type="button" class="btn-close hidden" id="btnCloseLogin">✕</button>
+      </div>
+      <form id="loginForm" autocomplete="on">
+        <div class="field">
+          <label for="loginOperatorSelect">Chọn người thao tác (hiển thị khi ký duyệt)</label>
+          <select id="loginOperatorSelect" class="input">
+            <option value="Quản đốc - Anh Tùng" data-user="kieuvietqd">Quản đốc · Anh Tùng (kieuvietqd)</option>
+            <option value="QC - Anh Quý" data-user="kieuvietqc">QC · Anh Quý (kieuvietqc)</option>
+            <option value="GĐ Nhà máy - Anh Lai" data-user="kieuvietqc">GĐ Nhà máy · Anh Lai (kieuvietqc)</option>
+            <option value="Kế toán - Chị Liên" data-user="kieuvietkt">Kế toán · Chị Liên (kieuvietkt)</option>
+            <option value="__custom__">Người khác (tự nhập tên)...</option>
+          </select>
+        </div>
+        <div class="field hidden" id="loginNameCustomWrap">
+          <label for="loginNameInput">Nhập họ tên người thao tác</label>
+          <input type="text" id="loginNameInput" class="input" placeholder="Vd: Anh Tùng / Chị Liên..." />
+        </div>
+        <div class="field">
+          <label for="loginUsernameInput">Tên tài khoản</label>
+          <input type="text" id="loginUsernameInput" class="input" value="kieuvietqd" placeholder="Nhập tài khoản (vd: kieuvietqd)" autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="loginPasswordInput">Mật khẩu</label>
+          <div class="pw-wrap">
+            <input type="password" id="loginPasswordInput" class="input" placeholder="Nhập mật khẩu" autocomplete="current-password" />
+            <button type="button" class="btn-toggle-pw" id="btnTogglePw" title="Hiện / ẩn mật khẩu">Hiện</button>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:12px">
+          <label class="chk-inline">
+            <input type="checkbox" id="rememberLoginChk" checked />
+            Ghi nhớ đăng nhập trên web (chỉ cần đăng nhập 1 lần)
+          </label>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="submit" class="btn btn-primary" style="flex:1" id="btnSubmitLogin">Đăng nhập hệ thống</button>
+          <button type="button" class="btn btn-outline hidden" id="btnLogout">Đăng xuất</button>
+        </div>
+      </form>
+      <div class="account-guide">
+        <span class="hint">Chọn nhanh cán bộ &amp; tài khoản bộ phận:</span>
+        <div class="account-quick-pills account-quick-4" id="loginQuickAccounts">
+          <button type="button" class="account-pill active" data-pick-user="kieuvietqd" data-pick-name="Quản đốc - Anh Tùng"><strong>Quản đốc · Anh Tùng</strong><span>kieuvietqd</span></button>
+          <button type="button" class="account-pill" data-pick-user="kieuvietqc" data-pick-name="QC - Anh Quý"><strong>QC · Anh Quý</strong><span>kieuvietqc</span></button>
+          <button type="button" class="account-pill" data-pick-user="kieuvietqc" data-pick-name="GĐ Nhà máy - Anh Lai"><strong>GĐ Nhà máy · Anh Lai</strong><span>kieuvietqc</span></button>
+          <button type="button" class="account-pill" data-pick-user="kieuvietkt" data-pick-name="Kế toán - Chị Liên"><strong>Kế toán · Chị Liên</strong><span>kieuvietkt</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERIC EDIT / SPLIT / REJECT MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Chỉnh sửa</h3>
+        <button type="button" class="btn-close" id="btnCloseModal">✕</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- IMAGE LIGHTBOX MODAL -->
+  <div id="lightboxBackdrop" class="modal-backdrop hidden">
+    <div class="modal modal-lightbox">
+      <div class="modal-head">
+        <h3 id="lightboxTitle">Hình ảnh hướng dẫn</h3>
+        <button type="button" class="btn-close" id="btnCloseLightbox">✕</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" src="" alt="Minh họa hướng dẫn sử dụng" />
+        <p id="lightboxCaption" class="hint" style="margin:8px 0 0"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./vendor/xlsx.full.min.js"></script>
+  <script src="./vendor/exceljs.min.js"></script>
+  <script src="./js/engine.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

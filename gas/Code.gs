@@ -1,0 +1,458 @@
+/**
+ * GOOGLE APPS SCRIPT BACKEND CHO WEB APP KHOAN CONG KIEU VIET
+ * Huong dan cai dat (1 phut):
+ * 1. Tao 1 Google Sheet moi tren Google Drive cong ty.
+ * 2. Vao menu: Tien ich mo rong (Extensions) -> Apps Script.
+ * 3. Xoa code cu, dan toan bo file nay vao -> Nhan Luu (Ctrl+S).
+ * 4. Nhan Trien khai (Deploy) -> Tuy chon trien khai moi (New deployment) -> Loai: Ung dung web (Web app):
+ *    - Thuc thi duoi quyen: Toi (Me)
+ *    - Nguoi co quyen truy cap: Bat ky ai (Anyone)
+ * 5. Copy URL Web App (.../exec) dan vao Tab "Cai dat" (tai khoan Ke toan) tren web.
+ */
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function getOrCreateSheets() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var shEntries = ss.getSheetByName('Entries');
+  if (!shEntries) {
+    shEntries = ss.insertSheet('Entries');
+    shEntries.appendRow(['id', 'monthKey', 'day', 'code', 'name', 'diam', 'length', 'qty', 'workerIds', 'note', 'updatedAt']);
+    shEntries.setFrozenRows(1);
+  }
+  var shApprovals = ss.getSheetByName('Approvals');
+  if (!shApprovals) {
+    shApprovals = ss.insertSheet('Approvals');
+    shApprovals.appendRow(['monthKey', 'day', 'status', 'by', 'at', 'note']);
+    shApprovals.setFrozenRows(1);
+  }
+  var shSettings = ss.getSheetByName('Settings');
+  if (!shSettings) {
+    shSettings = ss.insertSheet('Settings');
+    shSettings.appendRow(['key', 'json']);
+    shSettings.setFrozenRows(1);
+  }
+  var shBravo = ss.getSheetByName('BravoCache');
+  if (!shBravo) {
+    shBravo = ss.insertSheet('BravoCache');
+    shBravo.appendRow(['monthKey', 'json', 'updatedAt']);
+    shBravo.setFrozenRows(1);
+  }
+  var shAudit = ss.getSheetByName('AuditLogs');
+  if (!shAudit) {
+    shAudit = ss.insertSheet('AuditLogs');
+    shAudit.appendRow(['id', 'monthKey', 'timestamp', 'actorUsername', 'actorRole', 'actorName', 'actionType', 'day', 'targetCode', 'summary', 'beforeText', 'afterText', 'hasMoney']);
+    shAudit.setFrozenRows(1);
+  }
+  return { shEntries: shEntries, shApprovals: shApprovals, shSettings: shSettings, shBravo: shBravo, shAudit: shAudit };
+}
+
+function readSettings(shSettings) {
+  var lastR = shSettings.getLastRow();
+  var out = {};
+  if (lastR >= 2) {
+    var vals = shSettings.getRange(2, 1, lastR - 1, 2).getValues();
+    for (var i = 0; i < vals.length; i++) {
+      var k = String(vals[i][0] || '').trim();
+      var v = String(vals[i][1] || '');
+      if (k && v) {
+        try { out[k] = JSON.parse(v); } catch (e) {}
+      }
+    }
+  }
+  return out;
+}
+
+function writeSettingKey(shSettings, key, valObj) {
+  var lastR = shSettings.getLastRow();
+  var jsonStr = JSON.stringify(valObj);
+  if (lastR >= 2) {
+    var keys = shSettings.getRange(2, 1, lastR - 1, 1).getValues();
+    for (var i = 0; i < keys.length; i++) {
+      if (String(keys[i][0] || '').trim() === key) {
+        shSettings.getRange(i + 2, 2).setValue(jsonStr);
+        return;
+      }
+    }
+  }
+  shSettings.appendRow([key, jsonStr]);
+}
+
+function readMonthEntries(shEntries, monthKey) {
+  var lastR = shEntries.getLastRow();
+  var list = [];
+  if (lastR < 2) return list;
+  var vals = shEntries.getRange(2, 1, lastR - 1, 11).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    var r = vals[i];
+    if (String(r[1] || '').trim() !== monthKey) continue;
+    var wIds = [];
+    try { wIds = JSON.parse(String(r[8] || '[]')); } catch (e) {}
+    list.push({
+      id: String(r[0]),
+      day: Number(r[2]),
+      code: String(r[3]),
+      name: String(r[4]),
+      diam: Number(r[5]),
+      length: Number(r[6]),
+      qty: Number(r[7]),
+      workerIds: wIds,
+      note: String(r[9] || ''),
+      updatedAt: String(r[10] || '')
+    });
+  }
+  return list;
+}
+
+function readMonthApprovals(shApprovals, monthKey) {
+  var lastR = shApprovals.getLastRow();
+  var map = {};
+  if (lastR < 2) return map;
+  var vals = shApprovals.getRange(2, 1, lastR - 1, 6).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    var r = vals[i];
+    if (String(r[0] || '').trim() !== monthKey) continue;
+    map[String(Number(r[1]))] = {
+      status: String(r[2] || 'draft'),
+      by: String(r[3] || ''),
+      at: String(r[4] || ''),
+      note: String(r[5] || '')
+    };
+  }
+  return map;
+}
+
+function writeMonthApprovals(shApprovals, monthKey, days, approval) {
+  var lastR = shApprovals.getLastRow();
+  var existingRows = lastR >= 2 ? shApprovals.getRange(2, 1, lastR - 1, 2).getValues() : [];
+  for (var dIdx = 0; dIdx < days.length; dIdx++) {
+    var dayNum = Number(days[dIdx]);
+    var foundRow = -1;
+    for (var i = 0; i < existingRows.length; i++) {
+      if (String(existingRows[i][0] || '').trim() === monthKey && Number(existingRows[i][1]) === dayNum) {
+        foundRow = i + 2;
+        break;
+      }
+    }
+    var rowData = [monthKey, dayNum, approval.status, approval.by || '', approval.at || new Date().toISOString(), approval.note || ''];
+    if (foundRow > 0) {
+      shApprovals.getRange(foundRow, 1, 1, 6).setValues([rowData]);
+    } else {
+      shApprovals.appendRow(rowData);
+      existingRows.push([monthKey, dayNum]);
+    }
+  }
+}
+
+function readBravoCache(shBravo, monthKey) {
+  var lastR = shBravo.getLastRow();
+  if (lastR < 2) return null;
+  var vals = shBravo.getRange(2, 1, lastR - 1, 2).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    if (String(vals[i][0] || '').trim() === monthKey) {
+      try { return JSON.parse(String(vals[i][1] || 'null')); } catch (e) { return null; }
+    }
+  }
+  return null;
+}
+
+function writeBravoCache(shBravo, monthKey, bravoObj) {
+  var lastR = shBravo.getLastRow();
+  var jsonStr = JSON.stringify(bravoObj);
+  var nowStr = new Date().toISOString();
+  if (lastR >= 2) {
+    var keys = shBravo.getRange(2, 1, lastR - 1, 1).getValues();
+    for (var i = 0; i < keys.length; i++) {
+      if (String(keys[i][0] || '').trim() === monthKey) {
+        shBravo.getRange(i + 2, 2, 1, 2).setValues([[jsonStr, nowStr]]);
+        return;
+      }
+    }
+  }
+  shBravo.appendRow([monthKey, jsonStr, nowStr]);
+}
+
+function readMonthAuditLogs(shAudit, monthKey) {
+  var lastR = shAudit.getLastRow();
+  var list = [];
+  if (lastR < 2) return list;
+  var vals = shAudit.getRange(2, 1, lastR - 1, 13).getValues();
+  for (var i = vals.length - 1; i >= 0; i--) {
+    var r = vals[i];
+    if (String(r[1] || '').trim() !== monthKey) continue;
+    list.push({
+      id: String(r[0] || ''),
+      monthKey: String(r[1] || ''),
+      timestamp: String(r[2] || ''),
+      actorUsername: String(r[3] || ''),
+      actorRole: String(r[4] || ''),
+      actorName: String(r[5] || ''),
+      actionType: String(r[6] || ''),
+      day: r[7] ? Number(r[7]) : null,
+      targetCode: String(r[8] || ''),
+      summary: String(r[9] || ''),
+      beforeText: String(r[10] || ''),
+      afterText: String(r[11] || ''),
+      hasMoney: Boolean(r[12])
+    });
+    if (list.length >= 300) break;
+  }
+  return list;
+}
+
+function appendAuditLog(shAudit, monthKey, log) {
+  if (!log) return;
+  shAudit.appendRow([
+    log.id || ('log_' + new Date().getTime()),
+    monthKey,
+    log.timestamp || new Date().toISOString(),
+    log.actorUsername || '',
+    log.actorRole || '',
+    log.actorName || '',
+    log.actionType || '',
+    log.day ? Number(log.day) : '',
+    log.targetCode || '',
+    log.summary || '',
+    log.beforeText || '',
+    log.afterText || '',
+    log.hasMoney ? true : false
+  ]);
+}
+
+function buildState(sheets, monthKey) {
+  var cfg = readSettings(sheets.shSettings);
+  return {
+    ok: true,
+    monthKey: monthKey,
+    workers: cfg.workers || null,
+    settings: cfg.settings || null,
+    pipeCatalog: cfg.pipeCatalog || null,
+    entries: readMonthEntries(sheets.shEntries, monthKey),
+    approvals: readMonthApprovals(sheets.shApprovals, monthKey),
+    bravoCache: readBravoCache(sheets.shBravo, monthKey),
+    auditLogs: readMonthAuditLogs(sheets.shAudit, monthKey)
+  };
+}
+
+function sendAccountantReminderEmail(monthKey, isTest) {
+  var sheets = getOrCreateSheets();
+  var cfg = readSettings(sheets.shSettings);
+  var s = cfg.settings || {};
+  var toEmail = String(s.accountantEmail || '').trim();
+  if (!toEmail) {
+    throw new Error('Chua cau hinh Email Ke toan trong muc Cai dat.');
+  }
+  var ccEmails = String(s.ccEmails || '').trim();
+  var entries = readMonthEntries(sheets.shEntries, monthKey);
+  var approvals = readMonthApprovals(sheets.shApprovals, monthKey);
+
+  var daySet = {};
+  var totalQty = 0;
+  var totalMeters = 0;
+  for (var i = 0; i < entries.length; i++) {
+    daySet[entries[i].day] = true;
+    totalQty += Number(entries[i].qty || 0);
+    totalMeters += Number(entries[i].qty || 0) * Number(entries[i].length || 0);
+  }
+  var daysWithData = Object.keys(daySet).length;
+  var approvedCount = 0;
+  for (var dKey in daySet) {
+    if (approvals[dKey] && approvals[dKey].status === 'approved') approvedCount++;
+  }
+
+  var subject = (isTest ? '[TEST] ' : '') + '[Kiểu Việt] Nhắc lịch kết xuất Bravo & tính lương khoán cống tháng ' + monthKey;
+  var body =
+    'Kính gửi Bộ phận Kế toán - Công ty Kiểu Việt,\n\n' +
+    'Hôm nay là kỳ nhắc lịch (ngày 26-27 hàng tháng) để thực hiện kết xuất file thành phẩm từ phần mềm Bravo (thành phẩm XX.Xls) và đối chiếu tính lương khoán đội cống tháng ' + monthKey + '.\n\n' +
+    'Tình hình cập nhật hiện tại trên hệ thống:\n' +
+    '- Số ngày đã nhập sản lượng: ' + daysWithData + ' ngày (' + totalQty + ' cống / ' + (Math.round(totalMeters * 100) / 100) + ' m)\n' +
+    '- Số ngày đã được QC/GĐ nhà máy phê duyệt: ' + approvedCount + '/' + daysWithData + ' ngày\n\n' +
+    'Vui lòng mở Web Khoán Công Kiểu Việt (tài khoản Kế toán) để upload file Bravo, kiểm tra đối chiếu và xuất bảng lương Excel.\n\n' +
+    'Trân trọng,\nHệ thống Khoán Công Kiểu Việt';
+
+  var opts = ccEmails ? { cc: ccEmails } : {};
+  MailApp.sendEmail(toEmail, subject, body, opts);
+  return { sentTo: toEmail, cc: ccEmails, monthKey: monthKey };
+}
+
+/**
+ * Ham chay tu dong hang ngay luc 08:00 sang (qua Google Apps Script Trigger)
+ */
+function checkAndSendMonthlyReminder() {
+  var now = new Date();
+  var day = now.getDate();
+  var sheets = getOrCreateSheets();
+  var cfg = readSettings(sheets.shSettings);
+  var s = cfg.settings || {};
+  if (s.reminderEnabled === false) return;
+  var reminderDays = Array.isArray(s.reminderDays) && s.reminderDays.length ? s.reminderDays : [26, 27];
+  if (reminderDays.indexOf(day) === -1) return;
+
+  var dateStr = Utilities.formatDate(now, Session.getScriptTimeZone() || 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
+  if (cfg.lastReminderSentDate === dateStr) return;
+
+  var monthKey = Utilities.formatDate(now, Session.getScriptTimeZone() || 'Asia/Ho_Chi_Minh', 'yyyy-MM');
+  sendAccountantReminderEmail(monthKey, false);
+  writeSettingKey(sheets.shSettings, 'lastReminderSentDate', dateStr);
+}
+
+function ensureDailyTrigger() {
+  var triggers = ScriptApp.getProjectTriggers();
+  for (var i = 0; i < triggers.length; i++) {
+    if (triggers[i].getHandlerFunction() === 'checkAndSendMonthlyReminder') {
+      return { alreadyExists: true };
+    }
+  }
+  ScriptApp.newTrigger('checkAndSendMonthlyReminder').timeBased().everyDays(1).atHour(8).create();
+  return { created: true };
+}
+
+function doGet(e) {
+  try {
+    var params = (e && e.parameter) ? e.parameter : {};
+    var action = String(params.action || 'state');
+    if (action === 'ping') return jsonOut({ ok: true, service: 'khoan-cong-kieu-viet-gas' });
+    var monthKey = String(params.month || '');
+    var sheets = getOrCreateSheets();
+    if (body.audit) {
+      appendAuditLog(sheets.shAudit, monthKey, body.audit);
+    }
+
+    return jsonOut(buildState(sheets, monthKey));
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message });
+  }
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
+    var body = JSON.parse(raw);
+    var action = String(body.action || '');
+    var monthKey = String(body.monthKey || '');
+    var sheets = getOrCreateSheets();
+    var shE = sheets.shEntries;
+
+    if (action === 'addEntry') {
+      var ent = body.entry;
+      shE.appendRow([
+        ent.id, monthKey, Number(ent.day), ent.code, ent.name,
+        Number(ent.diam), Number(ent.length), Number(ent.qty),
+        JSON.stringify(ent.workerIds || []), ent.note || '', new Date().toISOString()
+      ]);
+    } else if (action === 'addShiftPair') {
+      var pairList = body.entries || [];
+      var nowTs = new Date().toISOString();
+      for (var pIdx = 0; pIdx < pairList.length; pIdx++) {
+        var pe = pairList[pIdx];
+        shE.appendRow([
+          pe.id, monthKey, Number(pe.day), pe.code, pe.name,
+          Number(pe.diam), Number(pe.length), Number(pe.qty),
+          JSON.stringify(pe.workerIds || []), pe.note || '', nowTs
+        ]);
+      }
+    } else if (action === 'updateEntry') {
+      var upd = body.entry;
+      var lastR = shE.getLastRow();
+      if (lastR >= 2) {
+        var ids = shE.getRange(2, 1, lastR - 1, 1).getValues();
+        for (var i = 0; i < ids.length; i++) {
+          if (String(ids[i][0]) === String(upd.id)) {
+            shE.getRange(i + 2, 1, 1, 11).setValues([[
+              upd.id, monthKey, Number(upd.day), upd.code, upd.name,
+              Number(upd.diam), Number(upd.length), Number(upd.qty),
+              JSON.stringify(upd.workerIds || []), upd.note || '', new Date().toISOString()
+            ]]);
+            break;
+          }
+        }
+      }
+    } else if (action === 'splitEntry') {
+      var orig = body.updatedOriginal;
+      var added = body.addedEntry;
+      var lastR2 = shE.getLastRow();
+      if (lastR2 >= 2) {
+        var ids2 = shE.getRange(2, 1, lastR2 - 1, 1).getValues();
+        for (var j = 0; j < ids2.length; j++) {
+          if (String(ids2[j][0]) === String(orig.id)) {
+            shE.getRange(j + 2, 8).setValue(Number(orig.qty));
+            shE.getRange(j + 2, 11).setValue(new Date().toISOString());
+            break;
+          }
+        }
+      }
+      shE.appendRow([
+        added.id, monthKey, Number(added.day), added.code, added.name,
+        Number(added.diam), Number(added.length), Number(added.qty),
+        JSON.stringify(added.workerIds || []), added.note || '', new Date().toISOString()
+      ]);
+    } else if (action === 'deleteEntry') {
+      var delId = String(body.id || '');
+      var lastR3 = shE.getLastRow();
+      if (lastR3 >= 2) {
+        var ids3 = shE.getRange(2, 1, lastR3 - 1, 1).getValues();
+        for (var k = ids3.length - 1; k >= 0; k--) {
+          if (String(ids3[k][0]) === delId) {
+            shE.deleteRow(k + 2);
+            break;
+          }
+        }
+      }
+    } else if (action === 'replaceDaysEntries') {
+      var targetDays = body.days || [];
+      var newEntries = body.entries || [];
+      var lastR4 = shE.getLastRow();
+      if (lastR4 >= 2) {
+        var vals4 = shE.getRange(2, 1, lastR4 - 1, 3).getValues();
+        for (var rIdx = vals4.length - 1; rIdx >= 0; rIdx--) {
+          if (String(vals4[rIdx][1]) === monthKey && targetDays.indexOf(Number(vals4[rIdx][2])) !== -1) {
+            shE.deleteRow(rIdx + 2);
+          }
+        }
+      }
+      if (newEntries.length > 0) {
+        var rowsToAppend = [];
+        var ts = new Date().toISOString();
+        for (var m = 0; m < newEntries.length; m++) {
+          var ne = newEntries[m];
+          rowsToAppend.push([
+            ne.id, monthKey, Number(ne.day), ne.code, ne.name,
+            Number(ne.diam), Number(ne.length), Number(ne.qty),
+            JSON.stringify(ne.workerIds || []), ne.note || '', ts
+          ]);
+        }
+        shE.getRange(shE.getLastRow() + 1, 1, rowsToAppend.length, 11).setValues(rowsToAppend);
+      }
+    } else if (action === 'setApprovals') {
+      writeMonthApprovals(sheets.shApprovals, monthKey, body.days || [], body.approval || {});
+    } else if (action === 'saveSettings') {
+      if (body.workers) writeSettingKey(sheets.shSettings, 'workers', body.workers);
+      if (body.settings) writeSettingKey(sheets.shSettings, 'settings', body.settings);
+      if (body.pipeCatalog) writeSettingKey(sheets.shSettings, 'pipeCatalog', body.pipeCatalog);
+    } else if (action === 'saveBravoCache') {
+      writeBravoCache(sheets.shBravo, monthKey, body.bravoCache || null);
+    } else if (action === 'sendReminderNow') {
+      var sentInfo = sendAccountantReminderEmail(monthKey, true);
+      return jsonOut({ ok: true, sent: sentInfo });
+    } else if (action === 'setupTrigger') {
+      var trigInfo = ensureDailyTrigger();
+      return jsonOut({ ok: true, trigger: trigInfo });
+    } else {
+      return jsonOut({ ok: false, error: 'Action khong hop le: ' + action });
+    }
+
+    if (body.audit) {
+      appendAuditLog(sheets.shAudit, monthKey, body.audit);
+    }
+
+    return jsonOut(buildState(sheets, monthKey));
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message });
+  } finally {
+    lock.releaseLock();
+  }
+}
