@@ -84,6 +84,7 @@ async function loadMonth(monthKey) {
   syncCrewSet(selectedCrew);
   syncCrewSet(amCrew);
   syncCrewSet(pmCrew);
+  if (window.VlxUI) window.VlxUI.onMonthLoaded(state);
   applyRoleAccess();
   renderAll();
 }
@@ -100,6 +101,7 @@ function applyRoleAccess() {
   $('tabBtnBravo').classList.toggle('hidden', !acc);
   $('tabBtnPayroll').classList.toggle('hidden', !acc);
   $('tabBtnSettings').classList.toggle('hidden', !acc);
+  if ($('tabBtnVlxExport')) $('tabBtnVlxExport').classList.toggle('hidden', !acc);
 
   // QC starts on Calendar tab; Foreman starts on Daily tab
   const activeTabBtn = document.querySelector('.tab.active');
@@ -128,6 +130,7 @@ function renderAll() {
     renderPayroll();
     renderSettings();
   }
+  if (window.VlxUI) window.VlxUI.render(state);
 }
 
 function renderSyncBadge() {
@@ -291,7 +294,8 @@ function getSelectedPipeSpec() {
     return built;
   }
   const code = $('pipeSelect').value;
-  const item = state.pipeCatalog.find((p) => p.code === code);
+  const catalog = (state && state.pipeCatalog) || Engine.KNOWN_PIPE_CODES;
+  const item = catalog.find((p) => p.code === code);
   if (!item) return { ok: false, error: 'Chưa chọn mã cống.' };
   return { ok: true, code: item.code, name: item.name, diam: item.diam, length: item.length };
 }
@@ -333,7 +337,8 @@ function updateCustomSaveHint() {
     hint.textContent = '';
     return;
   }
-  const exists = (state.pipeCatalog || []).some((p) => p.code === spec.code);
+  const catalog = (state && state.pipeCatalog) || Engine.KNOWN_PIPE_CODES;
+  const exists = catalog.some((p) => p.code === spec.code);
   hint.textContent = exists ? 'Mã này đã có trong danh sách chọn nhanh.' : `Sẽ tạo mã: ${spec.code}`;
   const btnNow = $('btnSaveCustomPipeNow');
   if (btnNow) btnNow.disabled = exists;
@@ -344,7 +349,8 @@ function updatePipePreview() {
   const rmBtn = $('btnRemoveCustomPipe');
   if (rmBtn) {
     const builtInSet = new Set(Engine.KNOWN_PIPE_CODES.map((b) => b.code));
-    const selItem = pipeMode === 'preset' ? (state.pipeCatalog || []).find((p) => p.code === $('pipeSelect').value) : null;
+    const catalog = (state && state.pipeCatalog) || [];
+    const selItem = pipeMode === 'preset' ? catalog.find((p) => p.code === $('pipeSelect').value) : null;
     const canRemove = Boolean(selItem && (selItem.custom || !builtInSet.has(selItem.code)) && !isQC());
     rmBtn.classList.toggle('hidden', !canRemove);
   }
@@ -358,7 +364,7 @@ function updatePipePreview() {
     ? (Number($('amQtyInput').value || 0) + Number($('pmQtyInput').value || 0))
     : Number($('qtyInput').value || 0);
   const m = q * spec.length;
-  if (isAccountant()) {
+  if (isAccountant() && state && state.settings) {
     const price = Engine.getUnitPrice(Engine.getGroupIndex(spec.diam), state.settings.unitPrices);
     $('pipePreview').textContent = `Mã: ${spec.code} · D${spec.diam} · Dài ${spec.length}m → ${fmtNum(m, 2)}m (Đơn giá: ${fmtNum(price)} đ/m = ${fmtNum(m * price)} đ)`;
   } else {
@@ -1557,6 +1563,7 @@ $('modeCustomBtn').addEventListener('click', () => {
 });
 
 $('btnSaveCustomPipeNow').addEventListener('click', async () => {
+  if (!state) return toast('Đang tải dữ liệu từ Google Sheets, vui lòng đợi giây lát...', true);
   const spec = getSelectedPipeSpec();
   if (!spec.ok) return toast(spec.error, true);
   try {
@@ -1898,6 +1905,20 @@ $('btnCloseModal').addEventListener('click', closeModal);
 $('modalBackdrop').addEventListener('click', (e) => {
   if (e.target === $('modalBackdrop')) closeModal();
 });
+
+window.__KhoanCongCtx = {
+  getState: () => state,
+  setState: (s) => { state = s; },
+  renderAll: () => renderAll(),
+  currentMonthKey: () => currentMonthKey(),
+  isAccountant: () => isAccountant(),
+  toast: (m, err) => toast(m, err),
+  closeModal: () => closeModal(),
+  openCustomModal: (title, html, onReady) => {
+    openModal(title, html);
+    if (typeof onReady === 'function') onReady();
+  },
+};
 
 // ==================== INIT ====================
 const urlParams = new URLSearchParams(window.location.search);

@@ -61,7 +61,21 @@ function getOrCreateSheets() {
     shAudit.setFrozenRows(1);
     shAudit.getRange('B:B').setNumberFormat('@');
   }
-  return { shEntries: shEntries, shApprovals: shApprovals, shSettings: shSettings, shBravo: shBravo, shAudit: shAudit };
+  var shVlxAtt = ss.getSheetByName('VlxAttendance');
+  if (!shVlxAtt) {
+    shVlxAtt = ss.insertSheet('VlxAttendance');
+    shVlxAtt.appendRow(['monthKey', 'day', 'empCode', 'json', 'updatedAt']);
+    shVlxAtt.setFrozenRows(1);
+    shVlxAtt.getRange('A:A').setNumberFormat('@');
+  }
+  var shVlxMisa = ss.getSheetByName('VlxMisaCache');
+  if (!shVlxMisa) {
+    shVlxMisa = ss.insertSheet('VlxMisaCache');
+    shVlxMisa.appendRow(['monthKey', 'json', 'updatedAt']);
+    shVlxMisa.setFrozenRows(1);
+    shVlxMisa.getRange('A:A').setNumberFormat('@');
+  }
+  return { shEntries: shEntries, shApprovals: shApprovals, shSettings: shSettings, shBravo: shBravo, shAudit: shAudit, shVlxAtt: shVlxAtt, shVlxMisa: shVlxMisa };
 }
 
 function readSettings(shSettings) {
@@ -244,6 +258,69 @@ function appendAuditLog(shAudit, monthKey, log) {
   ]);
 }
 
+function readVlxMonthAttendance(shVlxAtt, monthKey) {
+  var lastR = shVlxAtt.getLastRow();
+  var out = {};
+  if (lastR < 2) return out;
+  var mk = normMonthKey(monthKey);
+  var vals = shVlxAtt.getRange(2, 1, lastR - 1, 4).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    var r = vals[i];
+    if (normMonthKey(r[0]) !== mk) continue;
+    var dKey = String(Number(r[1]));
+    var code = String(r[2] || '').trim();
+    if (!dKey || !code) continue;
+    if (!out[dKey]) out[dKey] = {};
+    try { out[dKey][code] = JSON.parse(String(r[3] || '{}')); } catch (e) {}
+  }
+  return out;
+}
+
+function writeVlxDays(shVlxAtt, monthKey, daysMap) {
+  var mk = normMonthKey(monthKey);
+  shVlxAtt.getRange('A:A').setNumberFormat('@');
+  var dayKeys = Object.keys(daysMap || {});
+  if (!dayKeys.length) return;
+  var targetDayNums = {};
+  for (var i = 0; i < dayKeys.length; i++) {
+    targetDayNums[Number(dayKeys[i])] = true;
+  }
+  var lastR = shVlxAtt.getLastRow();
+  if (lastR >= 2) {
+    var vals = shVlxAtt.getRange(2, 1, lastR - 1, 2).getValues();
+    for (var rIdx = vals.length - 1; rIdx >= 0; rIdx--) {
+      if (normMonthKey(vals[rIdx][0]) === mk && targetDayNums[Number(vals[rIdx][1])]) {
+        shVlxAtt.deleteRow(rIdx + 2);
+      }
+    }
+  }
+  var rows = [];
+  var ts = new Date().toISOString();
+  for (var dIdx = 0; dIdx < dayKeys.length; dIdx++) {
+    var dStr = dayKeys[dIdx];
+    var dayNum = Number(dStr);
+    var recMap = daysMap[dStr] || {};
+    var codes = Object.keys(recMap);
+    for (var cIdx = 0; cIdx < codes.length; cIdx++) {
+      var empCode = codes[cIdx];
+      var rec = recMap[empCode];
+      if (!rec) continue;
+      rows.push([mk, dayNum, empCode, JSON.stringify(rec), ts]);
+    }
+  }
+  if (rows.length > 0) {
+    shVlxAtt.getRange(shVlxAtt.getLastRow() + 1, 1, rows.length, 5).setValues(rows);
+  }
+}
+
+function readVlxMisaCache(shVlxMisa, monthKey) {
+  return readBravoCache(shVlxMisa, monthKey);
+}
+
+function writeVlxMisaCache(shVlxMisa, monthKey, cacheObj) {
+  writeBravoCache(shVlxMisa, monthKey, cacheObj);
+}
+
 function buildState(sheets, monthKey) {
   var cfg = readSettings(sheets.shSettings);
   return {
@@ -255,7 +332,10 @@ function buildState(sheets, monthKey) {
     entries: readMonthEntries(sheets.shEntries, monthKey),
     approvals: readMonthApprovals(sheets.shApprovals, monthKey),
     bravoCache: readBravoCache(sheets.shBravo, monthKey),
-    auditLogs: readMonthAuditLogs(sheets.shAudit, monthKey)
+    auditLogs: readMonthAuditLogs(sheets.shAudit, monthKey),
+    vlxSettings: cfg.vlxSettings || null,
+    vlxAttendance: readVlxMonthAttendance(sheets.shVlxAtt, monthKey),
+    vlxMisaCache: readVlxMisaCache(sheets.shVlxMisa, monthKey)
   };
 }
 
@@ -455,6 +535,16 @@ function doPost(e) {
       if (body.pipeCatalog) writeSettingKey(sheets.shSettings, 'pipeCatalog', body.pipeCatalog);
     } else if (action === 'saveBravoCache') {
       writeBravoCache(sheets.shBravo, monthKey, body.bravoCache || null);
+    } else if (action === 'saveVlxDay') {
+      var oneDayMap = {};
+      oneDayMap[String(Number(body.day))] = body.records || {};
+      writeVlxDays(sheets.shVlxAtt, monthKey, oneDayMap);
+    } else if (action === 'saveVlxBatchDays') {
+      writeVlxDays(sheets.shVlxAtt, monthKey, body.daysMap || {});
+    } else if (action === 'saveVlxSettings') {
+      if (body.vlxSettings) writeSettingKey(sheets.shSettings, 'vlxSettings', body.vlxSettings);
+    } else if (action === 'saveVlxMisaCache') {
+      writeVlxMisaCache(sheets.shVlxMisa, monthKey, body.vlxMisaCache || null);
     } else if (action === 'sendReminderNow') {
       var sentInfo = sendAccountantReminderEmail(monthKey, true);
       return jsonOut({ ok: true, sent: sentInfo });

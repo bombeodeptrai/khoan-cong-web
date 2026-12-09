@@ -76,6 +76,8 @@
       <button class="tab hidden" data-tab="bravo" id="tabBtnBravo">6. Đối chiếu Bravo</button>
       <button class="tab hidden" data-tab="payroll" id="tabBtnPayroll">7. Tính lương &amp; Tải Excel</button>
       <button class="tab hidden" data-tab="settings" id="tabBtnSettings">8. Cài đặt (Đơn giá &amp; Mail)</button>
+      <button class="tab" data-tab="vlx_daily" id="tabBtnVlxDaily">9. Chấm công VLXD</button>
+      <button class="tab hidden" data-tab="vlx_export" id="tabBtnVlxExport">10. Xuất MISA VLXD</button>
     </div>
   </div>
 
@@ -504,6 +506,130 @@
         </div>
       </div>
     </section>
+
+    <!-- TAB 9: VLXD DAILY ATTENDANCE (33+ WORKERS) -->
+    <section id="tab-vlx_daily" class="tab-panel">
+      <div id="vlxOutdatedBanner" class="alert-warn hidden" style="margin-bottom:14px"></div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Chấm công Nhà máy VLXD (Đội Cống · Cấu kiện · Cơ giới · Bê tông TP)</h2>
+            <span class="hint" id="vlxDayLabel">Ngày 01</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span id="vlxDirtyBadge" class="tag-ok">Đã lưu đồng bộ</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btnVlxManageWorkers">+ Mở rộng từ 101 NV VLXD</button>
+          </div>
+        </div>
+        <div class="day-strip" id="vlxDayStrip"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="diam-filters" id="vlxTeamFilters" style="margin:0">
+            <button type="button" class="pill active" data-vlx-team="all">Tất cả (33)</button>
+            <button type="button" class="pill" data-vlx-team="cong">Đội Cống (6)</button>
+            <button type="button" class="pill" data-vlx-team="caukien">Cấu kiện (12)</button>
+            <button type="button" class="pill" data-vlx-team="cogioi">Cơ giới (12)</button>
+            <button type="button" class="pill" data-vlx-team="betong">Bê tông TP (3)</button>
+            <button type="button" class="pill" data-vlx-team="khac_vlxd">Mở rộng</button>
+          </div>
+          <span class="tag-info" id="vlxDayStatsBadge">0 / 33 NV</span>
+        </div>
+
+        <div class="vlx-action-bar">
+          <button type="button" class="btn btn-outline btn-sm" id="btnVlxSyncKhoanCong" title="Tự đọc danh sách công nhân Đội Cống đã làm ca sáng/chiều từ Tab 1 Khoán Cống">↻ Lấy công Đội Cống từ Khoán Cống</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnVlxMarkAllX">✓ Đánh X cả đội đang lọc</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnVlxCopyPrevDay">⎘ Chép từ hôm qua</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnVlxSaveDay">💾 Lưu chấm công ngày <span id="vlxBtnSaveDayNum">1</span></button>
+        </div>
+
+        <div id="vlxDailyWrap" class="table-wrap"></div>
+        <datalist id="vlxAliasDatalist"></datalist>
+      </div>
+    </section>
+
+    <!-- TAB 10: VLXD MISA COMPARISON, ALIAS DICTIONARY & EXCEL EXPORT (ACCOUNTANT ONLY) -->
+    <section id="tab-vlx_export" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>1. Đối chiếu với Dữ liệu chấm công MISA hiện tại (tùy chọn)</h2>
+            <span class="hint" id="vlxMisaFileStatus">Chưa nạp file Xuất khẩu MISA</span>
+          </div>
+        </div>
+        <div class="upload-bar">
+          <input type="file" id="vlxMisaFileInput" accept=".xls,.xlsx" />
+          <button type="button" class="btn btn-primary" id="btnVlxUploadMisa">Nạp file Xuất khẩu MISA (/timekeeper)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>2. Cấu hình Xuất File Import chuẩn MISA AMIS</h2>
+        </div>
+        <div class="settings-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+          <label>Chế độ gộp dữ liệu MISA
+            <select id="vlxExpModeSelect" class="input">
+              <option value="smart_merge" selected>Bù thông minh (Chỉ bù mốc thiếu &amp; OT)</option>
+              <option value="missing_only">Chỉ xuất người chưa có giờ trên MISA</option>
+              <option value="full_paper">Xuất toàn bộ theo bảng App</option>
+            </select>
+          </label>
+          <label>Cách xử lý Tăng ca Sáng &amp; Trưa
+            <select id="vlxOtModeSelect" class="input">
+              <option value="combine_after_1630">Quy đổi cộng nối tiếp sau 16:30 (Khớp MISA)</option>
+              <option value="actual_times">Giữ giờ bấm thật theo giấy (+ Bảng OT riêng)</option>
+            </select>
+          </label>
+          <label>Lọc đội xuất
+            <select id="vlxExpTeamSelect" class="input">
+              <option value="all">Tất cả đội VLXD</option>
+              <option value="cong">Đội Cống</option>
+              <option value="caukien">Đội Cấu kiện</option>
+              <option value="cogioi">Đội Cơ giới</option>
+              <option value="betong">Bê tông thương phẩm</option>
+            </select>
+          </label>
+          <label>Từ ngày<input type="number" id="vlxExpFromDay" class="input" min="1" max="31" /></label>
+          <label>Đến ngày<input type="number" id="vlxExpToDay" class="input" min="1" max="31" /></label>
+        </div>
+        <label class="chk-inline" style="margin:10px 0">
+          <input type="checkbox" id="vlxChkAllowUnmapped" />
+          Cho phép tạm xuất (để trống Địa điểm) đối với các mã viết tắt chưa map sang MISA
+        </label>
+
+        <div id="vlxExportSummaryGrid" class="stats-grid" style="margin:12px 0"></div>
+        <div id="vlxExportWarningsWrap"></div>
+
+        <div class="entry-actions" style="flex-wrap:wrap;gap:10px">
+          <button type="button" class="btn btn-primary" id="btnVlxExportTimekeeper">⬇ Tải File 2: Nhập khẩu Dữ liệu chấm công (.xlsx)</button>
+          <button type="button" class="btn btn-accent" id="btnVlxExportShift">⬇ Tải File 1: Nhập khẩu Bảng phân ca (.xlsx)</button>
+          <button type="button" class="btn btn-outline" id="btnVlxExportSummary">⬇ Tải Bảng Tổng hợp Công &amp; OT nội bộ (.xlsx)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>3. Xem trước dữ liệu sẽ xuất lên MISA</h2>
+        </div>
+        <div id="vlxExportPreviewWrap" class="table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>4. Từ điển Ánh xạ Mã viết tắt → 277 Địa điểm chuẩn MISA</h2>
+            <span class="hint">Thiết lập 1 lần cho các mã như <code>466</code>, <code>458</code>, <code>519</code>, <code>03-HĐ</code>, <code>Phước Cát</code>... để lần sau chọn tự động ra đúng tên MISA</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="btn btn-outline btn-sm" id="btnVlxAddAlias">+ Thêm mã tắt</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btnVlxSaveAliases">Lưu từ điển Địa điểm</button>
+          </div>
+        </div>
+        <div id="vlxAliasesWrap" class="table-wrap"></div>
+      </div>
+    </section>
   </main>
 
   <!-- LOGIN / SWITCH ACCOUNT MODAL -->
@@ -596,6 +722,10 @@
 
   <script src="./vendor/xlsx.full.min.js"></script>
   <script src="./vendor/exceljs.min.js"></script>
+  <script src="./vendor/jszip.min.js"></script>
+  <script src="./js/vlx_master.js"></script>
+  <script src="./js/vlx_engine.js"></script>
+  <script src="./js/vlx_ui.js"></script>
   <script src="./js/engine.js"></script>
   <script src="./js/storage.js"></script>
   <script src="./app.js"></script>
