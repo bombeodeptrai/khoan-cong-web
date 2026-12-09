@@ -4,6 +4,7 @@
   const LS_DB_KEY = 'khoan_cong_db_v1';
   const LS_API_KEY = 'khoan_cong_gas_url_v1';
   const LS_ROLE_KEY = 'khoan_cong_session_v2';
+  const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbw3wfApEHe1JLgPdIJLb4MFPytY_ei-9XpKVto2Ay2ZrX3XooCE_oYjuwkc5kC_ImrA/exec';
 
   function clone(v) {
     return JSON.parse(JSON.stringify(v));
@@ -14,13 +15,17 @@
   }
 
   function getApiUrl() {
-    try { return (localStorage.getItem(LS_API_KEY) || '').trim(); } catch { return ''; }
+    try {
+      const saved = localStorage.getItem(LS_API_KEY);
+      if (saved === '__LOCAL__') return '';
+      return (saved && saved.trim()) ? saved.trim() : DEFAULT_API_URL;
+    } catch { return DEFAULT_API_URL; }
   }
 
   function setApiUrl(url) {
     const clean = String(url || '').trim();
     if (clean) localStorage.setItem(LS_API_KEY, clean);
-    else localStorage.removeItem(LS_API_KEY);
+    else localStorage.setItem(LS_API_KEY, '__LOCAL__');
     return clean;
   }
 

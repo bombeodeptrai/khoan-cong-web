@@ -14,6 +14,17 @@ function jsonOut(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
 
+function normMonthKey(v) {
+  if (v instanceof Date && !isNaN(v.getTime())) {
+    return Utilities.formatDate(v, Session.getScriptTimeZone() || 'Asia/Ho_Chi_Minh', 'yyyy-MM');
+  }
+  var s = String(v || '').trim();
+  if (/^\d{4}-\d{2}$/.test(s)) return s;
+  var m = s.match(/^(\d{4})-(\d{1,2})(?:-\d{1,2})?/);
+  if (m) return m[1] + '-' + ('0' + m[2]).slice(-2);
+  return s;
+}
+
 function getOrCreateSheets() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var shEntries = ss.getSheetByName('Entries');
@@ -21,12 +32,14 @@ function getOrCreateSheets() {
     shEntries = ss.insertSheet('Entries');
     shEntries.appendRow(['id', 'monthKey', 'day', 'code', 'name', 'diam', 'length', 'qty', 'workerIds', 'note', 'updatedAt']);
     shEntries.setFrozenRows(1);
+    shEntries.getRange('B:B').setNumberFormat('@');
   }
   var shApprovals = ss.getSheetByName('Approvals');
   if (!shApprovals) {
     shApprovals = ss.insertSheet('Approvals');
     shApprovals.appendRow(['monthKey', 'day', 'status', 'by', 'at', 'note']);
     shApprovals.setFrozenRows(1);
+    shApprovals.getRange('A:A').setNumberFormat('@');
   }
   var shSettings = ss.getSheetByName('Settings');
   if (!shSettings) {
@@ -39,12 +52,14 @@ function getOrCreateSheets() {
     shBravo = ss.insertSheet('BravoCache');
     shBravo.appendRow(['monthKey', 'json', 'updatedAt']);
     shBravo.setFrozenRows(1);
+    shBravo.getRange('A:A').setNumberFormat('@');
   }
   var shAudit = ss.getSheetByName('AuditLogs');
   if (!shAudit) {
     shAudit = ss.insertSheet('AuditLogs');
     shAudit.appendRow(['id', 'monthKey', 'timestamp', 'actorUsername', 'actorRole', 'actorName', 'actionType', 'day', 'targetCode', 'summary', 'beforeText', 'afterText', 'hasMoney']);
     shAudit.setFrozenRows(1);
+    shAudit.getRange('B:B').setNumberFormat('@');
   }
   return { shEntries: shEntries, shApprovals: shApprovals, shSettings: shSettings, shBravo: shBravo, shAudit: shAudit };
 }
@@ -84,10 +99,11 @@ function readMonthEntries(shEntries, monthKey) {
   var lastR = shEntries.getLastRow();
   var list = [];
   if (lastR < 2) return list;
+  var mk = normMonthKey(monthKey);
   var vals = shEntries.getRange(2, 1, lastR - 1, 11).getValues();
   for (var i = 0; i < vals.length; i++) {
     var r = vals[i];
-    if (String(r[1] || '').trim() !== monthKey) continue;
+    if (normMonthKey(r[1]) !== mk) continue;
     var wIds = [];
     try { wIds = JSON.parse(String(r[8] || '[]')); } catch (e) {}
     list.push({
@@ -110,10 +126,11 @@ function readMonthApprovals(shApprovals, monthKey) {
   var lastR = shApprovals.getLastRow();
   var map = {};
   if (lastR < 2) return map;
+  var mk = normMonthKey(monthKey);
   var vals = shApprovals.getRange(2, 1, lastR - 1, 6).getValues();
   for (var i = 0; i < vals.length; i++) {
     var r = vals[i];
-    if (String(r[0] || '').trim() !== monthKey) continue;
+    if (normMonthKey(r[0]) !== mk) continue;
     map[String(Number(r[1]))] = {
       status: String(r[2] || 'draft'),
       by: String(r[3] || ''),
@@ -125,18 +142,20 @@ function readMonthApprovals(shApprovals, monthKey) {
 }
 
 function writeMonthApprovals(shApprovals, monthKey, days, approval) {
+  var mk = normMonthKey(monthKey);
+  shApprovals.getRange('A:A').setNumberFormat('@');
   var lastR = shApprovals.getLastRow();
   var existingRows = lastR >= 2 ? shApprovals.getRange(2, 1, lastR - 1, 2).getValues() : [];
   for (var dIdx = 0; dIdx < days.length; dIdx++) {
     var dayNum = Number(days[dIdx]);
     var foundRow = -1;
     for (var i = 0; i < existingRows.length; i++) {
-      if (String(existingRows[i][0] || '').trim() === monthKey && Number(existingRows[i][1]) === dayNum) {
+      if (normMonthKey(existingRows[i][0]) === mk && Number(existingRows[i][1]) === dayNum) {
         foundRow = i + 2;
         break;
       }
     }
-    var rowData = [monthKey, dayNum, approval.status, approval.by || '', approval.at || new Date().toISOString(), approval.note || ''];
+    var rowData = [mk, dayNum, approval.status, approval.by || '', approval.at || new Date().toISOString(), approval.note || ''];
     if (foundRow > 0) {
       shApprovals.getRange(foundRow, 1, 1, 6).setValues([rowData]);
     } else {
@@ -149,9 +168,10 @@ function writeMonthApprovals(shApprovals, monthKey, days, approval) {
 function readBravoCache(shBravo, monthKey) {
   var lastR = shBravo.getLastRow();
   if (lastR < 2) return null;
+  var mk = normMonthKey(monthKey);
   var vals = shBravo.getRange(2, 1, lastR - 1, 2).getValues();
   for (var i = 0; i < vals.length; i++) {
-    if (String(vals[i][0] || '').trim() === monthKey) {
+    if (normMonthKey(vals[i][0]) === mk) {
       try { return JSON.parse(String(vals[i][1] || 'null')); } catch (e) { return null; }
     }
   }
@@ -159,29 +179,32 @@ function readBravoCache(shBravo, monthKey) {
 }
 
 function writeBravoCache(shBravo, monthKey, bravoObj) {
+  var mk = normMonthKey(monthKey);
+  shBravo.getRange('A:A').setNumberFormat('@');
   var lastR = shBravo.getLastRow();
   var jsonStr = JSON.stringify(bravoObj);
   var nowStr = new Date().toISOString();
   if (lastR >= 2) {
     var keys = shBravo.getRange(2, 1, lastR - 1, 1).getValues();
     for (var i = 0; i < keys.length; i++) {
-      if (String(keys[i][0] || '').trim() === monthKey) {
+      if (normMonthKey(keys[i][0]) === mk) {
         shBravo.getRange(i + 2, 2, 1, 2).setValues([[jsonStr, nowStr]]);
         return;
       }
     }
   }
-  shBravo.appendRow([monthKey, jsonStr, nowStr]);
+  shBravo.appendRow([mk, jsonStr, nowStr]);
 }
 
 function readMonthAuditLogs(shAudit, monthKey) {
   var lastR = shAudit.getLastRow();
   var list = [];
   if (lastR < 2) return list;
+  var mk = normMonthKey(monthKey);
   var vals = shAudit.getRange(2, 1, lastR - 1, 13).getValues();
   for (var i = vals.length - 1; i >= 0; i--) {
     var r = vals[i];
-    if (String(r[1] || '').trim() !== monthKey) continue;
+    if (normMonthKey(r[1]) !== mk) continue;
     list.push({
       id: String(r[0] || ''),
       monthKey: String(r[1] || ''),
@@ -330,7 +353,7 @@ function doPost(e) {
     var raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
     var body = JSON.parse(raw);
     var action = String(body.action || '');
-    var monthKey = String(body.monthKey || '');
+    var monthKey = normMonthKey(body.monthKey || '');
     var sheets = getOrCreateSheets();
     var shE = sheets.shEntries;
 
@@ -406,7 +429,7 @@ function doPost(e) {
       if (lastR4 >= 2) {
         var vals4 = shE.getRange(2, 1, lastR4 - 1, 3).getValues();
         for (var rIdx = vals4.length - 1; rIdx >= 0; rIdx--) {
-          if (String(vals4[rIdx][1]) === monthKey && targetDays.indexOf(Number(vals4[rIdx][2])) !== -1) {
+          if (normMonthKey(vals4[rIdx][1]) === normMonthKey(monthKey) && targetDays.indexOf(Number(vals4[rIdx][2])) !== -1) {
             shE.deleteRow(rIdx + 2);
           }
         }

@@ -1902,7 +1902,8 @@ $('modalBackdrop').addEventListener('click', (e) => {
 // ==================== INIT ====================
 const urlParams = new URLSearchParams(window.location.search);
 const apiParam = urlParams.get('api');
-if (apiParam) Storage.setApiUrl(apiParam);
+if (apiParam === 'local') Storage.setApiUrl('');
+else if (apiParam) Storage.setApiUrl(apiParam);
 
 const sampleParam = urlParams.get('sample');
 const initMonth = urlParams.get('month') || '2026-10';
