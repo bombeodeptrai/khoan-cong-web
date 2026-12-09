@@ -316,9 +316,6 @@ function doGet(e) {
     if (action === 'ping') return jsonOut({ ok: true, service: 'khoan-cong-kieu-viet-gas' });
     var monthKey = String(params.month || '');
     var sheets = getOrCreateSheets();
-    if (body.audit) {
-      appendAuditLog(sheets.shAudit, monthKey, body.audit);
-    }
 
     return jsonOut(buildState(sheets, monthKey));
   } catch (err) {

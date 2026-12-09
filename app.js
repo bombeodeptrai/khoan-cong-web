@@ -308,17 +308,47 @@ function renderPipeSelect() {
     return true;
   });
 
+  const builtInSet = new Set(Engine.KNOWN_PIPE_CODES.map((b) => b.code));
   const prevVal = $('pipeSelect').value;
   $('pipeSelect').innerHTML = list
-    .map((p) => `<option value="${esc(p.code)}">${esc(p.code)} — dài ${p.length}m (${esc(p.name)})</option>`)
+    .map((p) => {
+      const isCustom = Boolean(p.custom) || !builtInSet.has(p.code);
+      return `<option value="${esc(p.code)}">${esc(p.code)} — dài ${p.length}m${isCustom ? ' [Đã lưu]' : ''} (${esc(p.name)})</option>`;
+    })
     .join('');
   if (list.some((p) => p.code === prevVal)) $('pipeSelect').value = prevVal;
   else if (list.length > 0) $('pipeSelect').selectedIndex = 0;
   updatePipePreview();
 }
 
+function updateCustomSaveHint() {
+  const hint = $('customSaveStatus');
+  if (!hint) return;
+  if (pipeMode !== 'custom') {
+    hint.textContent = '';
+    return;
+  }
+  const spec = getSelectedPipeSpec();
+  if (!spec.ok) {
+    hint.textContent = '';
+    return;
+  }
+  const exists = (state.pipeCatalog || []).some((p) => p.code === spec.code);
+  hint.textContent = exists ? 'Mã này đã có trong danh sách chọn nhanh.' : `Sẽ tạo mã: ${spec.code}`;
+  const btnNow = $('btnSaveCustomPipeNow');
+  if (btnNow) btnNow.disabled = exists;
+}
+
 function updatePipePreview() {
   const spec = getSelectedPipeSpec();
+  const rmBtn = $('btnRemoveCustomPipe');
+  if (rmBtn) {
+    const builtInSet = new Set(Engine.KNOWN_PIPE_CODES.map((b) => b.code));
+    const selItem = pipeMode === 'preset' ? (state.pipeCatalog || []).find((p) => p.code === $('pipeSelect').value) : null;
+    const canRemove = Boolean(selItem && (selItem.custom || !builtInSet.has(selItem.code)) && !isQC());
+    rmBtn.classList.toggle('hidden', !canRemove);
+  }
+  updateCustomSaveHint();
   if (!spec.ok) {
     $('pipePreview').textContent = spec.error;
     updateDayCheckBar();
@@ -1526,6 +1556,45 @@ $('modeCustomBtn').addEventListener('click', () => {
   $(id).addEventListener('change', updatePipePreview);
 });
 
+$('btnSaveCustomPipeNow').addEventListener('click', async () => {
+  const spec = getSelectedPipeSpec();
+  if (!spec.ok) return toast(spec.error, true);
+  try {
+    state = await Storage.saveCustomPipe({
+      monthKey: currentMonthKey(),
+      code: spec.code,
+      name: spec.name,
+      currentState: state,
+    });
+    diamFilter = 'all';
+    document.querySelectorAll('#diamFilters .pill').forEach((p) => p.classList.toggle('active', p.dataset.diam === 'all'));
+    $('pipeSearch').value = '';
+    pipeMode = 'preset';
+    $('modePresetBtn').classList.add('active');
+    $('modeCustomBtn').classList.remove('active');
+    $('presetPipeBox').classList.remove('hidden');
+    $('customPipeBox').classList.add('hidden');
+    renderAll();
+    $('pipeSelect').value = spec.code;
+    updatePipePreview();
+    toast(`Đã lưu nhanh ${spec.code} vào danh sách "Mã cống có sẵn"!`);
+  } catch (err) { toast(err.message, true); }
+});
+
+$('btnRemoveCustomPipe').addEventListener('click', async () => {
+  const code = $('pipeSelect').value;
+  if (!code) return;
+  try {
+    state = await Storage.removeCustomPipe({
+      monthKey: currentMonthKey(),
+      code,
+      currentState: state,
+    });
+    renderAll();
+    toast(`Đã xóa mã tự lưu ${code} khỏi danh sách.`);
+  } catch (err) { toast(err.message, true); }
+});
+
 $('diamFilters').addEventListener('click', (e) => {
   const btn = e.target.closest('[data-diam]');
   if (!btn) return;
@@ -1550,6 +1619,7 @@ $('btnQtyPlus').addEventListener('click', () => {
 $('btnAddEntry').addEventListener('click', async () => {
   const spec = getSelectedPipeSpec();
   if (!spec.ok) return toast(spec.error, true);
+  const saveToCatalog = pipeMode === 'custom' ? $('chkSaveCustomPipe').checked : true;
   try {
     if (shiftMode === 'split') {
       const amQty = Number($('amQtyInput').value || 0);
@@ -1566,12 +1636,14 @@ $('btnAddEntry').addEventListener('click', async () => {
         pmWorkerIds: [...pmCrew],
         pmNote: $('pmNoteInput').value,
         commonNote: $('splitCommonNote').value,
+        saveToCatalog,
         currentState: state,
       });
       $('amNoteInput').value = '';
       $('pmNoteInput').value = '';
       $('splitCommonNote').value = '';
       renderAll();
+      if (pipeMode === 'custom' && saveToCatalog) $('pipeSelect').value = spec.code;
       toast(`Đã lưu Ca sáng (${amQty}) + Ca chiều (${pmQty}) = ${amQty + pmQty} cái ${spec.code} vào ngày ${selectedDay}`);
       return;
     }
@@ -1586,10 +1658,12 @@ $('btnAddEntry').addEventListener('click', async () => {
       qty,
       workerIds: [...selectedCrew],
       note,
+      saveToCatalog,
       currentState: state,
     });
     $('noteInput').value = '';
     renderAll();
+    if (pipeMode === 'custom' && saveToCatalog) $('pipeSelect').value = spec.code;
     toast(`Đã lưu ${qty} cái ${spec.code} vào ngày ${selectedDay}`);
   } catch (err) { toast(err.message, true); }
 });

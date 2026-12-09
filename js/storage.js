@@ -221,6 +221,21 @@
     });
   }
 
+  function ensureCatalogEntry(catalog, pipeObj, shouldSave) {
+    const base = Array.isArray(catalog) ? clone(catalog) : clone(getEngine().KNOWN_PIPE_CODES);
+    if (!shouldSave || base.some((p) => p.code === pipeObj.code)) {
+      return { catalog: base, changed: false };
+    }
+    base.push({
+      code: pipeObj.code,
+      name: pipeObj.name,
+      diam: pipeObj.diam,
+      length: pipeObj.length,
+      custom: true,
+    });
+    return { catalog: base, changed: true };
+  }
+
   function ensureEditableDay(currentState, day) {
     const appr = (currentState && currentState.approvals && currentState.approvals[String(day)]) || {};
     if (appr.status === 'approved') {
@@ -228,7 +243,7 @@
     }
   }
 
-  async function addEntry({ monthKey, day, code, name, qty, workerIds, note, currentState }) {
+  async function addEntry({ monthKey, day, code, name, qty, workerIds, note, saveToCatalog = true, currentState }) {
     const eng = getEngine();
     const { year, month, monthKey: mk } = parseMonthKey(monthKey);
     const maxDay = new Date(year, month, 0).getDate();
@@ -269,9 +284,10 @@
 
     const apiUrl = getApiUrl();
     if (apiUrl) {
-      const cat = currentState.pipeCatalog || [];
-      if (!cat.some((p) => p.code === cleanCode)) {
-        const nextCat = [...cat, { code: cleanCode, name: cleanName, diam: parsed.diam, length: parsed.length }];
+      const { catalog: nextCat, changed } = ensureCatalogEntry(currentState.pipeCatalog, {
+        code: cleanCode, name: cleanName, diam: parsed.diam, length: parsed.length,
+      }, saveToCatalog);
+      if (changed) {
         await remotePost(apiUrl, { action: 'saveSettings', monthKey: mk, pipeCatalog: nextCat });
       }
       const data = await remotePost(apiUrl, { action: 'addEntry', monthKey: mk, entry, audit });
@@ -281,9 +297,10 @@
     const db = loadLocalDb();
     if (!db.months[mk]) db.months[mk] = { entries: [], bravoCache: null, approvals: {}, auditLogs: [] };
     db.months[mk].entries.push(entry);
-    if (!db.pipeCatalog.some((p) => p.code === cleanCode)) {
-      db.pipeCatalog.push({ code: cleanCode, name: cleanName, diam: parsed.diam, length: parsed.length });
-    }
+    const { catalog: nextCat, changed } = ensureCatalogEntry(db.pipeCatalog, {
+      code: cleanCode, name: cleanName, diam: parsed.diam, length: parsed.length,
+    }, saveToCatalog);
+    if (changed) db.pipeCatalog = nextCat;
     pushLocalAudit(db, mk, audit);
     saveLocalDb(db);
     return loadState(mk);
@@ -301,6 +318,7 @@
     pmWorkerIds,
     pmNote,
     commonNote,
+    saveToCatalog = true,
     currentState,
   }) {
     const eng = getEngine();
@@ -387,9 +405,10 @@
 
     const apiUrl = getApiUrl();
     if (apiUrl) {
-      const cat = currentState.pipeCatalog || [];
-      if (!cat.some((p) => p.code === cleanCode)) {
-        const nextCat = [...cat, { code: cleanCode, name: cleanName, diam: parsed.diam, length: parsed.length }];
+      const { catalog: nextCat, changed } = ensureCatalogEntry(currentState.pipeCatalog, {
+        code: cleanCode, name: cleanName, diam: parsed.diam, length: parsed.length,
+      }, saveToCatalog);
+      if (changed) {
         await remotePost(apiUrl, { action: 'saveSettings', monthKey: mk, pipeCatalog: nextCat });
       }
       const data = await remotePost(apiUrl, { action: 'addShiftPair', monthKey: mk, entries: newEntries, audit });
@@ -399,9 +418,10 @@
     const db = loadLocalDb();
     if (!db.months[mk]) db.months[mk] = { entries: [], bravoCache: null, approvals: {}, auditLogs: [] };
     db.months[mk].entries.push(...newEntries);
-    if (!db.pipeCatalog.some((p) => p.code === cleanCode)) {
-      db.pipeCatalog.push({ code: cleanCode, name: cleanName, diam: parsed.diam, length: parsed.length });
-    }
+    const { catalog: nextCat, changed } = ensureCatalogEntry(db.pipeCatalog, {
+      code: cleanCode, name: cleanName, diam: parsed.diam, length: parsed.length,
+    }, saveToCatalog);
+    if (changed) db.pipeCatalog = nextCat;
     pushLocalAudit(db, mk, audit);
     saveLocalDb(db);
     return loadState(mk);
@@ -672,6 +692,84 @@
     return loadState(mk);
   }
 
+  async function saveCustomPipe({ monthKey, code, name, currentState }) {
+    const eng = getEngine();
+    const { monthKey: mk } = parseMonthKey(monthKey);
+    const cleanCode = String(code || '').trim().toUpperCase();
+    const cleanName = String(name || cleanCode).trim();
+    const parsed = eng.parsePipeCode(cleanCode, cleanName);
+    if (!parsed.ok) throw new Error(parsed.error);
+
+    const audit = buildAuditRecord({
+      actionType: 'SAVE_PIPE',
+      targetCode: cleanCode,
+      summary: `Lưu nhanh mã cống ${cleanCode} (D${parsed.diam}, dài ${parsed.length}m) vào danh sách`,
+      beforeText: 'Tự nhập thủ công',
+      afterText: `Có sẵn trong danh sách (${cleanCode})`,
+    });
+
+    const apiUrl = getApiUrl();
+    if (apiUrl) {
+      const { catalog: nextCat, changed } = ensureCatalogEntry(currentState.pipeCatalog, {
+        code: cleanCode, name: cleanName, diam: parsed.diam, length: parsed.length,
+      }, true);
+      if (!changed) return currentState;
+      const data = await remotePost(apiUrl, {
+        action: 'saveSettings',
+        monthKey: mk,
+        pipeCatalog: nextCat,
+        audit,
+      });
+      return hydrateState({ ...data, monthKey: mk, mode: 'google_sheets' });
+    }
+
+    const db = loadLocalDb();
+    const { catalog: nextCat, changed } = ensureCatalogEntry(db.pipeCatalog, {
+      code: cleanCode, name: cleanName, diam: parsed.diam, length: parsed.length,
+    }, true);
+    if (!changed) return loadState(mk);
+    db.pipeCatalog = nextCat;
+    pushLocalAudit(db, mk, audit);
+    saveLocalDb(db);
+    return loadState(mk);
+  }
+
+  async function removeCustomPipe({ monthKey, code, currentState }) {
+    const eng = getEngine();
+    const { monthKey: mk } = parseMonthKey(monthKey);
+    const cleanCode = String(code || '').trim().toUpperCase();
+    const builtInCodes = new Set(eng.KNOWN_PIPE_CODES.map((p) => p.code));
+    if (builtInCodes.has(cleanCode)) {
+      throw new Error('Không thể xóa mã cống chuẩn mặc định của công ty.');
+    }
+
+    const audit = buildAuditRecord({
+      actionType: 'REMOVE_PIPE',
+      targetCode: cleanCode,
+      summary: `Xóa mã cống tự lưu ${cleanCode} khỏi danh sách chọn nhanh`,
+      beforeText: cleanCode,
+      afterText: 'Đã xóa khỏi danh sách chọn nhanh',
+    });
+
+    const apiUrl = getApiUrl();
+    if (apiUrl) {
+      const nextCat = (currentState.pipeCatalog || []).filter((p) => p.code !== cleanCode);
+      const data = await remotePost(apiUrl, {
+        action: 'saveSettings',
+        monthKey: mk,
+        pipeCatalog: nextCat,
+        audit,
+      });
+      return hydrateState({ ...data, monthKey: mk, mode: 'google_sheets' });
+    }
+
+    const db = loadLocalDb();
+    db.pipeCatalog = (db.pipeCatalog || []).filter((p) => p.code !== cleanCode);
+    pushLocalAudit(db, mk, audit);
+    saveLocalDb(db);
+    return loadState(mk);
+  }
+
   async function sendReminderTest(monthKey) {
     const { monthKey: mk } = parseMonthKey(monthKey);
     const apiUrl = getApiUrl();
@@ -720,6 +818,8 @@
     saveBravoCache,
     syncBravoDays,
     saveSettings,
+    saveCustomPipe,
+    removeCustomPipe,
     sendReminderTest,
     setupReminderTrigger,
     isLocalMonthEmpty,
