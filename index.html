@@ -518,10 +518,13 @@
           </div>
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
             <span id="vlxDirtyBadge" class="tag-ok">Đã lưu đồng bộ</span>
+            <button type="button" class="btn btn-outline btn-sm" id="btnVlxAiOcr">📷 Quét ảnh / PDF chữ viết tay (AI)</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btnVlxLoadDecSeed" title="Nạp dữ liệu 24 trang scan tháng 12 (01/12–08/12/2026)">📥 Nạp 24 tờ scan T12 (01–08/12)</button>
             <button type="button" class="btn btn-outline btn-sm" id="btnVlxManageWorkers">+ Mở rộng từ 101 NV VLXD</button>
           </div>
         </div>
         <div class="day-strip" id="vlxDayStrip"></div>
+        <div id="vlxApprovalBar" class="vlx-approval-bar"></div>
       </div>
 
       <div class="card">
@@ -541,6 +544,11 @@
           <button type="button" class="btn btn-outline btn-sm" id="btnVlxSyncKhoanCong" title="Tự đọc danh sách công nhân Đội Cống đã làm ca sáng/chiều từ Tab 1 Khoán Cống">↻ Lấy công Đội Cống từ Khoán Cống</button>
           <button type="button" class="btn btn-outline btn-sm" id="btnVlxMarkAllX">✓ Đánh X cả đội đang lọc</button>
           <button type="button" class="btn btn-outline btn-sm" id="btnVlxCopyPrevDay">⎘ Chép từ hôm qua</button>
+          <label class="chk-inline" style="margin-left:4px">
+            <input type="checkbox" id="chkVlxShowAllowances" />
+            Hiện cột Ăn ca &amp; 4 Phụ cấp CT xa
+          </label>
+          <div style="flex:1"></div>
           <button type="button" class="btn btn-primary btn-sm" id="btnVlxSaveDay">💾 Lưu chấm công ngày <span id="vlxBtnSaveDayNum">1</span></button>
         </div>
 
@@ -554,7 +562,7 @@
       <div class="card">
         <div class="card-head">
           <div>
-            <h2>1. Đối chiếu với Dữ liệu chấm công MISA hiện tại (tùy chọn)</h2>
+            <h2>1. Đối chiếu với Dữ liệu chấm công MISA hiện tại</h2>
             <span class="hint" id="vlxMisaFileStatus">Chưa nạp file Xuất khẩu MISA</span>
           </div>
         </div>
@@ -566,20 +574,32 @@
 
       <div class="card">
         <div class="card-head">
-          <h2>2. Cấu hình Xuất File Import chuẩn MISA AMIS</h2>
+          <div>
+            <h2>2. Cấu hình Xuất Trọn Bộ 3 File Import Chuẩn MISA AMIS</h2>
+            <span class="hint">Hỗ trợ đồng thời MAU_1 (Phân ca), MAU_2 (Dữ liệu chấm công), MAU_3 (Bảng chấm công chi tiết 14 cột: chuẩn 3 khung OT, Công ăn ca &amp; 4 Phụ cấp)</span>
+          </div>
         </div>
-        <div class="settings-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
-          <label>Chế độ gộp dữ liệu MISA
+        <div class="settings-grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+          <label>Chế độ Ca Đội Cống trên MISA (6 NV)
+            <select id="vlxCongShiftModeSelect" class="input">
+              <option value="theo_doi_khoan" selected>TheoDoiKhoan_Sang/Chieu (Giống T11 · Không trùng công nhật, vẫn tính OT phụ)</option>
+              <option value="cong_nhat">Congnhat_sang/chieu (Giữ như Bảng phân ca T12 hiện tại trên MISA)</option>
+              <option value="cong_khoan">Congkhoan_sang/chieu (Ca công khoán)</option>
+              <option value="skip_cong_only_ot">Chỉ xuất dòng có Tăng ca phụ Đội Cống (bỏ qua công chính)</option>
+            </select>
+          </label>
+          <label>Cách xuất Giờ trên File 2 (MAU_2)
+            <select id="vlxOtModeSelect" class="input">
+              <option value="standard_with_mau3" selected>Giờ chuẩn theo ca + Dùng File 3 (14 cột) cho OT &amp; Ăn ca (Khuyên dùng)</option>
+              <option value="combine_after_1630">Quy đổi cộng nối tiếp OT sau 16:30 trên File 2</option>
+              <option value="actual_times">Giữ giờ bấm thật theo giấy trên File 2</option>
+            </select>
+          </label>
+          <label>Chế độ gộp dữ liệu MISA (File 2)
             <select id="vlxExpModeSelect" class="input">
               <option value="smart_merge" selected>Bù thông minh (Chỉ bù mốc thiếu &amp; OT)</option>
               <option value="missing_only">Chỉ xuất người chưa có giờ trên MISA</option>
               <option value="full_paper">Xuất toàn bộ theo bảng App</option>
-            </select>
-          </label>
-          <label>Cách xử lý Tăng ca Sáng &amp; Trưa
-            <select id="vlxOtModeSelect" class="input">
-              <option value="combine_after_1630">Quy đổi cộng nối tiếp sau 16:30 (Khớp MISA)</option>
-              <option value="actual_times">Giữ giờ bấm thật theo giấy (+ Bảng OT riêng)</option>
             </select>
           </label>
           <label>Lọc đội xuất
@@ -603,15 +623,32 @@
         <div id="vlxExportWarningsWrap"></div>
 
         <div class="entry-actions" style="flex-wrap:wrap;gap:10px">
-          <button type="button" class="btn btn-primary" id="btnVlxExportTimekeeper">⬇ Tải File 2: Nhập khẩu Dữ liệu chấm công (.xlsx)</button>
-          <button type="button" class="btn btn-accent" id="btnVlxExportShift">⬇ Tải File 1: Nhập khẩu Bảng phân ca (.xlsx)</button>
-          <button type="button" class="btn btn-outline" id="btnVlxExportSummary">⬇ Tải Bảng Tổng hợp Công &amp; OT nội bộ (.xlsx)</button>
+          <button type="button" class="btn btn-accent" id="btnVlxExportShift">⬇ Tải File 1: MAU_1 Bảng phân ca (.xlsx)</button>
+          <button type="button" class="btn btn-primary" id="btnVlxExportTimekeeper">⬇ Tải File 2: MAU_2 Dữ liệu chấm công (.xlsx)</button>
+          <button type="button" class="btn btn-success" id="btnVlxExportDetail">⬇ Tải File 3: MAU_3 Bảng công chi tiết 14 cột (.xlsx)</button>
+          <button type="button" class="btn btn-outline" id="btnVlxExportSummary">⬇ Tải Bảng Tổng hợp &amp; Sheet Ghi chú tạm gán (.xlsx)</button>
         </div>
       </div>
 
       <div class="card">
         <div class="card-head">
-          <h2>3. Xem trước dữ liệu sẽ xuất lên MISA</h2>
+          <div>
+            <h2>3. Ghi chú các Mã xe / Địa điểm đang Tạm ánh xạ (Chờ chuẩn hóa File tổng hợp)</h2>
+            <span class="hint">Đã note lại toàn bộ các mã tạm gán theo Cách 1 (<code>466</code>, <code>519</code>, <code>03. HĐ</code>, <code>Xe 552 HĐ</code>, <code>Xe 582 HĐ</code>, chạy 2 xe, <code>08/12 Đội Cống</code>) để đối chiếu và làm rõ</span>
+          </div>
+        </div>
+        <div id="vlxProvisionalWrap" class="table-wrap"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>4. Xem trước dữ liệu xuất MISA &amp; Cảnh báo đối chiếu GPS</h2>
+          <div class="diam-filters" id="vlxPreviewTabs" style="margin:0">
+            <button type="button" class="pill active" data-vlx-pv="mau3">File 3: Bảng công chi tiết (14 cột)</button>
+            <button type="button" class="pill" data-vlx-pv="mau2">File 2: Dữ liệu chấm công</button>
+            <button type="button" class="pill" data-vlx-pv="mau1">File 1: Bảng phân ca</button>
+            <button type="button" class="pill" data-vlx-pv="anomalies">Đối chiếu MISA vs Giấy</button>
+          </div>
         </div>
         <div id="vlxExportPreviewWrap" class="table-wrap"></div>
       </div>
@@ -619,8 +656,8 @@
       <div class="card">
         <div class="card-head">
           <div>
-            <h2>4. Từ điển Ánh xạ Mã viết tắt → 277 Địa điểm chuẩn MISA</h2>
-            <span class="hint">Thiết lập 1 lần cho các mã như <code>466</code>, <code>458</code>, <code>519</code>, <code>03-HĐ</code>, <code>Phước Cát</code>... để lần sau chọn tự động ra đúng tên MISA</span>
+            <h2>5. Từ điển Ánh xạ Mã viết tắt &amp; 33 Phương tiện → 277 Địa điểm chuẩn MISA</h2>
+            <span class="hint">Quản lý quy tắc chuyển đổi tự động từ chữ viết tay sang Địa điểm MISA, Biển số xe và Địa điểm Ca Chiều (nếu tách ca)</span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button type="button" class="btn btn-outline btn-sm" id="btnVlxAddAlias">+ Thêm mã tắt</button>

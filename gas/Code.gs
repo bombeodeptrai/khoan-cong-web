@@ -75,7 +75,14 @@ function getOrCreateSheets() {
     shVlxMisa.setFrozenRows(1);
     shVlxMisa.getRange('A:A').setNumberFormat('@');
   }
-  return { shEntries: shEntries, shApprovals: shApprovals, shSettings: shSettings, shBravo: shBravo, shAudit: shAudit, shVlxAtt: shVlxAtt, shVlxMisa: shVlxMisa };
+  var shVlxAppr = ss.getSheetByName('VlxApprovals');
+  if (!shVlxAppr) {
+    shVlxAppr = ss.insertSheet('VlxApprovals');
+    shVlxAppr.appendRow(['monthKey', 'day', 'json', 'updatedAt']);
+    shVlxAppr.setFrozenRows(1);
+    shVlxAppr.getRange('A:A').setNumberFormat('@');
+  }
+  return { shEntries: shEntries, shApprovals: shApprovals, shSettings: shSettings, shBravo: shBravo, shAudit: shAudit, shVlxAtt: shVlxAtt, shVlxMisa: shVlxMisa, shVlxAppr: shVlxAppr };
 }
 
 function readSettings(shSettings) {
@@ -321,6 +328,45 @@ function writeVlxMisaCache(shVlxMisa, monthKey, cacheObj) {
   writeBravoCache(shVlxMisa, monthKey, cacheObj);
 }
 
+function readVlxApprovals(shVlxAppr, monthKey) {
+  var lastR = shVlxAppr.getLastRow();
+  var out = {};
+  if (lastR < 2) return out;
+  var mk = normMonthKey(monthKey);
+  var vals = shVlxAppr.getRange(2, 1, lastR - 1, 3).getValues();
+  for (var i = 0; i < vals.length; i++) {
+    if (normMonthKey(vals[i][0]) !== mk) continue;
+    var dKey = String(Number(vals[i][1]));
+    try { out[dKey] = JSON.parse(String(vals[i][2] || '{}')); } catch (e) {}
+  }
+  return out;
+}
+
+function writeVlxApprovals(shVlxAppr, monthKey, days, approvalObj) {
+  var mk = normMonthKey(monthKey);
+  shVlxAppr.getRange('A:A').setNumberFormat('@');
+  var lastR = shVlxAppr.getLastRow();
+  var existing = lastR >= 2 ? shVlxAppr.getRange(2, 1, lastR - 1, 2).getValues() : [];
+  var ts = new Date().toISOString();
+  var jsonStr = JSON.stringify(approvalObj || {});
+  for (var idx = 0; idx < days.length; idx++) {
+    var dNum = Number(days[idx]);
+    var foundRow = -1;
+    for (var i = 0; i < existing.length; i++) {
+      if (normMonthKey(existing[i][0]) === mk && Number(existing[i][1]) === dNum) {
+        foundRow = i + 2;
+        break;
+      }
+    }
+    if (foundRow > 0) {
+      shVlxAppr.getRange(foundRow, 1, 1, 4).setValues([[mk, dNum, jsonStr, ts]]);
+    } else {
+      shVlxAppr.appendRow([mk, dNum, jsonStr, ts]);
+      existing.push([mk, dNum]);
+    }
+  }
+}
+
 function buildState(sheets, monthKey) {
   var cfg = readSettings(sheets.shSettings);
   return {
@@ -335,7 +381,8 @@ function buildState(sheets, monthKey) {
     auditLogs: readMonthAuditLogs(sheets.shAudit, monthKey),
     vlxSettings: cfg.vlxSettings || null,
     vlxAttendance: readVlxMonthAttendance(sheets.shVlxAtt, monthKey),
-    vlxMisaCache: readVlxMisaCache(sheets.shVlxMisa, monthKey)
+    vlxMisaCache: readVlxMisaCache(sheets.shVlxMisa, monthKey),
+    vlxApprovals: readVlxApprovals(sheets.shVlxAppr, monthKey)
   };
 }
 
@@ -545,6 +592,8 @@ function doPost(e) {
       if (body.vlxSettings) writeSettingKey(sheets.shSettings, 'vlxSettings', body.vlxSettings);
     } else if (action === 'saveVlxMisaCache') {
       writeVlxMisaCache(sheets.shVlxMisa, monthKey, body.vlxMisaCache || null);
+    } else if (action === 'setVlxApproval') {
+      writeVlxApprovals(sheets.shVlxAppr, monthKey, body.days || [], body.approval || {});
     } else if (action === 'sendReminderNow') {
       var sentInfo = sendAccountantReminderEmail(monthKey, true);
       return jsonOut({ ok: true, sent: sentInfo });

@@ -86,6 +86,10 @@ async function loadMonth(monthKey) {
   syncCrewSet(pmCrew);
   if (window.VlxUI) window.VlxUI.onMonthLoaded(state);
   applyRoleAccess();
+  if (tabParam) {
+    const targetBtn = document.querySelector(`.tab[data-tab="${tabParam}"]`);
+    if (targetBtn && !targetBtn.classList.contains('hidden')) switchTab(tabParam);
+  }
   renderAll();
 }
 
@@ -160,6 +164,56 @@ function renderReminderBanner() {
 }
 
 function renderStatsGrid() {
+  const activeTabBtn = document.querySelector('.tab.active');
+  const curTab = activeTabBtn ? activeTabBtn.dataset.tab : 'daily';
+  if ((curTab === 'vlx_daily' || curTab === 'vlx_export') && window.VlxTimeEngine) {
+    const att = state.vlxAttendance || {};
+    const apprs = state.vlxApprovals || {};
+    const workers = ((state.vlxSettings && state.vlxSettings.workers) || []).filter((w) => w.active !== false);
+    const dayKeys = Object.keys(att).filter((dk) => Object.values(att[dk] || {}).some((r) => r && (r.status || r.otMorning || r.otNoon || r.otAfternoon)));
+    let totalCong = 0, totalOtMin = 0, approvedVlxDays = 0, submittedVlxDays = 0;
+    dayKeys.forEach((dk) => {
+      const apSt = (apprs[dk] && apprs[dk].status) || 'draft';
+      if (apSt === 'approved' || apSt === 'reconciled') approvedVlxDays++;
+      else if (apSt === 'submitted') submittedVlxDays++;
+      workers.forEach((w) => {
+        const r = att[dk] && att[dk][w.empCode];
+        if (!r) return;
+        if (r.status === 'X' || r.status === 'P' || r.status === 'L' || r.status === 'CT') totalCong += 1;
+        else if (r.status === 'S' || r.status === 'C') totalCong += 0.5;
+        totalOtMin += (window.VlxTimeEngine.parseOtRange(r.otMorning, 'morning').durationMin || 0)
+          + (window.VlxTimeEngine.parseOtRange(r.otNoon, 'noon').durationMin || 0)
+          + (window.VlxTimeEngine.parseOtRange(r.otAfternoon, 'afternoon').durationMin || 0);
+      });
+    });
+    const misaTxt = state.vlxMisaCache
+      ? `${fmtNum(state.vlxMisaCache.rowCount)} lượt (${state.vlxMisaCache.empCount} NV)`
+      : 'Chưa nạp file MISA';
+    $('statsGrid').innerHTML = `
+      <div class="stat-card">
+        <div class="stat-title">Số ngày chấm công VLXD</div>
+        <div class="stat-value">${dayKeys.length} ngày · ${workers.length} NV</div>
+        <div class="stat-desc">Kỳ tháng ${state.month}/${state.year} (4 tổ đội VLXD)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">Tổng công &amp; Giờ tăng ca</div>
+        <div class="stat-value">${fmtNum(totalCong, 1)} công · ${fmtNum(totalOtMin / 60, 1)}h OT</div>
+        <div class="stat-desc">Tự tách chuẩn 3 khung giờ MISA</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">Tiến độ GĐ Nhà máy duyệt</div>
+        <div class="stat-value">${approvedVlxDays}/${dayKeys.length} ngày</div>
+        <div class="stat-desc">Quản đốc đã ký chờ duyệt: ${submittedVlxDays} ngày</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-title">Dữ liệu đối chiếu MISA</div>
+        <div class="stat-value">${esc(misaTxt)}</div>
+        <div class="stat-desc">Xuất đủ 3 mẫu MAU_1 · MAU_2 · MAU_3</div>
+      </div>
+    `;
+    return;
+  }
+
   const s = state.calc.summary;
   const ap = state.calc.approvalStats;
   const rec = state.reconciliation;
@@ -808,16 +862,21 @@ function renderPayroll() {
 }
 
 const AUDIT_META = {
-  ADD_ENTRY:    { label: 'Nhập mẻ mới',   cls: 'tag-ok' },
-  UPDATE_ENTRY: { label: 'Sửa SL / người', cls: 'tag-info' },
-  SPLIT_ENTRY:  { label: 'Tách kíp',       cls: 'tag-warn' },
-  DELETE_ENTRY: { label: 'Xóa mẻ',         cls: 'tag-err' },
-  SUBMIT_DAY:   { label: 'Gửi QC duyệt',   cls: 'tag-info' },
-  APPROVE_DAY:  { label: 'QC đã duyệt',    cls: 'tag-ok' },
-  REJECT_DAY:   { label: 'QC trả lại',     cls: 'tag-err' },
-  BRAVO_UPLOAD: { label: 'Nạp file Bravo', cls: 'tag-info' },
-  SYNC_BRAVO:   { label: 'Đồng bộ Bravo',  cls: 'tag-warn' },
-  SAVE_SETTINGS:{ label: 'Lưu cài đặt',    cls: 'tag-info' },
+  ADD_ENTRY:       { label: 'Nhập mẻ mới',      cls: 'tag-ok' },
+  UPDATE_ENTRY:    { label: 'Sửa SL / người',    cls: 'tag-info' },
+  SPLIT_ENTRY:     { label: 'Tách kíp',          cls: 'tag-warn' },
+  DELETE_ENTRY:    { label: 'Xóa mẻ',            cls: 'tag-err' },
+  SUBMIT_DAY:      { label: 'Gửi QC duyệt',      cls: 'tag-info' },
+  APPROVE_DAY:     { label: 'QC đã duyệt',       cls: 'tag-ok' },
+  REJECT_DAY:      { label: 'QC trả lại',        cls: 'tag-err' },
+  BRAVO_UPLOAD:    { label: 'Nạp file Bravo',    cls: 'tag-info' },
+  SYNC_BRAVO:      { label: 'Đồng bộ Bravo',     cls: 'tag-warn' },
+  SAVE_SETTINGS:   { label: 'Lưu cài đặt',       cls: 'tag-info' },
+  VLX_ATTENDANCE:  { label: 'Chấm công VLXD',    cls: 'tag-ok' },
+  VLX_SYNC:        { label: 'Đồng bộ công VLXD', cls: 'tag-info' },
+  VLX_SETTINGS:    { label: 'Cấu hình VLXD',     cls: 'tag-info' },
+  VLX_MISA_UPLOAD: { label: 'Nạp file MISA',     cls: 'tag-info' },
+  VLX_APPROVAL:    { label: 'Duyệt ngày VLXD',   cls: 'tag-ok' },
 };
 
 function fmtTime(iso) {
@@ -1321,6 +1380,10 @@ $('btnLogout').addEventListener('click', () => {
   session = null;
   Storage.setSavedSession(null);
   applyRoleAccess();
+  if (tabParam) {
+    const targetBtn = document.querySelector(`.tab[data-tab="${tabParam}"]`);
+    if (targetBtn && !targetBtn.classList.contains('hidden')) switchTab(tabParam);
+  }
   renderAll();
   openLoginModal(false);
   toast('Đã đăng xuất. Vui lòng đăng nhập lại.');
@@ -1391,6 +1454,10 @@ $('loginForm').addEventListener('submit', (e) => {
   Storage.setSavedSession(session, remember);
   $('loginBackdrop').classList.add('hidden');
   applyRoleAccess();
+  if (tabParam) {
+    const targetBtn = document.querySelector(`.tab[data-tab="${tabParam}"]`);
+    if (targetBtn && !targetBtn.classList.contains('hidden')) switchTab(tabParam);
+  }
   renderAll();
   toast(`Đăng nhập thành công (${opName}): ${Engine.ROLE_META[matched.role].label}`);
 });
@@ -1399,6 +1466,7 @@ $('loginForm').addEventListener('submit', (e) => {
 function switchTab(tabName) {
   document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tabName));
   document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === `tab-${tabName}`));
+  if (state) renderStatsGrid();
 }
 
 $('tabBar').addEventListener('click', (e) => {
@@ -1911,7 +1979,10 @@ window.__KhoanCongCtx = {
   setState: (s) => { state = s; },
   renderAll: () => renderAll(),
   currentMonthKey: () => currentMonthKey(),
+  isForeman: () => isForeman(),
+  isQC: () => isQC(),
   isAccountant: () => isAccountant(),
+  getSession: () => session,
   toast: (m, err) => toast(m, err),
   closeModal: () => closeModal(),
   openCustomModal: (title, html, onReady) => {
@@ -1927,6 +1998,7 @@ if (apiParam === 'local') Storage.setApiUrl('');
 else if (apiParam) Storage.setApiUrl(apiParam);
 
 const sampleParam = urlParams.get('sample');
+const tabParam = urlParams.get('tab');
 const initMonth = urlParams.get('month') || '2026-10';
 $('monthInput').value = initMonth;
 const [initY, initM] = initMonth.split('-');
@@ -1954,7 +2026,38 @@ session = Storage.getSavedSession();
       } catch {}
     }
   }
+  // Auto-seed December 2026 VLXD 24-page dataset (01/12-08/12) into local mirror if empty
+  try {
+    const forceVlxDec = sampleParam === 'dec2026vlx';
+    if (forceVlxDec || (!localStorage.getItem('vlx_dec2026_seeded_v2') && Storage.isLocalVlxMonthEmpty('2026-12'))) {
+      const resVlx = await fetch('./data/dec2026_vlx_01_08.json');
+      if (resVlx.ok) {
+        const vlxSeed = await resVlx.json();
+        Storage.seedVlxLocalMonth({ ...vlxSeed, force: forceVlxDec });
+        localStorage.setItem('vlx_dec2026_seeded_v2', '1');
+      }
+    }
+  } catch {}
+  // Instant <50ms optimistic render from local cache before remote Google Apps Script cold-start
+  if (Storage.getApiUrl() && Storage.loadLocalStateSync) {
+    state = Storage.loadLocalStateSync(initMonth);
+    if (window.VlxUI) window.VlxUI.onMonthLoaded(state);
+    applyRoleAccess();
+    if (tabParam) {
+      const targetBtn = document.querySelector(`.tab[data-tab="${tabParam}"]`);
+      if (targetBtn && !targetBtn.classList.contains('hidden')) switchTab(tabParam);
+    }
+    renderAll();
+    if (!session) openLoginModal(false);
+    // Sync Google Sheets silently in background without blocking UI
+    loadMonth(initMonth).catch(() => {});
+    return;
+  }
   await loadMonth(initMonth);
+  if (tabParam) {
+    const targetBtn = document.querySelector(`.tab[data-tab="${tabParam}"]`);
+    if (targetBtn && !targetBtn.classList.contains('hidden')) switchTab(tabParam);
+  }
   if (!session) openLoginModal(false);
   else if (sampleParam === 'oct2026' || sampleParam === 'nov2026') {
     toast(`Đã nạp dữ liệu ${initMonth} để đối chiếu!`);

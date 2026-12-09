@@ -770,21 +770,44 @@ table.excel-grid tr.excel-total td {
 .vlx-st-btn:hover { border-color: var(--kv-primary); }
 .vlx-st-btn.active.st-x { background: #166534; color: #fff; border-color: #166534; }
 .vlx-st-btn.active.st-half { background: #0369a1; color: #fff; border-color: #0369a1; }
+.vlx-st-btn.active.st-khoan { background: #6d28d9; color: #fff; border-color: #6d28d9; }
+.vlx-st-btn.active.st-leave { background: #0f766e; color: #fff; border-color: #0f766e; }
 .vlx-st-btn.active.st-off { background: #6b7280; color: #fff; border-color: #6b7280; }
 .vlx-st-btn.active.st-at { background: #b45309; color: #fff; border-color: #b45309; }
 .vlx-at-times { display: flex; gap: 4px; margin-top: 5px; }
 .vlx-ot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; align-items: center; }
 .vlx-loc-row { display: flex; gap: 4px; align-items: center; }
-.vlx-loc-badge-row { margin-top: 4px; }
+.vlx-loc-badge-row { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .vlx-loc-pill {
   display: inline-block; font-size: 11px; padding: 2px 6px; border-radius: 5px; font-weight: 600;
 }
 .vlx-loc-pill.ok { background: #dcfce7; color: #166534; }
+.vlx-loc-pill.split { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+.vlx-loc-pill.veh { background: #f3e8ff; color: #6b21a8; }
+.vlx-loc-pill.prov { background: #fef3c7; color: #92400e; border: 1px dashed #f59e0b; }
 .vlx-loc-pill.warn { background: #fee2e2; color: #b91c1c; }
 .vlx-loc-pill.blank { background: #f3f4f6; color: #6b7280; }
 .vlx-misa-time {
   display: inline-block; font-size: 11px; background: #eff6ff; color: #1d4ed8;
   padding: 2px 5px; border-radius: 4px; margin: 1px 2px 1px 0; font-weight: 600;
 }
+.vlx-misa-time.warn-time { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+.vlx-approval-bar {
+  margin-top: 10px; padding: 9px 12px; border-radius: 8px;
+  background: #f8fafc; border: 1px solid var(--kv-border);
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px;
+}
+.vlx-sign-steps { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.vlx-sign-pill {
+  padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600;
+  border: 1px solid #cbd5e1; background: #fff; color: #475569;
+}
+.vlx-sign-pill.done { background: #dcfce7; border-color: #86efac; color: #166534; }
+.vlx-sign-pill.wait { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+.vlx-allow-grid {
+  display: grid; grid-template-columns: repeat(3, 56px); gap: 3px; align-items: center;
+}
+.day-btn.vlx-appr-approved { border-color: #16a34a; background: #f0fdf4; }
+.day-btn.vlx-appr-submitted { border-color: #f59e0b; }
 .input-xs { padding: 4px 6px !important; font-size: 11.5px !important; min-height: 28px; }
 .btn-xs { padding: 4px 7px !important; font-size: 11.5px !important; white-space: nowrap; }

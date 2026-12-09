@@ -78,7 +78,8 @@
         amOut: '11:30',
         pmIn: '13:00',
         pmOut: '16:30',
-        otMode: 'combine_after_1630',
+        otMode: 'standard_with_mau3',
+        congShiftMode: 'theo_doi_khoan',
       },
       workerDefaults: {},
     };
@@ -87,9 +88,25 @@
   function mergeVlxSettings(raw) {
     const def = getDefaultVlxSettings();
     if (!raw || typeof raw !== 'object') return def;
+    let mergedAliases = def.aliases;
+    if (Array.isArray(raw.aliases) && raw.aliases.length) {
+      const byKey = new Map();
+      def.aliases.forEach((a) => byKey.set(String(a.alias || '').trim().toLowerCase(), clone(a)));
+      raw.aliases.forEach((a) => {
+        const k = String((a && a.alias) || '').trim().toLowerCase();
+        if (!k) return;
+        const base = byKey.get(k) || {};
+        byKey.set(k, {
+          ...base,
+          ...clone(a),
+          misaLocation: String(a.misaLocation || '').trim() || base.misaLocation || '',
+        });
+      });
+      mergedAliases = [...byKey.values()];
+    }
     return {
       workers: Array.isArray(raw.workers) && raw.workers.length ? clone(raw.workers) : def.workers,
-      aliases: Array.isArray(raw.aliases) && raw.aliases.length ? clone(raw.aliases) : def.aliases,
+      aliases: mergedAliases,
       shiftRules: { ...def.shiftRules, ...(raw.shiftRules || {}) },
       workerDefaults: raw.workerDefaults && typeof raw.workerDefaults === 'object' ? clone(raw.workerDefaults) : {},
     };
@@ -158,7 +175,7 @@
     if (db.months[mk].auditLogs.length > 500) db.months[mk].auditLogs = db.months[mk].auditLogs.slice(0, 500);
   }
 
-  function hydrateState({ monthKey, workers, settings, pipeCatalog, entries, bravoCache, approvals, auditLogs, vlxSettings, vlxAttendance, vlxMisaCache, vlxRemoteOutdated, mode }) {
+  function hydrateState({ monthKey, workers, settings, pipeCatalog, entries, bravoCache, approvals, auditLogs, vlxSettings, vlxAttendance, vlxMisaCache, vlxApprovals, vlxRemoteOutdated, mode }) {
     const eng = getEngine();
     const { year, month, monthKey: mk } = parseMonthKey(monthKey);
     const wList = workers && workers.length ? workers : clone(eng.DEFAULT_WORKERS);
@@ -173,6 +190,9 @@
       ? vlxAttendance
       : (localMonth.vlxAttendance || {});
     const effVlxMisa = vlxMisaCache || localMonth.vlxMisaCache || null;
+    const effVlxAppr = (vlxApprovals && Object.keys(vlxApprovals).length)
+      ? vlxApprovals
+      : (localMonth.vlxApprovals || {});
 
     const calc = eng.calculateMonth({
       year,
@@ -214,6 +234,7 @@
       vlxSettings: effVlxSettings,
       vlxAttendance: effVlxAtt,
       vlxMisaCache: effVlxMisa,
+      vlxApprovals: effVlxAppr,
       vlxRemoteOutdated: Boolean(vlxRemoteOutdated),
     };
   }
@@ -244,13 +265,8 @@
     return await remoteGet(clean, { action: 'ping' });
   }
 
-  async function loadState(monthKey) {
+  function loadLocalStateSync(monthKey) {
     const { monthKey: mk } = parseMonthKey(monthKey);
-    const apiUrl = getApiUrl();
-    if (apiUrl) {
-      const data = await remoteGet(apiUrl, { action: 'state', month: mk });
-      return hydrateState({ ...data, monthKey: mk, mode: 'google_sheets' });
-    }
     const db = loadLocalDb();
     const m = db.months[mk] || { entries: [], bravoCache: null, approvals: {}, auditLogs: [] };
     return hydrateState({
@@ -265,8 +281,19 @@
       vlxSettings: db.vlxSettings,
       vlxAttendance: m.vlxAttendance || {},
       vlxMisaCache: m.vlxMisaCache || null,
-      mode: 'local',
+      vlxApprovals: m.vlxApprovals || {},
+      mode: getApiUrl() ? 'google_sheets' : 'local',
     });
+  }
+
+  async function loadState(monthKey) {
+    const { monthKey: mk } = parseMonthKey(monthKey);
+    const apiUrl = getApiUrl();
+    if (apiUrl) {
+      const data = await remoteGet(apiUrl, { action: 'state', month: mk });
+      return hydrateState({ ...data, monthKey: mk, mode: 'google_sheets' });
+    }
+    return loadLocalStateSync(mk);
   }
 
   function ensureCatalogEntry(catalog, pipeObj, shouldSave) {
@@ -981,12 +1008,73 @@
     return loadState(mk);
   }
 
+  function isLocalVlxMonthEmpty(monthKey) {
+    const { monthKey: mk } = parseMonthKey(monthKey);
+    const db = loadLocalDb();
+    const m = db.months[mk];
+    return !m || !m.vlxAttendance || Object.keys(m.vlxAttendance).length === 0;
+  }
+
+  function seedVlxLocalMonth({ monthKey, vlxAttendance, vlxApprovals, vlxMisaCache, force = false }) {
+    const { monthKey: mk } = parseMonthKey(monthKey);
+    const db = loadLocalDb();
+    if (!db.months[mk]) db.months[mk] = { entries: [], bravoCache: null, approvals: {}, auditLogs: [] };
+    if (force || !db.months[mk].vlxAttendance || Object.keys(db.months[mk].vlxAttendance).length === 0) {
+      db.months[mk].vlxAttendance = clone(vlxAttendance || {});
+    }
+    if (force || !db.months[mk].vlxApprovals || Object.keys(db.months[mk].vlxApprovals).length === 0) {
+      db.months[mk].vlxApprovals = clone(vlxApprovals || {});
+    }
+    if ((force || !db.months[mk].vlxMisaCache) && vlxMisaCache) {
+      db.months[mk].vlxMisaCache = clone(vlxMisaCache);
+    }
+    saveLocalDb(db);
+  }
+
+  async function setVlxApproval({ monthKey, days, approval, summaryText, currentState }) {
+    const { monthKey: mk } = parseMonthKey(monthKey);
+    const dayList = (days || []).map(Number).filter((n) => n >= 1 && n <= 31);
+    if (!dayList.length) throw new Error('Chưa chọn ngày để cập nhật phê duyệt.');
+    const cleanAppr = clone(approval || {});
+    const db = loadLocalDb();
+    if (!db.months[mk]) db.months[mk] = { entries: [], bravoCache: null, approvals: {}, auditLogs: [] };
+    if (!db.months[mk].vlxApprovals) db.months[mk].vlxApprovals = {};
+    dayList.forEach((d) => {
+      db.months[mk].vlxApprovals[String(d)] = cleanAppr;
+    });
+    const audit = buildAuditRecord({
+      actionType: 'VLX_APPROVAL',
+      day: dayList.length === 1 ? dayList[0] : null,
+      targetCode: `VLXD-D${dayList.join(',')}`,
+      summary: summaryText || `Cập nhật duyệt chấm công VLXD (${cleanAppr.status}) cho ngày ${dayList.join(', ')}`,
+      beforeText: 'Trạng thái cũ',
+      afterText: `${cleanAppr.status}${cleanAppr.note ? ` · ${cleanAppr.note}` : ''}`,
+    });
+    pushLocalAudit(db, mk, audit);
+    saveLocalDb(db);
+
+    const apiUrl = getApiUrl();
+    if (apiUrl) {
+      try {
+        const data = await remotePost(apiUrl, { action: 'setVlxApproval', monthKey: mk, days: dayList, approval: cleanAppr, audit });
+        return hydrateState({ ...data, monthKey: mk, mode: 'google_sheets' });
+      } catch (err) {
+        if (String(err.message || '').includes('Action khong hop le')) {
+          return hydrateState({ ...(currentState || {}), vlxApprovals: db.months[mk].vlxApprovals, vlxRemoteOutdated: true, monthKey: mk, mode: 'google_sheets' });
+        }
+        throw err;
+      }
+    }
+    return loadState(mk);
+  }
+
   root.KhoanCongStorage = {
     getApiUrl,
     setApiUrl,
     getSavedSession,
     setSavedSession,
     pingRemote,
+    loadLocalStateSync,
     loadState,
     addEntry,
     addShiftPair,
@@ -1003,9 +1091,12 @@
     setupReminderTrigger,
     isLocalMonthEmpty,
     seedLocalMonth,
+    isLocalVlxMonthEmpty,
+    seedVlxLocalMonth,
     saveVlxDay,
     saveVlxBatchDays,
     saveVlxSettings,
     saveVlxMisaCache,
+    setVlxApproval,
   };
 })(typeof self !== 'undefined' ? self : this);
