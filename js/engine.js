@@ -102,6 +102,7 @@
     { code: 'D1200-H30-1M', name: 'Cống D1200-H30-1M', diam: 1200, length: 1 },
     { code: 'D1200-H30-2M', name: 'Cống D1200-H30-2M', diam: 1200, length: 2 },
     { code: 'D1500-H30-3M', name: 'Cống D1500-H30-3M', diam: 1500, length: 3 },
+    { code: 'D1500-H30-4M', name: 'Cống D1500-H30-4M', diam: 1500, length: 4 },
   ];
 
   const KNOWN_DIAMS = new Set([400, 600, 800, 1000, 1200, 1500]);
