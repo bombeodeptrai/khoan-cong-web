@@ -553,7 +553,8 @@ function geminiProxy_(body) {
 // Lưu key lần đầu từ app. Đã có key thì chỉ đổi được khi gửi kèm đúng key cũ.
 function setGeminiKey_(body) {
   var key = String(body.key || '').replace(/\s+/g, '').replace(/^["'“”]+|["'“”]+$/g, '');
-  if (!/^[\x21-\x7E]{20,200}$/.test(key)) return { ok: false, error: 'Key không đúng dạng (dài ' + key.length + ' ký tự, cần 20–200 ký tự không dấu).' };
+  if (!key) return { ok: false, error: 'Chưa nhập key.' };
+  // Không đoán dạng key: Google tự kiểm tra ở bước dưới.
   var cur = getGeminiKey_();
   if (cur && String(body.currentKey || '').trim() !== cur) return { ok: false, error: 'Máy chủ đã có key. Muốn đổi key, sửa GEMINI_API_KEY trong Script Properties.' };
   listGeminiModels_(key, false); // ném lỗi nếu key sai
