@@ -121,7 +121,9 @@
   }
 
   // Ưu tiên máy chủ; chỉ dùng key trên máy khi chạy cục bộ hoặc máy chủ chưa cập nhật.
-  async function readImageJsonAuto({ key, prompt, base64, mime, expect = 'object', apiUrl }) {
+  async function readImageJsonAuto({ key: rawKey, prompt, base64, mime, expect = 'object', apiUrl }) {
+    // Key dán từ trang Google hay dính dấu cách, xuống dòng hoặc dấu ngoặc kép.
+    const key = String(rawKey || '').replace(/\s+/g, '').replace(/^["'“”]+|["'“”]+$/g, '');
     const url = apiUrl === undefined ? currentApiUrl() : apiUrl;
     const st = await serverStatus(url);
     if (st.supported) {
