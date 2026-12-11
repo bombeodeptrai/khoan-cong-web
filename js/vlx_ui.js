@@ -970,8 +970,8 @@ CHỈ TRẢ VỀ MẢNG JSON HỢP LỆ:
 
     const bodyHtml = `
       <div class="field-row" style="gap:8px">
-        <div class="field" style="flex:2;margin-bottom:6px">
-          <label>Gemini API Key (dùng chung với App Chấm công AI)</label>
+        <div class="field" id="mdlOcrKeyField" style="flex:2;margin-bottom:6px">
+          <label id="mdlOcrKeyLabel">Gemini API Key (dùng chung với App Chấm công AI)</label>
           <input type="password" id="mdlOcrApiKey" class="input input-xs" placeholder="AIzaSy..." value="${esc(savedKey)}" />
         </div>
         <div class="field" style="flex:1;margin-bottom:6px">
@@ -1002,6 +1002,20 @@ CHỈ TRẢ VỀ MẢNG JSON HỢP LỆ:
     ctx.openCustomModal('📷 AI Quét Ảnh / PDF Bảng Chấm Công Viết Tay (33 Xe & 101 NV VLXD)', bodyHtml, () => {
       let currentBase64 = '';
       let currentMime = 'image/png';
+      let serverHasKey = false;
+      // Máy chủ đã lưu key Gemini thì ẩn ô nhập key.
+      if (root.GeminiClient && root.GeminiClient.serverStatus) {
+        root.GeminiClient.serverStatus(root.KhoanCongStorage && root.KhoanCongStorage.getApiUrl()).then((st) => {
+          const field = $('mdlOcrKeyField');
+          if (!field) return;
+          if (st.hasKey) {
+            serverHasKey = true;
+            field.innerHTML = '<label>Đọc ảnh bằng AI</label><div class="hint" style="padding-top:6px">✓ Key Gemini đã lưu trên máy chủ, không cần nhập.</div>';
+          } else if (st.supported && $('mdlOcrKeyLabel')) {
+            $('mdlOcrKeyLabel').textContent = 'Gemini API Key (chỉ nhập một lần, app lưu lên máy chủ cho mọi máy)';
+          }
+        });
+      }
       let pdfDoc = null;
       let extractedRows = [];
 
@@ -1059,18 +1073,18 @@ CHỈ TRẢ VỀ MẢNG JSON HỢP LỆ:
       $('mdlOcrPdfPage').addEventListener('change', () => renderPdfPageToImg(Number($('mdlOcrPdfPage').value)));
 
       $('btnMdlRunOcr').addEventListener('click', async () => {
-        const key = $('mdlOcrApiKey').value.trim();
+        const key = $('mdlOcrApiKey') ? $('mdlOcrApiKey').value.trim() : '';
         const dict = $('mdlOcrDict').value.trim();
-        if (!key) return ctx.toast('Vui lòng nhập Gemini API Key trước khi quét.', true);
+        if (!key && !serverHasKey) return ctx.toast('Vui lòng nhập Gemini API Key trước khi quét.', true);
         if (!currentBase64) return ctx.toast('Vui lòng chọn ảnh hoặc file PDF bảng chấm công.', true);
-        localStorage.setItem('gemini_api_key', key);
+        if (key) localStorage.setItem('gemini_api_key', key);
         localStorage.setItem('ai_custom_dictionary', dict);
 
         $('btnMdlRunOcr').disabled = true;
         $('mdlOcrStatus').textContent = '⏳ AI Gemini đang đọc chữ viết tay và đối chiếu 33 biển số xe...';
         try {
           const prompt = buildVlxOcrPrompt(dict);
-          const { json: parsed } = await root.GeminiClient.readImageJson({
+          const { json: parsed } = await root.GeminiClient.readImageJsonAuto({
             key, prompt, base64: currentBase64, mime: currentMime, expect: 'array',
           });
           if (!Array.isArray(parsed)) throw new Error('AI trả về sai định dạng.');

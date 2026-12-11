@@ -473,7 +473,105 @@ function doGet(e) {
   }
 }
 
+// ==================== GEMINI QUA MÁY CHỦ ====================
+// Key Gemini lưu trong Script Properties (GEMINI_API_KEY), không bao giờ trả về trình duyệt.
+// App gửi ảnh lên đây, Apps Script gọi Gemini rồi trả kết quả, nên không máy nào phải nhập key.
+var GEMINI_API = 'https://generativelanguage.googleapis.com/v1beta';
+var GEMINI_FALLBACK = ['gemini-flash-latest', 'gemini-2.5-flash'];
+
+function getGeminiKey_() {
+  return String(PropertiesService.getScriptProperties().getProperty('GEMINI_API_KEY') || '').trim();
+}
+
+function rankGeminiModels_(models) {
+  var ver = function (n) { var m = String(n).match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
+  return (models || [])
+    .filter(function (m) { return (m.supportedGenerationMethods || []).indexOf('generateContent') !== -1; })
+    .map(function (m) { return String(m.name || '').replace(/^models\//, ''); })
+    .filter(function (n) { return /flash/i.test(n) && !/(lite|tts|image|audio|live|embedding|thinking|8b)/i.test(n); })
+    .map(function (n) { return { n: n, stable: /(preview|exp|-\d{2}-\d{2}|-\d{3,})/i.test(n) ? 0 : 1, latest: /latest/i.test(n) ? 1 : 0, v: ver(n) }; })
+    .sort(function (a, b) { return (b.stable - a.stable) || (b.v - a.v) || (a.latest - b.latest); })
+    .map(function (x) { return x.n; });
+}
+
+function listGeminiModels_(key, useCache) {
+  var cache = CacheService.getScriptCache();
+  if (useCache) {
+    var hit = cache.get('gemini_models_v1');
+    if (hit) return JSON.parse(hit);
+  }
+  var models = [];
+  var token = '';
+  for (var i = 0; i < 5; i++) {
+    var r = UrlFetchApp.fetch(GEMINI_API + '/models?pageSize=200' + (token ? '&pageToken=' + encodeURIComponent(token) : '') + '&key=' + encodeURIComponent(key), { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) {
+      if (i === 0) throw new Error('Key Gemini không hợp lệ (HTTP ' + r.getResponseCode() + ').');
+      break;
+    }
+    var d = JSON.parse(r.getContentText());
+    models = models.concat(d.models || []);
+    if (!d.nextPageToken) break;
+    token = d.nextPageToken;
+  }
+  var ranked = rankGeminiModels_(models).slice(0, 4);
+  var list = ranked.concat(GEMINI_FALLBACK.filter(function (x) { return ranked.indexOf(x) === -1; }));
+  if (ranked.length) cache.put('gemini_models_v1', JSON.stringify(list), 6 * 3600);
+  return list;
+}
+
+function geminiProxy_(body) {
+  var key = getGeminiKey_();
+  if (!key) return { ok: false, error: 'Máy chủ chưa có key Gemini.', needKey: true };
+  var payload = JSON.stringify({
+    contents: [{ parts: [{ text: String(body.prompt || '') }, { inlineData: { mimeType: String(body.mime || 'image/jpeg'), data: String(body.base64 || '') } }] }],
+    generationConfig: { temperature: 0, responseMimeType: 'application/json' },
+  });
+  var errors = [];
+  var candidates = listGeminiModels_(key, true);
+  for (var i = 0; i < candidates.length; i++) {
+    var model = candidates[i];
+    var r = UrlFetchApp.fetch(GEMINI_API + '/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
+      method: 'post', contentType: 'application/json', payload: payload, muteHttpExceptions: true,
+    });
+    var code = r.getResponseCode();
+    var txt = r.getContentText();
+    if (code === 200) {
+      var data = JSON.parse(txt);
+      var parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
+      return { ok: true, model: model, text: parts.map(function (p) { return p.text || ''; }).join('') };
+    }
+    var msg = 'HTTP ' + code;
+    try { msg = JSON.parse(txt).error.message || msg; } catch (_) {}
+    if (code === 429) return { ok: false, error: 'Hết hạn mức miễn phí tạm thời: ' + msg };
+    if (code === 400 && /api key/i.test(msg)) return { ok: false, error: 'Key Gemini trên máy chủ không hợp lệ: ' + msg };
+    if (/no longer available|not found|not supported/i.test(msg)) CacheService.getScriptCache().remove('gemini_models_v1');
+    errors.push(model + ': ' + msg);
+  }
+  return { ok: false, error: 'Không gọi được model Gemini nào. ' + errors.join(' | ') };
+}
+
+// Lưu key lần đầu từ app. Đã có key thì chỉ đổi được khi gửi kèm đúng key cũ.
+function setGeminiKey_(body) {
+  var key = String(body.key || '').trim();
+  if (!/^[A-Za-z0-9_\-]{20,}$/.test(key)) return { ok: false, error: 'Key không đúng dạng.' };
+  var cur = getGeminiKey_();
+  if (cur && String(body.currentKey || '').trim() !== cur) return { ok: false, error: 'Máy chủ đã có key. Muốn đổi key, sửa GEMINI_API_KEY trong Script Properties.' };
+  listGeminiModels_(key, false); // ném lỗi nếu key sai
+  PropertiesService.getScriptProperties().setProperty('GEMINI_API_KEY', key);
+  CacheService.getScriptCache().remove('gemini_models_v1');
+  return { ok: true, hasKey: true };
+}
+
 function doPost(e) {
+  // Các lệnh Gemini không đụng tới Sheets, chạy ngoài khóa để không chặn việc lưu công.
+  try {
+    var pre = JSON.parse((e && e.postData && e.postData.contents) ? e.postData.contents : '{}');
+    if (pre.action === 'geminiStatus') return jsonOut({ ok: true, hasKey: Boolean(getGeminiKey_()) });
+    if (pre.action === 'geminiProxy') return jsonOut(geminiProxy_(pre));
+    if (pre.action === 'setGeminiKey') return jsonOut(setGeminiKey_(pre));
+  } catch (err0) {
+    return jsonOut({ ok: false, error: err0.message });
+  }
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {

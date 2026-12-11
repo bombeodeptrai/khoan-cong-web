@@ -95,5 +95,54 @@
     throw new Error(`Không gọi được model Gemini nào. ${errors.join(' | ')}`);
   }
 
-  return { readImageJson, rankModels, listCandidates };
+  // ---- Gọi qua máy chủ Google Apps Script (key lưu trên máy chủ, người dùng không phải nhập) ----
+  async function serverCall(apiUrl, body) {
+    const r = await fetch(apiUrl, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+    return r.json();
+  }
+
+  let statusCache = null;
+  // { supported: máy chủ đã có bản hỗ trợ Gemini, hasKey: máy chủ đã lưu key }
+  async function serverStatus(apiUrl, force) {
+    if (!apiUrl) return { supported: false, hasKey: false };
+    if (!force && statusCache && statusCache.apiUrl === apiUrl) return statusCache.st;
+    let st = { supported: false, hasKey: false };
+    try {
+      const d = await serverCall(apiUrl, { action: 'geminiStatus' });
+      if (d && d.ok) st = { supported: true, hasKey: Boolean(d.hasKey) };
+    } catch (_) {}
+    statusCache = { apiUrl, st };
+    return st;
+  }
+
+  function currentApiUrl() {
+    const S = (typeof self !== 'undefined' && self.KhoanCongStorage) || null;
+    try { return S && S.getApiUrl ? S.getApiUrl() : ''; } catch (_) { return ''; }
+  }
+
+  // Ưu tiên máy chủ; chỉ dùng key trên máy khi chạy cục bộ hoặc máy chủ chưa cập nhật.
+  async function readImageJsonAuto({ key, prompt, base64, mime, expect = 'object', apiUrl }) {
+    const url = apiUrl === undefined ? currentApiUrl() : apiUrl;
+    const st = await serverStatus(url);
+    if (st.supported) {
+      if (!st.hasKey) {
+        if (!key) throw new Error('Máy chủ chưa có key Gemini. Nhập key một lần, app sẽ lưu lên máy chủ cho mọi máy.');
+        const s = await serverCall(url, { action: 'setGeminiKey', key });
+        if (!s.ok) throw new Error(s.error || 'Không lưu được key lên máy chủ.');
+        statusCache = { apiUrl: url, st: { supported: true, hasKey: true } };
+      }
+      const d = await serverCall(url, { action: 'geminiProxy', prompt, base64, mime });
+      if (!d.ok) {
+        if (d.needKey) statusCache = null;
+        throw new Error(d.error || 'Máy chủ không đọc được ảnh.');
+      }
+      const txt = d.text || (expect === 'array' ? '[]' : '{}');
+      const json = expect === 'array' ? extractJson(txt, '[', ']') : extractJson(txt, '{', '}');
+      return { json, model: `${d.model} · qua máy chủ` };
+    }
+    if (!key) throw new Error('Chưa có key Gemini.');
+    return readImageJson({ key, prompt, base64, mime, expect });
+  }
+
+  return { readImageJson, readImageJsonAuto, serverStatus, rankModels, listCandidates };
 });

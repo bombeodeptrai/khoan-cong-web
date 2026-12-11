@@ -247,9 +247,26 @@ ${JSON.stringify(SAMPLE_1)}`;
     });
   }
 
+  // Máy chủ đã lưu key thì ẩn ô nhập key; chưa có thì ghi rõ chỉ nhập một lần cho cả công ty.
+  function applyServerKeyState(root, setHas, fieldId, labelId) {
+    const G = root.GeminiClient;
+    if (!G || !G.serverStatus) return;
+    G.serverStatus(root.KhoanCongStorage && root.KhoanCongStorage.getApiUrl()).then((st) => {
+      const field = document.getElementById(fieldId);
+      const label = document.getElementById(labelId);
+      if (!field) return;
+      if (st.hasKey) {
+        setHas(true);
+        field.innerHTML = '<label>Đọc ảnh bằng AI</label><div class="hint" style="padding-top:6px">✓ Key Gemini đã lưu trên máy chủ, không cần nhập.</div>';
+      } else if (st.supported && label) {
+        label.textContent = 'Gemini API Key (chỉ nhập một lần, app lưu lên máy chủ cho mọi máy)';
+      }
+    });
+  }
+
   let lastModel = '';
   async function callGemini(key, prompt, base64, mime) {
-    const { json, model } = await root.GeminiClient.readImageJson({ key, prompt, base64, mime, expect: 'object' });
+    const { json, model } = await root.GeminiClient.readImageJsonAuto({ key, prompt, base64, mime, expect: 'object' });
     lastModel = model;
     return json;
   }
@@ -265,8 +282,8 @@ ${JSON.stringify(SAMPLE_1)}`;
 
     const bodyHtml = `
       <div class="field-row" style="gap:8px">
-        <div class="field" style="flex:2;margin-bottom:6px">
-          <label>Gemini API Key (dùng chung với nút quét của Chấm công VLXD)</label>
+        <div class="field" id="kcScanKeyField" style="flex:2;margin-bottom:6px">
+          <label id="kcScanKeyLabel">Gemini API Key (dùng chung với nút quét của Chấm công VLXD)</label>
           <input type="password" id="kcScanKey" class="input input-xs" placeholder="AIzaSy..." value="${esc(savedKey)}" />
         </div>
         <div class="field" style="flex:2;margin-bottom:6px">
@@ -277,7 +294,7 @@ ${JSON.stringify(SAMPLE_1)}`;
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
         <button type="button" class="btn btn-primary btn-sm" id="kcScanRunAi">🤖 AI đọc ảnh</button>
         <button type="button" class="btn btn-outline btn-sm ${/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : 'hidden'}" id="kcScanBench" title="Cho AI đọc 2 trang sổ mẫu rồi chấm theo đáp án chuẩn, không lưu gì vào bảng công">🎯 Đo độ chính xác trên 2 trang mẫu</button>
-        <button type="button" class="btn btn-outline btn-sm" id="kcScanToggleText">⌨ Không có key: dán chữ chép từ Google Lens</button>
+        <button type="button" class="btn btn-outline btn-sm" id="kcScanToggleText">⌨ Dán chữ chép từ Google Lens</button>
       </div>
       <div id="kcScanTextBox" class="hidden" style="margin-bottom:8px">
         <div class="hint" style="margin-bottom:4px">Trên điện thoại: mở Google Lens (hoặc Google Ảnh) → chụp trang sổ → Văn bản → Sao chép tất cả, rồi dán vào ô dưới. Có thể gõ tay theo mẫu.</div>
@@ -295,6 +312,8 @@ ${JSON.stringify(SAMPLE_1)}`;
     ctx.openCustomModal('📷 Quét ảnh sổ ghi tay Khoán cống', bodyHtml, () => {
       let imgBase64 = '';
       let result = null;
+      let serverHasKey = false;
+      applyServerKeyState(root, (has) => { serverHasKey = has; }, 'kcScanKeyField', 'kcScanKeyLabel');
 
       const renderResult = () => {
         if (!result) return;
@@ -400,10 +419,10 @@ ${JSON.stringify(SAMPLE_1)}`;
       });
 
       $('kcScanRunAi').addEventListener('click', async () => {
-        const key = $('kcScanKey').value.trim();
-        if (!key) return ctx.toast('Nhập Gemini API Key trước khi quét, hoặc dùng ô gõ chữ.', true);
+        const key = $('kcScanKey') ? $('kcScanKey').value.trim() : '';
+        if (!key && !serverHasKey) return ctx.toast('Nhập Gemini API Key trước khi quét, hoặc dùng ô gõ chữ.', true);
         if (!imgBase64) return ctx.toast('Chọn ảnh trang sổ trước.', true);
-        localStorage.setItem('gemini_api_key', key);
+        if (key) localStorage.setItem('gemini_api_key', key);
         $('kcScanRunAi').disabled = true;
         $('kcScanStatus').textContent = '⏳ AI đang đọc chữ viết tay...';
         try {
@@ -420,9 +439,9 @@ ${JSON.stringify(SAMPLE_1)}`;
       });
 
       $('kcScanBench').addEventListener('click', async () => {
-        const key = $('kcScanKey').value.trim();
-        if (!key) return ctx.toast('Dán Gemini API Key vào ô bên trên trước.', true);
-        localStorage.setItem('gemini_api_key', key);
+        const key = $('kcScanKey') ? $('kcScanKey').value.trim() : '';
+        if (!key && !serverHasKey) return ctx.toast('Dán Gemini API Key vào ô bên trên trước.', true);
+        if (key) localStorage.setItem('gemini_api_key', key);
         $('kcScanBench').disabled = true;
         $('kcScanApply').classList.add('hidden');
         result = null;
