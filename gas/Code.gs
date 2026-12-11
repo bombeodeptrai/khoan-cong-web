@@ -563,6 +563,13 @@ function setGeminiKey_(body) {
   return { ok: true, hasKey: true };
 }
 
+// Chạy hàm này một lần trong trình chỉnh sửa (chọn capQuyenKetNoi → Chạy) để Google hỏi quyền
+// "kết nối dịch vụ bên ngoài" mà Gemini cần.
+function capQuyenKetNoi() {
+  var r = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/', { muteHttpExceptions: true });
+  Logger.log('Kết nối ra ngoài được phép, HTTP ' + r.getResponseCode());
+}
+
 function doPost(e) {
   // Các lệnh Gemini không đụng tới Sheets, chạy ngoài khóa để không chặn việc lưu công.
   try {
