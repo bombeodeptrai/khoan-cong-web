@@ -2481,10 +2481,10 @@
     {
       "id": "nov_142",
       "day": 19,
-      "code": "D1500-H30-4M",
-      "name": "Cống D1500-H30-4M",
+      "code": "D1500-H30-3M",
+      "name": "Cống D1500-H30-3M",
       "diam": 1500,
-      "length": 4,
+      "length": 3,
       "qty": 1,
       "workerIds": [
         "w1",
@@ -2494,7 +2494,7 @@
         "w5",
         "w6"
       ],
-      "note": "Đủ 6 công (Chị Liên xác nhận thực tế 4M — Bravo TP0997 nhập nhầm 3M)"
+      "note": "Đủ 6 công. Sửa 4M thành 3M theo xác nhận ngày 11/12/2026, khớp Bravo phiếu TP0997"
     },
     {
       "id": "nov_143",

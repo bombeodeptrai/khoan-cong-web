@@ -118,7 +118,7 @@
     const dowNames = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
     const dow = dowNames[new Date(state.year, state.month - 1, VlxUI.selectedDay).getDay()];
     if ($('vlxDayLabel')) {
-      $('vlxDayLabel').textContent = `Ngày ${pad2(VlxUI.selectedDay)}/${pad2(state.month)}/${state.year} (${dow}${dow === 'CN' ? ' · MISA tính công theo phân ca' : ''})`;
+      $('vlxDayLabel').textContent = `Ngày ${pad2(VlxUI.selectedDay)}/${pad2(state.month)}/${state.year} (${dow}${dow === 'CN' ? ' · tính công theo phân ca' : ''})`;
     }
     if ($('vlxBtnSaveDayNum')) $('vlxBtnSaveDayNum').textContent = String(VlxUI.selectedDay);
     renderVlxApprovalBar(state);
@@ -156,7 +156,7 @@
       btns += `<button type="button" class="btn btn-outline btn-xs" data-vlx-appr-act="approve_all" data-days="${pendingDays.join(',')}">✓ Duyệt cả ${pendingDays.length} ngày chờ</button>`;
     }
     if (isAcc && st !== 'reconciled') {
-      btns += `<button type="button" class="btn btn-primary btn-xs" data-vlx-appr-act="reconcile">🔒 Kế toán chốt MISA</button>`;
+      btns += `<button type="button" class="btn btn-primary btn-xs" data-vlx-appr-act="reconcile">🔒 Kế toán chốt công</button>`;
     }
     if ((isQC || isAcc) && (st === 'approved' || st === 'reconciled' || st === 'submitted')) {
       btns += `<button type="button" class="btn btn-outline btn-xs" data-vlx-appr-act="reopen">↩ Mở khóa sửa lại</button>`;
@@ -169,10 +169,72 @@
         <span>→</span>
         <span class="vlx-sign-pill ${s2Cls}">2. GĐ Nhà máy: ${esc(ap.gdnmBy || 'Nguyễn Bảo Lai')} ${s2Cls === 'done' ? '✓' : '(Chờ ký)'}</span>
         <span>→</span>
-        <span class="vlx-sign-pill ${s3Cls}">3. Kế toán MISA ${s3Cls === 'done' ? `(${esc(ap.accBy || 'Đã chốt')}) ✓` : ''}</span>
+        <span class="vlx-sign-pill ${s3Cls}">3. Kế toán chốt ${s3Cls === 'done' ? `(${esc(ap.accBy || 'Đã chốt')}) ✓` : ''}</span>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${btns}</div>
     `;
+  }
+
+  // Các khung giờ tăng ca chọn nhanh (dùng chung cho ô chọn trong bảng và hộp thoại ⚡ OT).
+  const OT_PRESETS = {
+    otMorning: ['04:30-07:00', '05:00-07:00', '05:30-07:00', '06:00-07:00', '06:30-07:00'],
+    otNoon: ['11:30-13:00', '11:30-12:30', '11:30-12:15', '12:00-13:00', '1T'],
+    otAfternoon: ['16:30-17:00', '16:30-17:30', '16:30-18:00', '16:30-18:30', '16:30-19:00', '16:30-19:10', '16:30-20:00', '16:30-21:00'],
+  };
+
+  function otSelectHtml(cls, field, label, empCode, value, disAttr) {
+    const cur = String(value || '').trim();
+    const opts = [...OT_PRESETS[field]];
+    if (cur && !opts.includes(cur)) opts.unshift(cur);
+    return `<select ${disAttr} class="input input-xs vlx-ot-sel ${cls}" data-emp="${esc(empCode)}" title="Tăng ca ${label}">
+      <option value="">${label}: —</option>
+      ${opts.map((p) => `<option value="${esc(p)}" ${p === cur ? 'selected' : ''}>${label} ${esc(p)}</option>`).join('')}
+      <option value="__other__">${label}: giờ khác…</option>
+    </select>`;
+  }
+
+  // Hai ô chọn giờ "Từ – Đến" để khỏi gõ tay khung giờ lẻ.
+  function otTimePairHtml(targetId, value) {
+    const m = String(value || '').match(/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$/);
+    const from = m ? `${m[1].padStart(2, '0')}:${m[2]}` : '';
+    const to = m ? `${m[3].padStart(2, '0')}:${m[4]}` : '';
+    return `<div class="vlx-at-times" style="margin-top:4px">
+      <span class="hint">hoặc chọn giờ: từ</span>
+      <input type="time" step="300" class="input input-xs" data-ot-from="${targetId}" value="${from}" />
+      <span class="hint">đến</span>
+      <input type="time" step="300" class="input input-xs" data-ot-to="${targetId}" value="${to}" />
+    </div>`;
+  }
+
+  function vehicleById(id) {
+    const vehicles = (root.VlxMasterData && root.VlxMasterData.vehiclesCatalog) || [];
+    return vehicles.find((v) => v.id === id) || null;
+  }
+
+  function vehicleDisplay(ids) {
+    return (ids || []).map((id) => {
+      const v = vehicleById(id);
+      return v ? `${v.shortCodes[0]} · ${v.typeName}` : id;
+    }).join(' + ');
+  }
+
+  // Sao chép toàn bộ ô nhập của dòng phía trên (trong danh sách đang lọc) xuống dòng này.
+  const COPY_FIELDS = ['status', 'otMorning', 'otNoon', 'otAfternoon', 'customIn', 'customOut', 'workText', 'misaLocation',
+    'locPm', 'pmSplit', 'vehicleCodes', 'provisional', 'provisionalNote', 'eatCount', 'ctXa', 'soKm', 'ctXaSang', 'pcAnSang'];
+
+  function copyRowFromAbove(state, empCode) {
+    const workers = getFilteredWorkers(state);
+    const idx = workers.findIndex((w) => w.empCode === empCode);
+    if (idx <= 0) return false;
+    const src = VlxUI.draftDayMap[workers[idx - 1].empCode];
+    if (!src) return false;
+    const dst = { ...(VlxUI.draftDayMap[empCode] || {}) };
+    COPY_FIELDS.forEach((k) => {
+      if (src[k] === undefined) delete dst[k];
+      else dst[k] = clone(src[k]);
+    });
+    VlxUI.draftDayMap[empCode] = dst;
+    return true;
   }
 
   function renderVlxDailyTable(state) {
@@ -188,7 +250,12 @@
     const showAllow = VlxUI.showAllowances;
 
     if (workers.length === 0) {
-      wrap.innerHTML = '<p class="hint">Chưa có nhân sự nào trong nhóm này.</p>';
+      const noneAtAll = !((state.vlxSettings && state.vlxSettings.workers) || []).length;
+      wrap.innerHTML = noneAtAll
+        ? '<p class="hint">Chưa có danh sách nhân sự VLXD trên máy này. <button type="button" class="btn btn-primary btn-sm" data-vlx-open-staff="1">👥 Nhập file danh sách nhân sự</button></p>'
+        : '<p class="hint">Chưa có nhân sự nào trong nhóm này.</p>';
+      const b = wrap.querySelector('[data-vlx-open-staff]');
+      if (b) b.addEventListener('click', openExtraWorkersModal);
       return;
     }
 
@@ -199,9 +266,9 @@
           <th style="min-width:165px">Nhân sự / Đội</th>
           <th style="min-width:205px">Chấm công ngày</th>
           <th style="min-width:245px">Tăng ca (Sáng · Trưa · Chiều)</th>
-          <th style="min-width:265px">Phương tiện · Công việc · Địa điểm MISA</th>
+          <th style="min-width:285px">Phương tiện · Công việc · Địa điểm</th>
           ${showAllow ? '<th style="min-width:185px">Ăn ca · Phụ cấp CT xa</th>' : ''}
-          <th style="min-width:135px">Giờ MISA hiện có</th>
+          <th style="min-width:135px">Giờ chấm máy hiện có</th>
           ${isAcc ? '<th style="width:42px;text-align:center" title="Dấu tick rà soát của Kế toán">/</th>' : ''}
         </tr>
       </thead>
@@ -225,7 +292,7 @@
       if (locRes.pmSplit) {
         badges.push(`<span class="vlx-loc-pill split" title="Tách địa điểm Sáng ≠ Chiều">☀ ${esc(locRes.locAm)} → 🌇 ${esc(locRes.locPm)}</span>`);
       } else if (locRes.status === 'ok' || locRes.status === 'alias_ok' || locRes.status === 'vehicle_ok') {
-        badges.push(`<span class="vlx-loc-pill ok" title="Địa điểm MISA">✓ ${esc(locRes.locAm)}</span>`);
+        badges.push(`<span class="vlx-loc-pill ok" title="Địa điểm chấm công">✓ ${esc(locRes.locAm)}</span>`);
       } else if (locRes.status === 'needs_mapping' || locRes.status === 'unmapped') {
         badges.push(`<span class="vlx-loc-pill warn">⚠ Chưa map: "${esc(locRes.raw)}"</span>`);
       } else {
@@ -244,7 +311,7 @@
 
       const misaList = (misaMap[w.empCode] && misaMap[w.empCode][dKey]) || [];
       const misaInfo = Engine.classifyExistingPunches(misaList);
-      let misaHtml = '<span class="hint">Chưa có giờ MISA</span>';
+      let misaHtml = '<span class="hint">Chưa có giờ chấm máy</span>';
       if (misaList.length) {
         const paperOffConflict = st === '0';
         misaHtml = misaList.map((p) => {
@@ -265,10 +332,10 @@
       const isNtPm = locRes.locPm === 'Xưởng nội thất';
 
       html += `<tr data-emp-row="${esc(w.empCode)}">
-        <td class="num">${idx + 1}</td>
+        <td class="num">${idx + 1}${idx > 0 ? `<button type="button" ${disAttr} class="btn btn-outline btn-xs vlx-copy-above" data-vlx-copy-above="${esc(w.empCode)}" title="Chép toàn bộ dòng trên xuống dòng này">⤓ Như trên</button>` : ''}</td>
         <td>
           <div class="vlx-emp-name">${esc(w.name)}</div>
-          <div class="vlx-emp-meta"><code>${esc(w.empCode)}</code> · ${esc(w.teamLabel)}${w.defaultShiftLoc ? ` · <span title="Địa điểm phân ca cứng trên MISA">[${esc(w.defaultShiftLoc)}]</span>` : ''}</div>
+          <div class="vlx-emp-meta"><code>${esc(w.empCode)}</code> · ${esc(w.teamLabel)}${w.defaultShiftLoc ? ` · <span title="Địa điểm phân ca cố định">[${esc(w.defaultShiftLoc)}]</span>` : ''}</div>
         </td>
         <td>
           <div class="vlx-st-group">
@@ -283,24 +350,33 @@
           </div>
           ${st === 'AT' ? `
             <div class="vlx-at-times">
-              <input type="text" ${disAttr} class="input input-xs vlx-in-customIn" data-emp="${esc(w.empCode)}" placeholder="Vào (07:00)" value="${esc(rec.customIn || '')}" />
-              <input type="text" ${disAttr} class="input input-xs vlx-in-customOut" data-emp="${esc(w.empCode)}" placeholder="Ra (11:30)" value="${esc(rec.customOut || '')}" />
+              <input type="time" step="300" ${disAttr} class="input input-xs vlx-in-customIn" data-emp="${esc(w.empCode)}" title="Giờ vào" value="${esc(rec.customIn || '')}" />
+              <input type="time" step="300" ${disAttr} class="input input-xs vlx-in-customOut" data-emp="${esc(w.empCode)}" title="Giờ ra" value="${esc(rec.customOut || '')}" />
             </div>` : ''}
         </td>
         <td>
           <div class="vlx-ot-grid">
-            <input type="text" ${disAttr} class="input input-xs vlx-in-otM" data-emp="${esc(w.empCode)}" placeholder="Sáng (05:30-07:00)" value="${esc(rec.otMorning || '')}" />
-            <input type="text" ${disAttr} class="input input-xs vlx-in-otN" data-emp="${esc(w.empCode)}" placeholder="Trưa (11:30-13:00)" value="${esc(rec.otNoon || '')}" />
-            <input type="text" ${disAttr} class="input input-xs vlx-in-otA" data-emp="${esc(w.empCode)}" placeholder="Chiều (16:30-19:00)" value="${esc(rec.otAfternoon || '')}" />
-            <button type="button" ${disAttr} class="btn btn-outline btn-xs" data-vlx-ot-pick="${esc(w.empCode)}" title="Chọn nhanh khung tăng ca & xem 3 khung MISA">⚡ OT${bands.totalHours ? ` (${bands.totalHours}h)` : ''}</button>
+            ${otSelectHtml('vlx-in-otM', 'otMorning', 'Sáng', w.empCode, rec.otMorning, disAttr)}
+            ${otSelectHtml('vlx-in-otN', 'otNoon', 'Trưa', w.empCode, rec.otNoon, disAttr)}
+            ${otSelectHtml('vlx-in-otA', 'otAfternoon', 'Chiều', w.empCode, rec.otAfternoon, disAttr)}
+            <button type="button" ${disAttr} class="btn btn-outline btn-xs" data-vlx-ot-pick="${esc(w.empCode)}" title="Chọn nhanh khung tăng ca và xem tổng giờ">⚡ OT${bands.totalHours ? ` (${bands.totalHours}h)` : ''}</button>
           </div>
         </td>
         <td>
           <div class="vlx-loc-cell">
             <div class="vlx-loc-row">
-              <input type="text" ${disAttr} list="vlxAliasDatalist" class="input input-xs vlx-in-work" data-emp="${esc(w.empCode)}" placeholder="Mã xe (466, 582) / Ghi chú giấy..." value="${esc(rec.workText || '')}" />
+              <span class="vlx-field-ico" title="Phương tiện">🚛</span>
+              <input type="text" ${disAttr} autocomplete="off" data-kv-combo="vlxVehicle" class="input input-xs vlx-in-veh" data-emp="${esc(w.empCode)}" placeholder="${esc(locRes.vehicleCodes && locRes.vehicleCodes.length && !(rec.vehicleCodes || []).length ? `Tự nhận: ${vehicleDisplay(locRes.vehicleCodes)}` : 'Phương tiện (gõ 466, bơm, đào...)')}" value="${esc(vehicleDisplay(rec.vehicleCodes))}" />
+            </div>
+            <div class="vlx-loc-row">
+              <span class="vlx-field-ico" title="Công việc">🛠</span>
+              <input type="text" ${disAttr} list="vlxAliasDatalist" class="input input-xs vlx-in-work" data-emp="${esc(w.empCode)}" placeholder="Công việc / ghi chú trên giấy" value="${esc(rec.workText || '')}" />
               <button type="button" ${disAttr} class="btn btn-outline btn-xs ${isNtPm ? 'btn-accent' : ''}" data-vlx-nt-toggle="${esc(w.empCode)}" title="Gạt nhanh (NT): Chiều chuyển sang Xưởng nội thất">(NT)</button>
-              <button type="button" ${disAttr} class="btn btn-outline btn-xs" data-vlx-loc-pick="${esc(w.empCode)}" title="Chọn Xe (33 xe) & Địa điểm Sáng/Chiều MISA">📍 Chọn</button>
+            </div>
+            <div class="vlx-loc-row">
+              <span class="vlx-field-ico" title="Địa điểm / công trình">📍</span>
+              <input type="text" ${disAttr} autocomplete="off" data-kv-combo="vlxLocation" class="input input-xs vlx-in-loc" data-emp="${esc(w.empCode)}" placeholder="${esc(!rec.misaLocation && locRes.locAm ? `Tự nhận: ${locRes.locAm}` : 'Tìm công trình / địa điểm...')}" value="${esc(rec.misaLocation || '')}" />
+              <button type="button" ${disAttr} class="btn btn-outline btn-xs" data-vlx-loc-pick="${esc(w.empCode)}" title="Chọn 2 xe, địa điểm chiều khác sáng, đánh dấu tạm gán">⋯</button>
             </div>
             <div class="vlx-loc-badge-row">${badges.join('')}</div>
           </div>
@@ -625,6 +701,7 @@
           <button type="button" class="pill" data-set-ot="otMorning" data-val="">Xóa</button>
         </div>
         <input type="text" id="mdlOtM" class="input" value="${esc(rec.otMorning || '')}" placeholder="Vd: 05:30-07:00" />
+        ${otTimePairHtml('mdlOtM', rec.otMorning)}
       </div>
       <div class="field">
         <label>Tăng ca Trưa (11:30 – 13:00 hoặc gõ 1T = 1 tiếng)</label>
@@ -633,6 +710,7 @@
           <button type="button" class="pill" data-set-ot="otNoon" data-val="">Xóa</button>
         </div>
         <input type="text" id="mdlOtN" class="input" value="${esc(rec.otNoon || '')}" placeholder="Vd: 11:30-13:00 hoặc 1T" />
+        ${otTimePairHtml('mdlOtN', rec.otNoon)}
       </div>
       <div class="field">
         <label>Tăng ca Chiều / Tối (sau 16:30 — từ 18:30 trở đi tự tính Công ăn ca = 1)</label>
@@ -641,6 +719,7 @@
           <button type="button" class="pill" data-set-ot="otAfternoon" data-val="">Xóa</button>
         </div>
         <input type="text" id="mdlOtA" class="input" value="${esc(rec.otAfternoon || '')}" placeholder="Vd: 16:30-19:00" />
+        ${otTimePairHtml('mdlOtA', rec.otAfternoon)}
       </div>
       <div id="mdlOtBandPreview" class="pipe-preview" style="margin-bottom:10px"></div>
       <button type="button" class="btn btn-primary btn-block" id="btnMdlApplyOt">Áp dụng giờ tăng ca</button>
@@ -653,10 +732,21 @@
           Engine.parseOtRange($('mdlOtN').value, 'noon'),
           Engine.parseOtRange($('mdlOtA').value, 'afternoon')
         );
-        $('mdlOtBandPreview').innerHTML = `<strong>Bóc tách chuẩn MISA 14 cột:</strong> Tổng <strong>${b.totalHours}h</strong> · Khung 05:00-16:30: <strong>${b.h05_1630}h</strong> · Khung 16:30-22:00: <strong>${b.h1630_22}h</strong> · Khung 22:00-05:00: <strong>${b.h22_05}h</strong> · Công ăn ca tự động: <strong>${b.autoEatCount}</strong>`;
+        $('mdlOtBandPreview').innerHTML = `<strong>Bóc tách giờ tăng ca:</strong> Tổng <strong>${b.totalHours}h</strong> · Khung 05:00-16:30: <strong>${b.h05_1630}h</strong> · Khung 16:30-22:00: <strong>${b.h1630_22}h</strong> · Khung 22:00-05:00: <strong>${b.h22_05}h</strong> · Công ăn ca tự động: <strong>${b.autoEatCount}</strong>`;
       };
       updatePreview();
       ['mdlOtM', 'mdlOtN', 'mdlOtA'].forEach((id) => $(id).addEventListener('input', updatePreview));
+      document.querySelectorAll('[data-ot-from], [data-ot-to]').forEach((tInp) => {
+        tInp.addEventListener('change', () => {
+          const target = tInp.dataset.otFrom || tInp.dataset.otTo;
+          const from = document.querySelector(`[data-ot-from="${target}"]`).value;
+          const to = document.querySelector(`[data-ot-to="${target}"]`).value;
+          if (from && to) {
+            $(target).value = `${from}-${to}`;
+            updatePreview();
+          }
+        });
+      });
       document.querySelectorAll('[data-set-ot]').forEach((b) => {
         b.addEventListener('click', () => {
           const t = b.dataset.setOt;
@@ -692,7 +782,7 @@
     const rawCode = presetAlias !== null ? presetAlias : (rec.workText || '');
 
     const title = presetAlias !== null
-      ? `Map mã "${presetAlias}" sang Địa điểm chuẩn MISA`
+      ? `Map mã "${presetAlias}" sang địa điểm chuẩn`
       : `Chọn Phương tiện & Địa điểm Sáng/Chiều — ${worker ? worker.name : ''}`;
 
     const curVehs = new Set(locRes.vehicleCodes || []);
@@ -707,7 +797,7 @@
         <span class="hint">Giữ Ctrl để chọn 2 xe (vd: 956 + 519 hoặc 466 + 956).</span>
       </div>` : ''}
       <div class="field">
-        <label>2) Tìm &amp; Chọn Địa điểm MISA Ca Sáng (279 địa điểm)</label>
+        <label>2) Tìm &amp; chọn địa điểm Ca Sáng (279 địa điểm)</label>
         <input type="text" id="mdlLocSearch" class="input" placeholder="Gõ tìm nhanh (vd: Hải Đội, Tổ bơm, xe đào, Xưởng...)" value="" style="margin-bottom:6px" />
         <select id="mdlLocSelect" class="input select-pipe" size="6">
           <option value="">-- Để trống địa điểm --</option>
@@ -980,35 +1070,10 @@ CHỈ TRẢ VỀ MẢNG JSON HỢP LỆ:
         $('mdlOcrStatus').textContent = '⏳ AI Gemini đang đọc chữ viết tay và đối chiếu 33 biển số xe...';
         try {
           const prompt = buildVlxOcrPrompt(dict);
-          const models = ['gemini-2.5-flash', 'gemini-2.0-flash'];
-          let parsed = null;
-          let lastErr = null;
-          for (const mName of models) {
-            try {
-              const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${mName}:generateContent?key=${encodeURIComponent(key)}`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  contents: [{ parts: [{ text: prompt }, { inlineData: { mimeType: currentMime, data: currentBase64 } }] }],
-                  generationConfig: { temperature: 0, responseMimeType: 'application/json' },
-                }),
-              });
-              if (!resp.ok) {
-                const errObj = await resp.json().catch(() => ({}));
-                throw new Error((errObj.error && errObj.error.message) || `HTTP ${resp.status}`);
-              }
-              const data = await resp.json();
-              let txt = (data.candidates && data.candidates[0] && data.candidates[0].content.parts[0].text) || '[]';
-              const sIdx = txt.indexOf('[');
-              const eIdx = txt.lastIndexOf(']');
-              if (sIdx !== -1 && eIdx > sIdx) txt = txt.slice(sIdx, eIdx + 1);
-              parsed = JSON.parse(txt);
-              break;
-            } catch (e) {
-              lastErr = e;
-            }
-          }
-          if (!parsed) throw lastErr || new Error('Không đọc được kết quả AI.');
+          const { json: parsed } = await root.GeminiClient.readImageJson({
+            key, prompt, base64: currentBase64, mime: currentMime, expect: 'array',
+          });
+          if (!Array.isArray(parsed)) throw new Error('AI trả về sai định dạng.');
 
           const allPool = [
             ...((state.vlxSettings && state.vlxSettings.workers) || []),
@@ -1043,7 +1108,7 @@ CHỈ TRẢ VỀ MẢNG JSON HỢP LỆ:
             </tbody>
           </table>`;
           $('btnMdlApplyOcr').classList.remove('hidden');
-          $('mdlOcrStatus').textContent = `✓ Đã trích xuất ${extractedRows.length} dòng (${extractedRows.filter((x) => x.empCode).length} khớp Mã NV MISA). Kiểm tra và bấm Đổ kết quả.`;
+          $('mdlOcrStatus').textContent = `✓ Đã trích xuất ${extractedRows.length} dòng (${extractedRows.filter((x) => x.empCode).length} khớp mã nhân viên). Kiểm tra và bấm Đổ kết quả.`;
         } catch (err) {
           $('mdlOcrStatus').textContent = '❌ Lỗi AI OCR: ' + err.message;
         } finally {
@@ -1096,7 +1161,12 @@ CHỈ TRẢ VỀ MẢNG JSON HỢP LỆ:
     const pool = (root.VlxMasterData && root.VlxMasterData.extraWorkersPool) || [];
 
     const bodyHtml = `
-      <p class="hint">33 nhân sự thuộc 3 đội trên bảng giấy đã bật sẵn. Bạn có thể tìm và bật thêm nhân sự từ danh sách 101 NV Nhà máy VLXD:</p>
+      <div class="field" style="border:1px dashed var(--kv-border);border-radius:8px;padding:8px;margin-bottom:8px">
+        <label>👥 Nhập file danh sách nhân sự (.json, lưu trên máy này)</label>
+        <input type="file" id="mdlStaffFile" accept=".json,application/json" />
+        <div id="mdlStaffStatus" class="hint"></div>
+      </div>
+      <p class="hint">${curWorkers.filter((w) => w.active !== false).length} nhân sự đang bật. Bạn có thể tìm và bật thêm nhân sự từ danh sách ${pool.length} NV Nhà máy VLXD:</p>
       <div class="field">
         <input type="text" id="mdlPoolSearch" class="input" placeholder="Tìm theo tên hoặc mã NV (vd: NT202...)..." />
       </div>
@@ -1114,6 +1184,33 @@ CHỈ TRẢ VỀ MẢNG JSON HỢP LỆ:
     `;
 
     ctx.openCustomModal('Mở rộng danh sách nhân sự Nhà máy VLXD', bodyHtml, () => {
+      $('mdlStaffFile').addEventListener('change', async (ev) => {
+        const f = ev.target.files && ev.target.files[0];
+        if (!f) return;
+        try {
+          const data = JSON.parse(await f.text());
+          const list = Array.isArray(data) ? { defaultWorkers: data, extraWorkersPool: [] } : data;
+          const ok = (w) => w && w.empCode && w.name;
+          const def = (list.defaultWorkers || []).filter(ok);
+          const extra = (list.extraWorkersPool || []).filter(ok);
+          if (!def.length) throw new Error('File không có danh sách defaultWorkers (cần empCode và name).');
+          localStorage.setItem('kv_staff_master_v1', JSON.stringify({ defaultWorkers: def, extraWorkersPool: extra }));
+          root.VlxMasterData.defaultWorkers = def;
+          root.VlxMasterData.extraWorkersPool = extra;
+          const nextSettings = clone(state.vlxSettings);
+          const have = new Set((nextSettings.workers || []).map((w) => w.empCode));
+          nextSettings.workers = [...(nextSettings.workers || []), ...def.filter((w) => !have.has(w.empCode)).map(clone)];
+          const nextState = await root.KhoanCongStorage.saveVlxSettings({
+            monthKey: ctx.currentMonthKey(), vlxSettings: nextSettings, currentState: state,
+          });
+          ctx.setState(nextState);
+          ctx.closeModal();
+          ctx.renderAll();
+          ctx.toast(`Đã nhập ${def.length} nhân sự (+${extra.length} trong danh sách mở rộng).`);
+        } catch (err) {
+          $('mdlStaffStatus').textContent = '❌ ' + err.message;
+        }
+      });
       $('mdlPoolSearch').addEventListener('input', () => {
         const q = $('mdlPoolSearch').value.trim().toLowerCase();
         document.querySelectorAll('#mdlPoolList [data-pool-txt]').forEach((row) => {
@@ -1270,13 +1367,78 @@ CHỈ TRẢ VỀ MẢNG JSON HỢP LỆ:
       const locBtn = e.target.closest('[data-vlx-loc-pick]');
       if (locBtn && !locBtn.disabled) {
         openLocationPickerModal(locBtn.dataset.vlxLocPick, null);
+        return;
+      }
+      const copyBtn = e.target.closest('[data-vlx-copy-above]');
+      if (copyBtn && !copyBtn.disabled) {
+        if (copyRowFromAbove(ctx.getState(), copyBtn.dataset.vlxCopyAbove)) {
+          setDirty(true);
+          renderVlxDailyTable(ctx.getState());
+        } else {
+          ctx.toast('Dòng phía trên chưa có dữ liệu để chép.', true);
+        }
       }
     });
+
+    if (root.KvCombo) {
+      const master = () => root.VlxMasterData || { misaLocations: [], vehiclesCatalog: [] };
+      root.KvCombo.register('vlxVehicle', {
+        clearLabel: '— Không dùng phương tiện —',
+        options: () => (master().vehiclesCatalog || []).map((v) => ({
+          value: v.id,
+          label: `${v.shortCodes[0]} · ${v.typeName}`,
+          hint: `${v.plate} → ${v.misaLocation}${v.provisional ? ' (tạm gán)' : ''}`,
+          keywords: `${v.shortCodes.join(' ')} ${v.plate} ${v.label} ${v.misaLocation}`,
+        })),
+        onPick: (inp, opt) => {
+          const emp = inp.dataset.emp;
+          if (!VlxUI.draftDayMap[emp]) VlxUI.draftDayMap[emp] = {};
+          const r = VlxUI.draftDayMap[emp];
+          const oldVeh = (r.vehicleCodes || []).map(vehicleById).filter(Boolean);
+          if (!opt) {
+            r.vehicleCodes = [];
+            if (oldVeh.length && oldVeh.some((v) => v.misaLocation === r.misaLocation)) {
+              r.misaLocation = '';
+              r.provisional = false;
+              r.provisionalNote = '';
+            }
+          } else {
+            const v = vehicleById(opt.value);
+            r.vehicleCodes = [opt.value];
+            // Chưa chọn địa điểm (hoặc địa điểm đang theo xe cũ) thì lấy địa điểm của xe.
+            if (v && (!r.misaLocation || oldVeh.some((o) => o.misaLocation === r.misaLocation))) {
+              r.misaLocation = v.misaLocation;
+              r.provisional = Boolean(v.provisional);
+              r.provisionalNote = v.provisional ? (v.provisionalNote || '') : '';
+            }
+            if (!r.status) r.status = 'X';
+          }
+          setDirty(true);
+          renderVlxDailyTable(ctx.getState());
+        },
+      });
+      root.KvCombo.register('vlxLocation', {
+        clearLabel: '— Để trống (tự nhận theo xe / ghi chú) —',
+        options: () => (master().misaLocations || []).map((l) => ({ value: l, label: l })),
+        onPick: (inp, opt) => {
+          const emp = inp.dataset.emp;
+          if (!VlxUI.draftDayMap[emp]) VlxUI.draftDayMap[emp] = {};
+          const r = VlxUI.draftDayMap[emp];
+          r.misaLocation = opt ? opt.value : '';
+          if (r.locPm && r.locPm === r.misaLocation) { r.locPm = ''; r.pmSplit = false; }
+          if (opt && !r.status) r.status = 'X';
+          setDirty(true);
+          renderVlxDailyTable(ctx.getState());
+        },
+      });
+    }
 
     $('vlxDailyWrap').addEventListener('input', (e) => {
       const inp = e.target;
       const emp = inp.dataset && inp.dataset.emp;
       if (!emp) return;
+      if (inp.dataset.kvCombo) return; // Ô chọn có tìm kiếm chỉ ghi khi người dùng chọn xong.
+      if (inp.value === '__other__') return; // "giờ khác…" mở hộp thoại ở sự kiện change.
       if (!VlxUI.draftDayMap[emp]) VlxUI.draftDayMap[emp] = {};
       const r = VlxUI.draftDayMap[emp];
       if (inp.classList.contains('vlx-in-otM')) r.otMorning = inp.value;
@@ -1290,19 +1452,25 @@ CHỈ TRẢ VỀ MẢNG JSON HỢP LỆ:
       else if (inp.classList.contains('vlx-in-ctxasang')) r.ctXaSang = Number(inp.value || 0);
       else if (inp.classList.contains('vlx-in-pcansang')) r.pcAnSang = Number(inp.value || 0);
       else if (inp.classList.contains('vlx-in-work')) {
+        // Công việc / ghi chú giờ tách riêng: không xóa phương tiện và địa điểm đã chọn.
         r.workText = inp.value;
-        r.misaLocation = '';
-        r.locPm = '';
-        r.vehicleCodes = [];
-        r.provisional = false;
-        r.provisionalNote = '';
       }
       setDirty(true);
     });
 
     $('vlxDailyWrap').addEventListener('change', (e) => {
       const inp = e.target;
-      if (inp.classList.contains('vlx-in-work') || inp.classList.contains('vlx-in-otA')) {
+      if (inp.classList.contains('vlx-ot-sel')) {
+        if (inp.value === '__other__') {
+          const emp = inp.dataset.emp;
+          renderVlxDailyTable(ctx.getState());
+          openOtPickerModal(emp);
+          return;
+        }
+        const r = VlxUI.draftDayMap[inp.dataset.emp];
+        if (r && inp.value && !r.status) r.status = 'X';
+        renderVlxDailyTable(ctx.getState());
+      } else if (inp.classList.contains('vlx-in-work')) {
         renderVlxDailyTable(ctx.getState());
       } else if (inp.classList.contains('vlx-chk-acc')) {
         const emp = inp.dataset.emp;

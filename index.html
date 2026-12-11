@@ -104,7 +104,10 @@
         <div class="card" id="entryFormCard">
           <div class="card-head">
             <h2>Nhập sản lượng &amp; nhân công ngày <span id="formDayNum">1</span></h2>
-            <button type="button" class="btn-link" id="btnToggleAllWorkers">Bật/Tắt cả tổ</button>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <button type="button" class="btn btn-outline btn-sm" id="btnKcScan" title="Chụp trang sổ ghi tay để tự điền các mẻ cống và tổ làm">📷 Quét ảnh sổ ghi tay</button>
+              <button type="button" class="btn-link" id="btnToggleAllWorkers">Bật/Tắt cả tổ</button>
+            </div>
           </div>
 
           <div class="field">
@@ -762,9 +765,12 @@
   <script src="./vendor/jszip.min.js"></script>
   <script src="./js/vlx_master.js"></script>
   <script src="./js/vlx_engine.js"></script>
+  <script src="./js/kv_combo.js"></script>
+  <script src="./js/gemini_client.js"></script>
   <script src="./js/vlx_ui.js"></script>
   <script src="./js/engine.js"></script>
   <script src="./js/storage.js"></script>
   <script src="./app.js"></script>
+  <script src="./js/kc_scan.js"></script>
 </body>
 </html>

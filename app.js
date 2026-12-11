@@ -314,6 +314,7 @@ function renderDayStrip() {
     $('dayLockedNotice').classList.add('hidden');
   }
   $('btnAddEntry').disabled = readOnlyMode;
+  if ($('btnKcScan')) $('btnKcScan').disabled = readOnlyMode;
   updateDayCheckBar();
 }
 
@@ -1159,7 +1160,7 @@ function renderWorkflowAndGuide() {
   $('visualGuideGrid').innerHTML = guides.map((g, idx) => `
     <div class="guide-card">
       <div class="guide-shot-wrap" data-zoom-guide="${idx}" title="Bấm để phóng to hình ảnh">
-        <img src="${esc(g.img)}" alt="${esc(g.title)}" />
+        <img src="${esc(g.img)}" alt="${esc(g.title)}" onerror="this.parentNode.style.display='none'" />
         <span class="guide-zoom-badge">Phóng to ảnh</span>
       </div>
       <div class="guide-body">
@@ -1983,6 +1984,11 @@ window.__KhoanCongCtx = {
   isQC: () => isQC(),
   isAccountant: () => isAccountant(),
   getSession: () => session,
+  getSelectedDay: () => selectedDay,
+  selectDay: (d) => {
+    const n = Number(d);
+    if (n >= 1 && n <= state.calc.daysInMonth) selectedDay = n;
+  },
   toast: (m, err) => toast(m, err),
   closeModal: () => closeModal(),
   openCustomModal: (title, html, onReady) => {
@@ -1995,7 +2001,15 @@ window.__KhoanCongCtx = {
 const urlParams = new URLSearchParams(window.location.search);
 const apiParam = urlParams.get('api');
 if (apiParam === 'local') Storage.setApiUrl('');
-else if (apiParam) Storage.setApiUrl(apiParam);
+else if (apiParam) {
+  Storage.setApiUrl(apiParam);
+  // Không để link Google Sheets nằm lại trên thanh địa chỉ / lịch sử trình duyệt.
+  try {
+    const clean = new URL(window.location.href);
+    clean.searchParams.delete('api');
+    history.replaceState(null, '', clean.pathname + clean.search + clean.hash);
+  } catch {}
+}
 
 const sampleParam = urlParams.get('sample');
 const tabParam = urlParams.get('tab');

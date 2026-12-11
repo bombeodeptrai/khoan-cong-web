@@ -777,6 +777,32 @@ table.excel-grid tr.excel-total td {
 .vlx-at-times { display: flex; gap: 4px; margin-top: 5px; }
 .vlx-ot-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; align-items: center; }
 .vlx-loc-row { display: flex; gap: 4px; align-items: center; }
+.vlx-loc-row + .vlx-loc-row { margin-top: 4px; }
+.vlx-loc-row .vlx-field-ico { width: 18px; flex: 0 0 18px; text-align: center; font-size: 12px; }
+.vlx-loc-row .input { flex: 1 1 auto; min-width: 0; }
+select.vlx-ot-sel { padding-right: 2px !important; }
+.vlx-copy-above { display: block; margin: 4px auto 0; padding: 1px 5px !important; font-size: 11px !important; line-height: 1.2; }
+
+/* Ô chọn có tìm kiếm */
+.kv-combo-drop {
+  position: absolute; z-index: 9999; max-height: 260px; overflow-y: auto; background: #fff;
+  border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: 0 8px 24px rgba(15, 23, 42, .18); padding: 3px; font-size: 12.5px;
+}
+.kv-combo-drop.hidden { display: none; }
+.kv-combo-item { padding: 6px 8px; border-radius: 6px; cursor: pointer; line-height: 1.25; }
+.kv-combo-item small { display: block; color: #64748b; font-size: 11px; }
+.kv-combo-item.hi, .kv-combo-item:hover { background: #dcfce7; }
+.kv-combo-item.clear { color: #64748b; font-style: italic; }
+.kv-combo-empty { padding: 6px 8px; color: #94a3b8; }
+
+/* Quét ảnh sổ ghi tay Khoán cống */
+.modal:has(.kc-scan-grid) { max-width: 1000px; }
+.kc-scan-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 12px; align-items: start; }
+.kc-scan-grid:not(:has(img:not(.hidden))) { grid-template-columns: 1fr; }
+.kc-scan-grid img { width: 100%; max-height: 70vh; object-fit: contain; border: 1px solid #e5e7eb; border-radius: 6px; }
+.kc-scan-table td { vertical-align: top; }
+.kc-scan-table select { min-width: 78px; }
+@media (max-width: 760px) { .kc-scan-grid { grid-template-columns: 1fr; } }
 .vlx-loc-badge-row { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .vlx-loc-pill {
   display: inline-block; font-size: 11px; padding: 2px 6px; border-radius: 5px; font-weight: 600;

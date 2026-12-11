@@ -2312,5 +2312,13 @@
     }
   ]
 };
+  // Danh sách nhân sự nhập từ file riêng (nút "Nhập file danh sách nhân sự") ghi đè danh sách mặc định.
+  try {
+    const saved = root.localStorage && JSON.parse(root.localStorage.getItem('kv_staff_master_v1') || 'null');
+    if (saved && Array.isArray(saved.defaultWorkers) && saved.defaultWorkers.length) {
+      root.VlxMasterData.defaultWorkers = saved.defaultWorkers;
+      if (Array.isArray(saved.extraWorkersPool)) root.VlxMasterData.extraWorkersPool = saved.extraWorkersPool;
+    }
+  } catch (e) { /* bỏ qua dữ liệu hỏng */ }
   if (typeof module === 'object' && module.exports) module.exports = { VlxMasterData: root.VlxMasterData };
 })(typeof self !== 'undefined' ? self : this);
