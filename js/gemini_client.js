@@ -210,10 +210,15 @@
         }
       };
     };
+    // Máy chủ trả lời mất vài giây: chưa biết thì chưa hiện ô key, để khỏi nháy ô nhập rồi mất.
+    const original = field.innerHTML;
+    if (url) field.innerHTML = '<label>Đọc ảnh bằng AI</label><div class="hint" style="padding-top:6px">Đang kiểm tra key trên máy chủ...</div>';
     serverStatus(url).then((st) => {
       if (!field.isConnected) return;
-      if (st.hasKey) showSaved();
-      else if (st.supported && label) label.textContent = 'Gemini API Key (chỉ nhập một lần, app lưu lên máy chủ cho mọi máy)';
+      if (st.hasKey) return showSaved();
+      if (url) field.innerHTML = original;
+      const lb = field.querySelector('label') || label;
+      if (st.supported && lb) lb.textContent = 'Gemini API Key (chỉ nhập một lần, app lưu lên máy chủ cho mọi máy)';
     });
     // Sau lần quét đầu tiên lưu key lên máy chủ thì gọi lại để ẩn ô ngay.
     return { refresh: () => serverStatus(url).then((st) => { if (st.hasKey && field.isConnected) showSaved(); }) };
