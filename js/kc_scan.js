@@ -329,7 +329,7 @@ ${JSON.stringify(SAMPLE_1)}`;
                 <td><input class="input input-xs" data-kc-f="qty" type="number" step="1" min="0" value="${esc(it.qty)}" style="width:52px" /></td>
                 <td style="text-align:center"><input type="checkbox" data-kc-f="kda" ${it.kda ? 'checked' : ''} /></td>
                 <td>${it.match && it.match.ok ? `<code>${esc(it.match.code)}</code>${it.match.isNew ? ' <span class="tag-warn">mã mới</span>' : ''}` : `<span class="tag-err">${esc((it.match && it.match.error) || 'Lỗi')}</span>`}${it.rawText ? `<div class="hint" style="font-size:10.5px">${esc(it.rawText)}</div>` : ''}</td>
-                <td><button type="button" class="btn btn-outline btn-xs" data-kc-del="${i}">✕</button></td>
+                <td><button type="button" class="btn btn-outline btn-xs" data-kc-del="${i}" title="Bỏ dòng này khỏi kết quả quét (chưa lưu gì)">✕</button></td>
               </tr>`).join('')}
             </tbody>
           </table>
