@@ -247,23 +247,6 @@ ${JSON.stringify(SAMPLE_1)}`;
     });
   }
 
-  // Máy chủ đã lưu key thì ẩn ô nhập key; chưa có thì ghi rõ chỉ nhập một lần cho cả công ty.
-  function applyServerKeyState(root, setHas, fieldId, labelId) {
-    const G = root.GeminiClient;
-    if (!G || !G.serverStatus) return;
-    G.serverStatus(root.KhoanCongStorage && root.KhoanCongStorage.getApiUrl()).then((st) => {
-      const field = document.getElementById(fieldId);
-      const label = document.getElementById(labelId);
-      if (!field) return;
-      if (st.hasKey) {
-        setHas(true);
-        field.innerHTML = '<label>Đọc ảnh bằng AI</label><div class="hint" style="padding-top:6px">✓ Key Gemini đã lưu trên máy chủ, không cần nhập.</div>';
-      } else if (st.supported && label) {
-        label.textContent = 'Gemini API Key (chỉ nhập một lần, app lưu lên máy chủ cho mọi máy)';
-      }
-    });
-  }
-
   let lastModel = '';
   async function callGemini(key, prompt, base64, mime) {
     const { json, model } = await root.GeminiClient.readImageJsonAuto({ key, prompt, base64, mime, expect: 'object' });
@@ -313,7 +296,7 @@ ${JSON.stringify(SAMPLE_1)}`;
       let imgBase64 = '';
       let result = null;
       let serverHasKey = false;
-      applyServerKeyState(root, (has) => { serverHasKey = has; }, 'kcScanKeyField', 'kcScanKeyLabel');
+      const keyUI = root.GeminiClient && root.GeminiClient.mountServerKeyUI ? root.GeminiClient.mountServerKeyUI($('kcScanKeyField'), (has) => { serverHasKey = has; }) : null;
 
       const renderResult = () => {
         if (!result) return;
@@ -429,6 +412,7 @@ ${JSON.stringify(SAMPLE_1)}`;
           const ai = await callGemini(key, buildPrompt(workers.map((w) => w.name).join(', ')), imgBase64, 'image/jpeg');
           const parsed = normalizeAiResult(ai);
           loadParsed(parsed);
+          if (keyUI && !serverHasKey) keyUI.refresh();
           const sum = parsed.items.reduce((s, it) => s + (it.qty || 0), 0);
           $('kcScanStatus').textContent = `✓ AI đọc được ${parsed.items.length} dòng, ${sum} cái${parsed.total !== null && parsed.total !== sum ? ` (sổ ghi tổng ${parsed.total}, đang lệch)` : ''}. Đối chiếu với ảnh trước khi lưu.`;
         } catch (err) {

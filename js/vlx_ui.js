@@ -1003,19 +1003,8 @@ CHỈ TRẢ VỀ MẢNG JSON HỢP LỆ:
       let currentBase64 = '';
       let currentMime = 'image/png';
       let serverHasKey = false;
-      // Máy chủ đã lưu key Gemini thì ẩn ô nhập key.
-      if (root.GeminiClient && root.GeminiClient.serverStatus) {
-        root.GeminiClient.serverStatus(root.KhoanCongStorage && root.KhoanCongStorage.getApiUrl()).then((st) => {
-          const field = $('mdlOcrKeyField');
-          if (!field) return;
-          if (st.hasKey) {
-            serverHasKey = true;
-            field.innerHTML = '<label>Đọc ảnh bằng AI</label><div class="hint" style="padding-top:6px">✓ Key Gemini đã lưu trên máy chủ, không cần nhập.</div>';
-          } else if (st.supported && $('mdlOcrKeyLabel')) {
-            $('mdlOcrKeyLabel').textContent = 'Gemini API Key (chỉ nhập một lần, app lưu lên máy chủ cho mọi máy)';
-          }
-        });
-      }
+      // Máy chủ đã lưu key Gemini thì ẩn ô nhập key, chỉ còn nút Đổi key.
+      const keyUI = root.GeminiClient && root.GeminiClient.mountServerKeyUI ? root.GeminiClient.mountServerKeyUI($('mdlOcrKeyField'), (has) => { serverHasKey = has; }) : null;
       let pdfDoc = null;
       let extractedRows = [];
 
@@ -1088,6 +1077,7 @@ CHỈ TRẢ VỀ MẢNG JSON HỢP LỆ:
             key, prompt, base64: currentBase64, mime: currentMime, expect: 'array',
           });
           if (!Array.isArray(parsed)) throw new Error('AI trả về sai định dạng.');
+          if (keyUI && !serverHasKey) keyUI.refresh();
 
           const allPool = [
             ...((state.vlxSettings && state.vlxSettings.workers) || []),

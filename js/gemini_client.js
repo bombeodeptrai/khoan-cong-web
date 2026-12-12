@@ -146,5 +146,78 @@
     return readImageJson({ key, prompt, base64, mime, expect });
   }
 
-  return { readImageJson, readImageJsonAuto, serverStatus, rankModels, listCandidates };
+  function cleanKey(k) {
+    return String(k || '').replace(/\s+/g, '').replace(/^["'“”]+|["'“”]+$/g, '');
+  }
+
+  // Đổi key trên máy chủ: phải gửi đúng key cũ, máy chủ thử key mới với Google rồi mới lưu.
+  async function changeServerKey(currentKey, newKey, apiUrl) {
+    const url = apiUrl === undefined ? currentApiUrl() : apiUrl;
+    const cur = cleanKey(currentKey);
+    const key = cleanKey(newKey);
+    if (!cur) throw new Error('Nhập key cũ.');
+    if (!key) throw new Error('Nhập key mới.');
+    const d = await serverCall(url, { action: 'setGeminiKey', key, currentKey: cur });
+    if (!d || !d.ok) {
+      const msg = String((d && d.error) || '');
+      throw new Error(/đã có key/i.test(msg) ? 'Key cũ không đúng.' : (msg || 'Không đổi được key.'));
+    }
+    statusCache = { apiUrl: url, st: { supported: true, hasKey: true } };
+    return true;
+  }
+
+  // Ô key trong cửa sổ quét: máy chủ đã có key thì ẩn ô, chỉ hiện "✓ Đã có key" + nút "Đổi key".
+  // field: thẻ bao ô nhập key; onHas(true) báo cho cửa sổ biết không cần key trên máy.
+  function mountServerKeyUI(field, onHas) {
+    if (!field || typeof document === 'undefined') return;
+    const label = field.querySelector('label');
+    const url = currentApiUrl();
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    const showSaved = () => {
+      if (typeof onHas === 'function') onHas(true);
+      try { localStorage.removeItem('gemini_api_key'); } catch (_) {}
+      field.innerHTML = '<label>Đọc ảnh bằng AI</label>'
+        + '<div class="hint" style="padding-top:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">'
+        + '<span>✓ Đã có key Gemini</span>'
+        + '<button type="button" class="btn btn-outline btn-sm" data-gk="change" style="padding:2px 8px">Đổi key</button></div>';
+      field.querySelector('[data-gk="change"]').onclick = showChange;
+    };
+    const showChange = () => {
+      field.innerHTML = '<label>Đổi key Gemini</label>'
+        + '<input type="password" class="input input-xs" data-gk="old" placeholder="Key cũ" autocomplete="off" style="margin-bottom:4px" />'
+        + '<input type="password" class="input input-xs" data-gk="new" placeholder="Key mới" autocomplete="off" style="margin-bottom:4px" />'
+        + '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">'
+        + '<button type="button" class="btn btn-primary btn-sm" data-gk="save">Lưu key mới</button>'
+        + '<button type="button" class="btn btn-outline btn-sm" data-gk="cancel">Huỷ</button>'
+        + '<span class="hint" data-gk="msg"></span></div>';
+      const q = (n) => field.querySelector(`[data-gk="${n}"]`);
+      q('cancel').onclick = showSaved;
+      q('save').onclick = async () => {
+        const btn = q('save');
+        btn.disabled = true;
+        q('msg').textContent = 'Đang kiểm tra key mới với Google...';
+        try {
+          await changeServerKey(q('old').value, q('new').value, url);
+          showSaved();
+          const ok = document.createElement('span');
+          ok.textContent = ' · đã đổi key';
+          ok.style.color = 'var(--kv-green, #15803d)';
+          const h = field.querySelector('.hint');
+          if (h) h.appendChild(ok);
+        } catch (err) {
+          q('msg').innerHTML = `<span style="color:#b91c1c">${esc(err.message)}</span>`;
+          btn.disabled = false;
+        }
+      };
+    };
+    serverStatus(url).then((st) => {
+      if (!field.isConnected) return;
+      if (st.hasKey) showSaved();
+      else if (st.supported && label) label.textContent = 'Gemini API Key (chỉ nhập một lần, app lưu lên máy chủ cho mọi máy)';
+    });
+    // Sau lần quét đầu tiên lưu key lên máy chủ thì gọi lại để ẩn ô ngay.
+    return { refresh: () => serverStatus(url).then((st) => { if (st.hasKey && field.isConnected) showSaved(); }) };
+  }
+
+  return { readImageJson, readImageJsonAuto, serverStatus, changeServerKey, mountServerKeyUI, rankModels, listCandidates };
 });
