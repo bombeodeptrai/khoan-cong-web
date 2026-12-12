@@ -318,7 +318,7 @@
     }
   }
 
-  async function addEntry({ monthKey, day, code, name, qty, workerIds, note, saveToCatalog = true, currentState }) {
+  function prepareEntry({ monthKey, day, code, name, qty, workerIds, note, currentState, id }) {
     const eng = getEngine();
     const { year, month, monthKey: mk } = parseMonthKey(monthKey);
     const maxDay = new Date(year, month, 0).getDate();
@@ -335,7 +335,7 @@
     if (!Array.isArray(workerIds) || workerIds.length === 0) throw new Error('Phải chọn ít nhất 1 nhân công.');
 
     const entry = {
-      id: `e_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      id: id || `e_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
       day: d,
       code: cleanCode,
       name: cleanName,
@@ -357,11 +357,16 @@
       afterText: `SL: ${q} cái · Dài ${parsed.length}m · ${workerIds.length} NC${entry.note ? ` · ${entry.note}` : ''}`,
     });
 
+    return { entry, audit, monthKey: mk };
+  }
+
+  async function addEntry(input) {
+    const { entry, audit, monthKey: mk } = prepareEntry(input);
+    const { currentState, saveToCatalog = true } = input;
+    const pipe = { code: entry.code, name: entry.name, diam: entry.diam, length: entry.length };
     const apiUrl = getApiUrl();
     if (apiUrl) {
-      const { catalog: nextCat, changed } = ensureCatalogEntry(currentState.pipeCatalog, {
-        code: cleanCode, name: cleanName, diam: parsed.diam, length: parsed.length,
-      }, saveToCatalog);
+      const { catalog: nextCat, changed } = ensureCatalogEntry(currentState.pipeCatalog, pipe, saveToCatalog);
       if (changed) {
         await remotePost(apiUrl, { action: 'saveSettings', monthKey: mk, pipeCatalog: nextCat });
       }
@@ -372,11 +377,41 @@
     const db = loadLocalDb();
     if (!db.months[mk]) db.months[mk] = { entries: [], bravoCache: null, approvals: {}, auditLogs: [] };
     db.months[mk].entries.push(entry);
-    const { catalog: nextCat, changed } = ensureCatalogEntry(db.pipeCatalog, {
-      code: cleanCode, name: cleanName, diam: parsed.diam, length: parsed.length,
-    }, saveToCatalog);
+    const { catalog: nextCat, changed } = ensureCatalogEntry(db.pipeCatalog, pipe, saveToCatalog);
     if (changed) db.pipeCatalog = nextCat;
     pushLocalAudit(db, mk, audit);
+    saveLocalDb(db);
+    return loadState(mk);
+  }
+
+  async function addScannedEntries({ monthKey, day, rows, workerIds, currentState, batchId }) {
+    const { monthKey: mk } = parseMonthKey(monthKey);
+    if (!rows.length) throw new Error('Chưa có mẻ cống để lưu.');
+    const prepared = rows.map((row, index) => prepareEntry({
+      ...row, monthKey: mk, day, workerIds, currentState, id: `${batchId}_${index}`,
+    }));
+    const entries = prepared.map(({ entry }) => entry);
+    const audits = prepared.map(({ entry, audit }) => ({ ...audit, id: `log_${entry.id}` }));
+    const apiUrl = getApiUrl();
+    const addToCatalog = (catalog) => entries.reduce((next, entry) =>
+      ensureCatalogEntry(next, entry, true).catalog, catalog);
+    if (apiUrl) {
+      const data = await remotePost(apiUrl, {
+        action: 'addScannedEntries', monthKey: mk, entries, audits,
+        initialCatalog: currentState.pipeCatalog,
+      });
+      return hydrateState({ ...data, monthKey: mk, mode: 'google_sheets' });
+    }
+
+    const db = loadLocalDb();
+    const month = db.months[mk] ||= { entries: [], bravoCache: null, approvals: {}, auditLogs: [] };
+    const existing = new Set(month.entries.map((entry) => entry.id));
+    entries.forEach((entry, index) => {
+      if (existing.has(entry.id)) return;
+      month.entries.push(entry);
+      pushLocalAudit(db, mk, audits[index]);
+    });
+    db.pipeCatalog = addToCatalog(db.pipeCatalog);
     saveLocalDb(db);
     return loadState(mk);
   }
@@ -1077,6 +1112,7 @@
     loadLocalStateSync,
     loadState,
     addEntry,
+    addScannedEntries,
     addShiftPair,
     updateEntry,
     splitEntry,

@@ -295,6 +295,7 @@ ${JSON.stringify(SAMPLE_1)}`;
     ctx.openCustomModal('📷 Quét ảnh sổ ghi tay Khoán cống', bodyHtml, () => {
       let imgBase64 = '';
       let result = null;
+      let pendingSave = null;
       let serverHasKey = false;
       const keyUI = root.GeminiClient && root.GeminiClient.mountServerKeyUI ? root.GeminiClient.mountServerKeyUI($('kcScanKeyField'), (has) => { serverHasKey = has; }) : null;
 
@@ -502,37 +503,45 @@ ${JSON.stringify(SAMPLE_1)}`;
         if (!result.crewIds.length) return ctx.toast('Chưa chọn người nào trong tổ.', true);
         const day = result.day;
         const existing = (ctx.getState().entries || []).filter((en) => Number(en.day) === Number(day)).length;
-        if (existing && !$('kcScanApply').dataset.confirmed) {
+        const payload = {
+          monthKey: ctx.currentMonthKey(),
+          day,
+          workerIds: [...result.crewIds],
+          rows: result.items.map((it) => ({
+            code: it.match.code,
+            name: it.match.name,
+            qty: it.qty,
+            note: `Quét sổ${it.rawText ? `: ${it.rawText}` : ''}`,
+          })),
+        };
+        const signature = JSON.stringify(payload);
+        if (existing && pendingSave?.signature !== signature && !$('kcScanApply').dataset.confirmed) {
           $('kcScanApply').dataset.confirmed = '1';
           $('kcScanApply').textContent = `⚠ Ngày ${day} đã có ${existing} mẻ. Bấm lần nữa để vẫn thêm`;
           return;
         }
+        if (pendingSave?.signature !== signature) {
+          pendingSave = { signature, id: `scan_${Date.now()}_${Math.random().toString(36).slice(2)}` };
+        }
         $('kcScanApply').disabled = true;
-        let saved = 0;
+        $('kcScanApply').textContent = `Đang lưu ${payload.rows.length} mẻ cống…`;
         try {
-          for (const it of result.items) {
-            const next = await Storage.addEntry({
-              monthKey: ctx.currentMonthKey(),
-              day,
-              code: it.match.code,
-              name: it.match.name,
-              qty: it.qty,
-              workerIds: [...result.crewIds],
-              note: `Quét sổ${it.rawText ? `: ${it.rawText}` : ''}`,
-              saveToCatalog: true,
-              currentState: ctx.getState(),
-            });
-            ctx.setState(next);
-            saved++;
-          }
+          const next = await Storage.addScannedEntries({
+            ...payload, batchId: pendingSave.id, currentState: ctx.getState(),
+          });
+          ctx.setState(next);
           ctx.closeModal();
           if (ctx.selectDay) ctx.selectDay(day);
           ctx.renderAll();
-          ctx.toast(`Đã lưu ${saved} mẻ cống (${result.items.reduce((s, it) => s + it.qty, 0)} cái) vào ngày ${day}.`);
+          ctx.toast(`Đã lưu ${payload.rows.length} mẻ cống (${payload.rows.reduce((s, it) => s + it.qty, 0)} cái) vào ngày ${day}.`);
         } catch (err) {
           ctx.renderAll();
-          ctx.toast(`Đã lưu ${saved}/${result.items.length} dòng, lỗi: ${err.message}`, true);
-          $('kcScanApply').disabled = false;
+          ctx.toast(`Chưa xác nhận lưu: ${err.message}. Bấm thử lại với cùng dữ liệu.`, true);
+          const button = $('kcScanApply');
+          if (button) {
+            button.disabled = false;
+            button.textContent = 'Thử lưu lại các mẻ cống';
+          }
         }
       });
     });

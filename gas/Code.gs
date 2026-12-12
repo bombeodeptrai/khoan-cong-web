@@ -248,7 +248,11 @@ function readMonthAuditLogs(shAudit, monthKey) {
 
 function appendAuditLog(shAudit, monthKey, log) {
   if (!log) return;
-  shAudit.appendRow([
+  shAudit.appendRow(auditRow_(monthKey, log));
+}
+
+function auditRow_(monthKey, log) {
+  return [
     log.id || ('log_' + new Date().getTime()),
     monthKey,
     log.timestamp || new Date().toISOString(),
@@ -262,7 +266,59 @@ function appendAuditLog(shAudit, monthKey, log) {
     log.beforeText || '',
     log.afterText || '',
     log.hasMoney ? true : false
-  ]);
+  ];
+}
+
+function appendMissingBatchRows_(sheet, rows) {
+  var last = sheet.getLastRow();
+  var ids = new Set(last > 1 ? sheet.getRange(2, 1, last - 1, 1).getValues().map(function (r) {
+    return String(r[0]);
+  }) : []);
+  var pending = rows.filter(function (r) { return !ids.has(r[0]); });
+  if (!pending.length) return;
+  var extra = last + pending.length - sheet.getMaxRows();
+  if (extra > 0) sheet.insertRowsAfter(sheet.getMaxRows(), extra);
+  sheet.getRange(last + 1, 1, pending.length, pending[0].length).setValues(pending);
+}
+
+function saveScannedEntries_(sheets, monthKey, body) {
+  var entries = body.entries;
+  var audits = body.audits;
+  if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(monthKey) || !Array.isArray(entries) || !entries.length ||
+      !Array.isArray(audits) || audits.length !== entries.length) throw new Error('Lô mẻ cống không hợp lệ.');
+  var parts = monthKey.split('-');
+  var maxDay = new Date(Number(parts[0]), Number(parts[1]), 0).getDate();
+  var day = Number(entries[0] && entries[0].day);
+  var approvals = readMonthApprovals(sheets.shApprovals, monthKey);
+  if (approvals[day] && approvals[day].status === 'approved') throw new Error('Ngày đã khóa sổ.');
+  var ids = new Set();
+  var now = new Date().toISOString();
+  var rows = entries.map(function (ent, index) {
+    var id = String(ent && ent.id || '');
+    if (!/^scan_[a-z0-9_]+$/.test(id) || ids.has(id) || !Number.isInteger(day) ||
+        day < 1 || day > maxDay || Number(ent.day) !== day || !ent.code || !ent.name ||
+        !Number.isFinite(ent.qty) || ent.qty <= 0 || !Number.isFinite(ent.diam) || ent.diam <= 0 ||
+        !Number.isFinite(ent.length) || ent.length <= 0 || !Array.isArray(ent.workerIds) || !ent.workerIds.length ||
+        !audits[index] || audits[index].id !== 'log_' + id) throw new Error('Dòng ' + (index + 1) + ' không hợp lệ.');
+    ids.add(id);
+    return [id, monthKey, day, ent.code, ent.name, ent.diam, ent.length, ent.qty,
+      JSON.stringify(ent.workerIds), ent.note || '', now];
+  });
+  var catalog = readSettings(sheets.shSettings).pipeCatalog;
+  if (!Array.isArray(catalog) || !catalog.length) {
+    catalog = Array.isArray(body.initialCatalog) ? body.initialCatalog.slice() : [];
+  }
+  var codes = new Set(catalog.map(function (item) { return item && item.code; }));
+  var changed = false;
+  entries.forEach(function (ent) {
+    if (codes.has(ent.code)) return;
+    catalog.push({ code: ent.code, name: ent.name, diam: ent.diam, length: ent.length, custom: true });
+    codes.add(ent.code);
+    changed = true;
+  });
+  if (changed) writeSettingKey(sheets.shSettings, 'pipeCatalog', catalog);
+  appendMissingBatchRows_(sheets.shEntries, rows);
+  appendMissingBatchRows_(sheets.shAudit, audits.map(function (log) { return auditRow_(monthKey, log); }));
 }
 
 function readVlxMonthAttendance(shVlxAtt, monthKey) {
@@ -590,7 +646,9 @@ function doPost(e) {
     var sheets = getOrCreateSheets();
     var shE = sheets.shEntries;
 
-    if (action === 'addEntry') {
+    if (action === 'addScannedEntries') {
+      saveScannedEntries_(sheets, monthKey, body);
+    } else if (action === 'addEntry') {
       var ent = body.entry;
       shE.appendRow([
         ent.id, monthKey, Number(ent.day), ent.code, ent.name,
