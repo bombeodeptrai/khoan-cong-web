@@ -101,18 +101,37 @@
     return r.json();
   }
 
+  const STATUS_CACHE_KEY = 'gemini_server_status_v1';
   let statusCache = null;
   // { supported: máy chủ đã có bản hỗ trợ Gemini, hasKey: máy chủ đã lưu key }
   async function serverStatus(apiUrl, force) {
     if (!apiUrl) return { supported: false, hasKey: false };
     if (!force && statusCache && statusCache.apiUrl === apiUrl) return statusCache.st;
+    if (!force) {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STATUS_CACHE_KEY) || 'null');
+        if (stored && stored.apiUrl === apiUrl && Date.now() - stored.at < 30 * 60 * 1000 && stored.st) {
+          statusCache = { apiUrl, st: stored.st };
+          return stored.st;
+        }
+      } catch (_) {}
+    }
     let st = { supported: false, hasKey: false };
     try {
       const d = await serverCall(apiUrl, { action: 'geminiStatus' });
       if (d && d.ok) st = { supported: true, hasKey: Boolean(d.hasKey) };
     } catch (_) {}
     statusCache = { apiUrl, st };
+    if (st.supported) {
+      try { localStorage.setItem(STATUS_CACHE_KEY, JSON.stringify({ apiUrl, st, at: Date.now() })); } catch (_) {}
+    }
     return st;
+  }
+
+  function warmupServer(apiUrl) {
+    const url = apiUrl === undefined ? currentApiUrl() : apiUrl;
+    if (!url) return;
+    try { fetch(`${url}${url.includes('?') ? '&' : '?'}action=ping`, { method: 'GET' }).catch(() => {}); } catch (_) {}
   }
 
   function currentApiUrl() {
@@ -121,10 +140,11 @@
   }
 
   // Ưu tiên máy chủ; chỉ dùng key trên máy khi chạy cục bộ hoặc máy chủ chưa cập nhật.
-  async function readImageJsonAuto({ key: rawKey, prompt, base64, mime, expect = 'object', apiUrl }) {
+  async function readImageJsonAuto({ key: rawKey, prompt, base64, mime, expect = 'object', apiUrl, pipeScanFast = true, thinkingMode }) {
     // Key dán từ trang Google hay dính dấu cách, xuống dòng hoặc dấu ngoặc kép.
     const key = String(rawKey || '').replace(/\s+/g, '').replace(/^["'“”]+|["'“”]+$/g, '');
     const url = apiUrl === undefined ? currentApiUrl() : apiUrl;
+    const mode = thinkingMode || (pipeScanFast === false ? 'deep' : 'minimal');
     const st = await serverStatus(url);
     if (st.supported) {
       if (!st.hasKey) {
@@ -132,12 +152,16 @@
         const s = await serverCall(url, { action: 'setGeminiKey', key });
         if (!s.ok) throw new Error(s.error || 'Không lưu được key lên máy chủ.');
         statusCache = { apiUrl: url, st: { supported: true, hasKey: true } };
+        try { localStorage.setItem(STATUS_CACHE_KEY, JSON.stringify({ apiUrl: url, st: statusCache.st, at: Date.now() })); } catch (_) {}
       }
       const requestStart = performance.now();
-      const d = await serverCall(url, { action: 'geminiProxy', prompt, base64, mime });
+      const d = await serverCall(url, { action: 'geminiProxy', prompt, base64, mime, pipeScanFast: mode !== 'deep', thinkingMode: mode });
       const requestMs = Math.round(performance.now() - requestStart);
       if (!d.ok) {
-        if (d.needKey) statusCache = null;
+        if (d.needKey) {
+          statusCache = null;
+          try { localStorage.removeItem(STATUS_CACHE_KEY); } catch (_) {}
+        }
         throw new Error(d.error || 'Máy chủ không đọc được ảnh.');
       }
       const txt = d.text || (expect === 'array' ? '[]' : '{}');
@@ -226,5 +250,5 @@
     return { refresh: () => serverStatus(url).then((st) => { if (st.hasKey && field.isConnected) showSaved(); }) };
   }
 
-  return { readImageJson, readImageJsonAuto, serverStatus, changeServerKey, mountServerKeyUI, rankModels, listCandidates };
+  return { readImageJson, readImageJsonAuto, serverStatus, warmupServer, changeServerKey, mountServerKeyUI, rankModels, listCandidates };
 });

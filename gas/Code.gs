@@ -575,14 +575,29 @@ function listGeminiModels_(key, useCache) {
   return list;
 }
 
+function applyFastThinking_(request, model, body) {
+  var mode = String((body && body.thinkingMode) || (body && body.pipeScanFast ? 'low' : 'low')).toLowerCase();
+  if (mode === 'deep') {
+    delete request.generationConfig.thinkingConfig;
+    return;
+  }
+  if (/^gemini-3/i.test(model)) {
+    request.generationConfig.thinkingConfig = { thinkingLevel: mode === 'minimal' ? 'MINIMAL' : 'LOW' };
+  } else if (/^gemini-2\.5/i.test(model)) {
+    request.generationConfig.thinkingConfig = { thinkingBudget: mode === 'minimal' ? 0 : 128 };
+  } else {
+    delete request.generationConfig.thinkingConfig;
+  }
+}
+
 function geminiProxy_(body) {
   var started = Date.now();
   var key = getGeminiKey_();
   if (!key) return { ok: false, error: 'Máy chủ chưa có key Gemini.', needKey: true };
-  var payload = JSON.stringify({
+  var request = {
     contents: [{ parts: [{ text: String(body.prompt || '') }, { inlineData: { mimeType: String(body.mime || 'image/jpeg'), data: String(body.base64 || '') } }] }],
     generationConfig: { temperature: 0, responseMimeType: 'application/json' },
-  });
+  };
   var errors = [];
   var props = PropertiesService.getScriptProperties();
   var preferred = props.getProperty('GEMINI_LAST_WORKING_MODEL');
@@ -590,19 +605,40 @@ function geminiProxy_(body) {
   var generationMs = 0;
   for (var i = 0; i < candidates.length; i++) {
     var model = candidates[i];
+    applyFastThinking_(request, model, body);
     var generationStart = Date.now();
     var r = UrlFetchApp.fetch(GEMINI_API + '/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
-      method: 'post', contentType: 'application/json', payload: payload, muteHttpExceptions: true,
+      method: 'post', contentType: 'application/json', payload: JSON.stringify(request), muteHttpExceptions: true,
     });
-    generationMs += Date.now() - generationStart;
     var code = r.getResponseCode();
     var txt = r.getContentText();
+    if (code === 400 && request.generationConfig.thinkingConfig && /thinking/i.test(txt)) {
+      delete request.generationConfig.thinkingConfig;
+      r = UrlFetchApp.fetch(GEMINI_API + '/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
+        method: 'post', contentType: 'application/json', payload: JSON.stringify(request), muteHttpExceptions: true,
+      });
+      code = r.getResponseCode();
+      txt = r.getContentText();
+    }
+    generationMs += Date.now() - generationStart;
     if (code === 200) {
       var data = JSON.parse(txt);
       var parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
       var text = parts.map(function (p) { return p.text || ''; }).join('');
+      var usage = data.usageMetadata || {};
       if (text && model !== preferred) props.setProperty('GEMINI_LAST_WORKING_MODEL', model);
-      return { ok: true, model: model, text: text, timing: { generationMs: generationMs, serverMs: Date.now() - started, attempts: i + 1 } };
+      return {
+        ok: true,
+        model: model,
+        text: text,
+        timing: {
+          generationMs: generationMs,
+          serverMs: Date.now() - started,
+          attempts: i + 1,
+          thoughtsTokens: usage.thoughtsTokenCount || 0,
+          outputTokens: usage.candidatesTokenCount || 0,
+        },
+      };
     }
     var msg = 'HTTP ' + code;
     try { msg = JSON.parse(txt).error.message || msg; } catch (_) {}

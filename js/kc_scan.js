@@ -231,7 +231,7 @@ ${JSON.stringify(SAMPLE_1)}`;
   const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const DIAMS = [400, 600, 800, 1000, 1200, 1500];
 
-  function downscaleImage(dataUrl, maxSide = 1800) {
+  function downscaleImage(dataUrl, maxSide = 1280) {
     return new Promise((resolve) => {
       const img = new Image();
       img.onload = () => {
@@ -240,7 +240,7 @@ ${JSON.stringify(SAMPLE_1)}`;
         c.width = Math.round(img.width * scale);
         c.height = Math.round(img.height * scale);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-        resolve(c.toDataURL('image/jpeg', 0.9));
+        resolve(c.toDataURL('image/jpeg', 0.82));
       };
       img.onerror = () => resolve(dataUrl);
       img.src = dataUrl;
@@ -248,8 +248,8 @@ ${JSON.stringify(SAMPLE_1)}`;
   }
 
   let lastModel = '';
-  async function callGemini(key, prompt, base64, mime) {
-    const response = await root.GeminiClient.readImageJsonAuto({ key, prompt, base64, mime, expect: 'object' });
+  async function callGemini(key, prompt, base64, mime, thinkingMode = 'minimal') {
+    const response = await root.GeminiClient.readImageJsonAuto({ key, prompt, base64, mime, expect: 'object', thinkingMode });
     lastModel = response.model;
     return response;
   }
@@ -276,6 +276,7 @@ ${JSON.stringify(SAMPLE_1)}`;
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
         <button type="button" class="btn btn-primary btn-sm" id="kcScanRunAi">🤖 AI đọc ảnh</button>
+        <button type="button" class="btn btn-outline btn-sm" id="kcScanRunFast" hidden title="Chạy lại bằng chế độ suy nghĩ sâu nếu chữ quá mờ hoặc bị lệch tổng">🎯 Đọc kỹ lại</button>
         <button type="button" class="btn btn-outline btn-sm ${/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? '' : 'hidden'}" id="kcScanBench" title="Cho AI đọc 2 trang sổ mẫu rồi chấm theo đáp án chuẩn, không lưu gì vào bảng công">🎯 Đo độ chính xác trên 2 trang mẫu</button>
         <button type="button" class="btn btn-outline btn-sm" id="kcScanToggleText">⌨ Dán chữ chép từ Google Lens</button>
       </div>
@@ -297,7 +298,10 @@ ${JSON.stringify(SAMPLE_1)}`;
       let result = null;
       let pendingSave = null;
       let serverHasKey = false;
-      const keyUI = root.GeminiClient && root.GeminiClient.mountServerKeyUI ? root.GeminiClient.mountServerKeyUI($('kcScanKeyField'), (has) => { serverHasKey = has; }) : null;
+      const keyUI = root.GeminiClient && root.GeminiClient.mountServerKeyUI ? root.GeminiClient.mountServerKeyUI($('kcScanKeyField'), (has) => {
+        serverHasKey = has;
+        $('kcScanRunFast').hidden = !has;
+      }) : null;
 
       const renderResult = () => {
         if (!result) return;
@@ -376,8 +380,10 @@ ${JSON.stringify(SAMPLE_1)}`;
         renderResult();
       };
 
+      if (root.GeminiClient && root.GeminiClient.warmupServer) root.GeminiClient.warmupServer();
       let prepareMs = 0;
       $('kcScanFile').addEventListener('change', async (ev) => {
+        if (root.GeminiClient && root.GeminiClient.warmupServer) root.GeminiClient.warmupServer();
         const f = ev.target.files?.[0];
         imgBase64 = '';
         if (!f) return;
@@ -412,16 +418,17 @@ ${JSON.stringify(SAMPLE_1)}`;
         $('kcScanStatus').textContent = `✓ Đọc được ${parsed.items.length} dòng cống. Kiểm tra lại rồi bấm Lưu.`;
       });
 
-      $('kcScanRunAi').addEventListener('click', async () => {
+      const scanImage = async (thinkingMode) => {
         const key = $('kcScanKey') ? $('kcScanKey').value.trim() : '';
         if (!key && !serverHasKey) return ctx.toast('Nhập Gemini API Key trước khi quét, hoặc dùng ô gõ chữ.', true);
         if (!imgBase64) return ctx.toast('Chọn ảnh trang sổ trước.', true);
         if (key) localStorage.setItem('gemini_api_key', key);
         $('kcScanRunAi').disabled = true;
-        $('kcScanStatus').textContent = '⏳ AI đang đọc chữ viết tay...';
+        $('kcScanRunFast').disabled = true;
+        $('kcScanStatus').textContent = thinkingMode === 'deep' ? '⏳ AI đang đọc kỹ lại chữ viết tay...' : '⏳ AI đang đọc chữ viết tay...';
         const start = performance.now();
         try {
-          const { json: ai, timing } = await callGemini(key, buildPrompt(workers.map((w) => w.name).join(', ')), imgBase64, 'image/jpeg');
+          const { json: ai, timing } = await callGemini(key, buildPrompt(workers.map((w) => w.name).join(', ')), imgBase64, 'image/jpeg', thinkingMode);
           const parsed = normalizeAiResult(ai);
           loadParsed(parsed);
           if (keyUI && !serverHasKey) keyUI.refresh();
@@ -434,8 +441,11 @@ ${JSON.stringify(SAMPLE_1)}`;
           $('kcScanStatus').textContent = '❌ Lỗi AI: ' + err.message;
         } finally {
           $('kcScanRunAi').disabled = false;
+          $('kcScanRunFast').disabled = false;
         }
-      });
+      };
+      $('kcScanRunAi').addEventListener('click', () => scanImage('minimal'));
+      $('kcScanRunFast').addEventListener('click', () => scanImage('deep'));
 
       $('kcScanBench').addEventListener('click', async () => {
         const key = $('kcScanKey') ? $('kcScanKey').value.trim() : '';
