@@ -576,6 +576,7 @@ function listGeminiModels_(key, useCache) {
 }
 
 function geminiProxy_(body) {
+  var started = Date.now();
   var key = getGeminiKey_();
   if (!key) return { ok: false, error: 'Máy chủ chưa có key Gemini.', needKey: true };
   var payload = JSON.stringify({
@@ -583,18 +584,25 @@ function geminiProxy_(body) {
     generationConfig: { temperature: 0, responseMimeType: 'application/json' },
   });
   var errors = [];
-  var candidates = listGeminiModels_(key, true);
+  var props = PropertiesService.getScriptProperties();
+  var preferred = props.getProperty('GEMINI_LAST_WORKING_MODEL');
+  var candidates = preferred ? [preferred] : listGeminiModels_(key, true);
+  var generationMs = 0;
   for (var i = 0; i < candidates.length; i++) {
     var model = candidates[i];
+    var generationStart = Date.now();
     var r = UrlFetchApp.fetch(GEMINI_API + '/models/' + model + ':generateContent?key=' + encodeURIComponent(key), {
       method: 'post', contentType: 'application/json', payload: payload, muteHttpExceptions: true,
     });
+    generationMs += Date.now() - generationStart;
     var code = r.getResponseCode();
     var txt = r.getContentText();
     if (code === 200) {
       var data = JSON.parse(txt);
       var parts = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts) || [];
-      return { ok: true, model: model, text: parts.map(function (p) { return p.text || ''; }).join('') };
+      var text = parts.map(function (p) { return p.text || ''; }).join('');
+      if (text && model !== preferred) props.setProperty('GEMINI_LAST_WORKING_MODEL', model);
+      return { ok: true, model: model, text: text, timing: { generationMs: generationMs, serverMs: Date.now() - started, attempts: i + 1 } };
     }
     var msg = 'HTTP ' + code;
     try { msg = JSON.parse(txt).error.message || msg; } catch (_) {}
@@ -602,6 +610,9 @@ function geminiProxy_(body) {
     if (code === 400 && /api key/i.test(msg)) return { ok: false, error: 'Key Gemini trên máy chủ không hợp lệ: ' + msg };
     if (/no longer available|not found|not supported/i.test(msg)) CacheService.getScriptCache().remove('gemini_models_v1');
     errors.push(model + ': ' + msg);
+    if (i === 0 && preferred) {
+      candidates = candidates.concat(listGeminiModels_(key, true).filter(function (candidate) { return candidate !== preferred; }));
+    }
   }
   return { ok: false, error: 'Không gọi được model Gemini nào. ' + errors.join(' | ') };
 }
@@ -615,6 +626,7 @@ function setGeminiKey_(body) {
   if (cur && String(body.currentKey || '').trim() !== cur) return { ok: false, error: 'Máy chủ đã có key. Muốn đổi key, sửa GEMINI_API_KEY trong Script Properties.' };
   listGeminiModels_(key, false); // ném lỗi nếu key sai
   PropertiesService.getScriptProperties().setProperty('GEMINI_API_KEY', key);
+  PropertiesService.getScriptProperties().deleteProperty('GEMINI_LAST_WORKING_MODEL');
   CacheService.getScriptCache().remove('gemini_models_v1');
   return { ok: true, hasKey: true };
 }

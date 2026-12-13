@@ -249,9 +249,9 @@ ${JSON.stringify(SAMPLE_1)}`;
 
   let lastModel = '';
   async function callGemini(key, prompt, base64, mime) {
-    const { json, model } = await root.GeminiClient.readImageJsonAuto({ key, prompt, base64, mime, expect: 'object' });
-    lastModel = model;
-    return json;
+    const response = await root.GeminiClient.readImageJsonAuto({ key, prompt, base64, mime, expect: 'object' });
+    lastModel = response.model;
+    return response;
   }
 
   function openScanModal() {
@@ -376,18 +376,28 @@ ${JSON.stringify(SAMPLE_1)}`;
         renderResult();
       };
 
-      $('kcScanFile').addEventListener('change', (ev) => {
-        const f = ev.target.files && ev.target.files[0];
+      let prepareMs = 0;
+      $('kcScanFile').addEventListener('change', async (ev) => {
+        const f = ev.target.files?.[0];
+        imgBase64 = '';
         if (!f) return;
-        const reader = new FileReader();
-        reader.onload = async () => {
-          const small = await downscaleImage(String(reader.result));
-          imgBase64 = small.split(',')[1];
+        const start = performance.now();
+        const url = URL.createObjectURL(f);
+        $('kcScanStatus').textContent = 'Đang chuẩn bị ảnh…';
+        try {
+          const small = await downscaleImage(url);
+          if (ev.target.files?.[0] !== f || !$('kcScanImg')) return;
+          imgBase64 = small.split(',')[1] || '';
+          if (!imgBase64) throw new Error('Không mở được ảnh.');
+          prepareMs = Math.round(performance.now() - start);
           $('kcScanImg').src = small;
           $('kcScanImg').classList.remove('hidden');
           $('kcScanStatus').textContent = `Đã nạp ảnh "${f.name}". Bấm "AI đọc ảnh".`;
-        };
-        reader.readAsDataURL(f);
+        } catch (err) {
+          if (ev.target.files?.[0] === f && $('kcScanStatus')) $('kcScanStatus').textContent = err.message;
+        } finally {
+          URL.revokeObjectURL(url);
+        }
       });
 
       $('kcScanToggleText').addEventListener('click', () => $('kcScanTextBox').classList.toggle('hidden'));
@@ -409,13 +419,17 @@ ${JSON.stringify(SAMPLE_1)}`;
         if (key) localStorage.setItem('gemini_api_key', key);
         $('kcScanRunAi').disabled = true;
         $('kcScanStatus').textContent = '⏳ AI đang đọc chữ viết tay...';
+        const start = performance.now();
         try {
-          const ai = await callGemini(key, buildPrompt(workers.map((w) => w.name).join(', ')), imgBase64, 'image/jpeg');
+          const { json: ai, timing } = await callGemini(key, buildPrompt(workers.map((w) => w.name).join(', ')), imgBase64, 'image/jpeg');
           const parsed = normalizeAiResult(ai);
           loadParsed(parsed);
           if (keyUI && !serverHasKey) keyUI.refresh();
           const sum = parsed.items.reduce((s, it) => s + (it.qty || 0), 0);
-          $('kcScanStatus').textContent = `✓ AI đọc được ${parsed.items.length} dòng, ${sum} cái${parsed.total !== null && parsed.total !== sum ? ` (sổ ghi tổng ${parsed.total}, đang lệch)` : ''}. Đối chiếu với ảnh trước khi lưu.`;
+          const seconds = (ms) => (ms / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+          const elapsed = seconds(performance.now() - start);
+          const gemini = Number.isFinite(timing?.generationMs) ? `, chờ Gemini ${seconds(timing.generationMs)} giây` : '';
+          $('kcScanStatus').textContent = `✓ AI đọc được ${parsed.items.length} dòng, ${sum} cái${parsed.total !== null && parsed.total !== sum ? ` (sổ ghi tổng ${parsed.total}, đang lệch)` : ''}. Chuẩn bị ảnh ${seconds(prepareMs)} giây, đọc ảnh ${elapsed} giây${gemini}. Đối chiếu với ảnh trước khi lưu.`;
         } catch (err) {
           $('kcScanStatus').textContent = '❌ Lỗi AI: ' + err.message;
         } finally {
@@ -439,7 +453,7 @@ ${JSON.stringify(SAMPLE_1)}`;
             const dataUrl = await new Promise((res) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result)); fr.readAsDataURL(blob); });
             const small = await downscaleImage(dataUrl);
             const t0 = performance.now();
-            const ai = await callGemini(key, buildPrompt(workers.map((w) => w.name).join(', ')), small.split(',')[1], 'image/jpeg');
+            const { json: ai } = await callGemini(key, buildPrompt(workers.map((w) => w.name).join(', ')), small.split(',')[1], 'image/jpeg');
             const parsed = normalizeAiResult(ai);
             reports.push({ k, s: scoreAgainst(parsed, k), parsed, ms: Math.round(performance.now() - t0) });
           }

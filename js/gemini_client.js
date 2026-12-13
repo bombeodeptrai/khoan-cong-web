@@ -133,14 +133,16 @@
         if (!s.ok) throw new Error(s.error || 'Không lưu được key lên máy chủ.');
         statusCache = { apiUrl: url, st: { supported: true, hasKey: true } };
       }
+      const requestStart = performance.now();
       const d = await serverCall(url, { action: 'geminiProxy', prompt, base64, mime });
+      const requestMs = Math.round(performance.now() - requestStart);
       if (!d.ok) {
         if (d.needKey) statusCache = null;
         throw new Error(d.error || 'Máy chủ không đọc được ảnh.');
       }
       const txt = d.text || (expect === 'array' ? '[]' : '{}');
       const json = expect === 'array' ? extractJson(txt, '[', ']') : extractJson(txt, '{', '}');
-      return { json, model: `${d.model} · qua máy chủ` };
+      return { json, model: `${d.model} · qua máy chủ`, timing: { ...d.timing, requestMs } };
     }
     if (!key) throw new Error('Chưa có key Gemini.');
     return readImageJson({ key, prompt, base64, mime, expect });
