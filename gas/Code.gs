@@ -47,6 +47,7 @@ var DEFAULT_UNIT_PRICES_KV_ = {
 
 var DEFAULT_QUOTA_METERS_KV_ = 1560;
 var DEFAULT_BONUS_PER_METER_KV_ = 4500;
+var DEFAULT_MIN_MONTHLY_WAGE_KV_ = 3000000;
 
 function toIsoStr_(v) {
   if (v instanceof Date) return isNaN(v.getTime()) ? '' : v.toISOString();
@@ -1214,6 +1215,7 @@ function computeMonthStatsKV_(monthKey, entries, approvals, cfg) {
   var unitPrices = st.unitPrices || DEFAULT_UNIT_PRICES_KV_;
   var quotaMeters = st.quotaMeters != null ? Number(st.quotaMeters) : DEFAULT_QUOTA_METERS_KV_;
   var bonusPerMeter = st.bonusPerMeter != null ? Number(st.bonusPerMeter) : DEFAULT_BONUS_PER_METER_KV_;
+  var minMonthlyWage = st.minMonthlyWage != null ? Number(st.minMonthlyWage) : DEFAULT_MIN_MONTHLY_WAGE_KV_;
 
   var parts = String(monthKey || '').split('-');
   var yr = Number(parts[0]) || new Date().getFullYear();
@@ -1321,6 +1323,8 @@ function computeMonthStatsKV_(monthKey, entries, approvals, cfg) {
   var bonusPerWorker = activeWorkers.length > 0 ? totalBonus / activeWorkers.length : 0;
 
   var workerSummary = [];
+  var totalMinTopUp = 0;
+  var totalWorkerIncome = 0;
   for (var wi2 = 0; wi2 < activeWorkers.length; wi2++) {
     var w = activeWorkers[wi2];
     var wid2 = String(w.id);
@@ -1328,15 +1332,23 @@ function computeMonthStatsKV_(monthKey, entries, approvals, cfg) {
     for (var bi2 = 0; bi2 < batches.length; bi2++) {
       if (batches[bi2].attendance[wid2] > 0) pieceWage += batches[bi2].attendance[wid2] * batches[bi2].perWorkerPay;
     }
+    var daysWorked = Object.keys(workerDayWorked[wid2]).length;
+    var rawInc = pieceWage + bonusPerWorker;
+    var topUp = (daysWorked > 0 && minMonthlyWage > 0 && rawInc < minMonthlyWage) ? (minMonthlyWage - rawInc) : 0;
     var pw = Math.round(pieceWage);
     var bw = Math.round(bonusPerWorker);
+    var tu = Math.round(topUp);
+    var totInc = Math.round(rawInc + topUp);
+    totalMinTopUp += tu;
+    totalWorkerIncome += totInc;
     workerSummary.push({
       id: wid2,
       name: String(w.name || wid2),
-      daysWorked: Object.keys(workerDayWorked[wid2]).length,
+      daysWorked: daysWorked,
       pieceWage: pw,
       bonusWage: bw,
-      totalIncome: pw + bw
+      minTopUp: tu,
+      totalIncome: totInc
     });
   }
 
@@ -1351,7 +1363,9 @@ function computeMonthStatsKV_(monthKey, entries, approvals, cfg) {
     overMeters: overMeters > 0 ? overMeters : 0,
     totalAmount: Math.round(totalAmount),
     totalBonus: Math.round(totalBonus),
-    totalIncome: Math.round(totalAmount + totalBonus),
+    minMonthlyWage: minMonthlyWage,
+    totalMinTopUp: Math.round(totalMinTopUp),
+    totalIncome: Math.round(totalWorkerIncome),
     workerSummary: workerSummary
   };
 }
@@ -1396,8 +1410,8 @@ function rebuildKhoanCongSummary_(ss, sheets, cfg) {
   }
 
   var months = Object.keys(byMonthEntries).sort(function (a, b) { return b.localeCompare(a); });
-  var widths = [90, 195, 85, 115, 130, 130, 135, 145, 145, 155];
-  ensureMinCols_(sh, 10);
+  var widths = [90, 195, 85, 115, 130, 130, 135, 145, 145, 145, 155];
+  ensureMinCols_(sh, 11);
   for (var wc = 0; wc < widths.length; wc++) {
     try { sh.setColumnWidth(wc + 1, widths[wc]); } catch (e) {}
   }
@@ -1407,22 +1421,22 @@ function rebuildKhoanCongSummary_(ss, sheets, cfg) {
     ? Utilities.formatDate(new Date(), tz, 'dd/MM/yyyy HH:mm')
     : new Date().toISOString().slice(0, 16).replace('T', ' ');
 
-  sh.getRange('A1:J1').merge().setValue('CÔNG TY CỔ PHẦN NỘI THẤT VÀ VẬT LIỆU XÂY DỰNG KIỂU VIỆT')
+  sh.getRange('A1:K1').merge().setValue('CÔNG TY CỔ PHẦN NỘI THẤT VÀ VẬT LIỆU XÂY DỰNG KIỂU VIỆT')
     .setFontFamily('Times New Roman').setFontSize(12).setFontWeight('bold').setFontColor('#000000').setBackground('#ffffff').setHorizontalAlignment('left');
-  sh.getRange('A2:J2').merge().setValue('BẢNG TỔNG HỢP SẢN LƯỢNG VÀ LƯƠNG KHOÁN ĐỘI CỐNG')
+  sh.getRange('A2:K2').merge().setValue('BẢNG TỔNG HỢP SẢN LƯỢNG VÀ LƯƠNG KHOÁN ĐỘI CỐNG')
     .setFontFamily('Times New Roman').setFontSize(13).setFontWeight('bold').setFontColor('#000000').setBackground('#ffffff').setHorizontalAlignment('center');
-  sh.getRange('A3:J3').merge().setValue('Cập nhật tự động từ phần mềm Khoán Công · ' + nowText)
+  sh.getRange('A3:K3').merge().setValue('Cập nhật tự động từ phần mềm Khoán Công · ' + nowText)
     .setFontFamily('Times New Roman').setFontSize(10).setFontStyle('italic').setFontColor('#000000').setBackground('#ffffff').setHorizontalAlignment('center');
 
   var curRow = 5;
-  sh.getRange(curRow, 1, 1, 10).merge().setValue('I. TỔNG HỢP SẢN LƯỢNG VÀ GIÁ TRỊ KHOÁN THEO THÁNG')
+  sh.getRange(curRow, 1, 1, 11).merge().setValue('I. TỔNG HỢP SẢN LƯỢNG VÀ GIÁ TRỊ KHOÁN THEO THÁNG')
     .setFontFamily('Times New Roman').setFontSize(11).setFontWeight('bold').setFontColor('#000000').setBackground('#ffffff');
   curRow++;
 
-  var hdr1 = ['Tháng', 'Tiến độ QC duyệt', 'Số mẻ', 'Sản lượng (cái)', 'Tổng mét (m)', 'Định mức (m)', 'Vượt ĐM (m)', 'Tiền khoán (đồng)', 'Thưởng vượt ĐM (đồng)', 'Tổng thu nhập (đồng)'];
-  sh.getRange(curRow, 1, 1, 10).setValues([hdr1]);
-  styleRangeKieuViet_(sh.getRange(curRow, 1, 1, 10));
-  sh.getRange(curRow, 1, 1, 10).setFontWeight('bold').setHorizontalAlignment('center').setWrap(true);
+  var hdr1 = ['Tháng', 'Tiến độ QC duyệt', 'Số mẻ', 'Sản lượng (cái)', 'Tổng mét (m)', 'Định mức (m)', 'Vượt ĐM (m)', 'Tiền khoán (đồng)', 'Thưởng vượt ĐM (đồng)', 'Bù tối thiểu (đồng)', 'Tổng thu nhập (đồng)'];
+  sh.getRange(curRow, 1, 1, 11).setValues([hdr1]);
+  styleRangeKieuViet_(sh.getRange(curRow, 1, 1, 11));
+  sh.getRange(curRow, 1, 1, 11).setFontWeight('bold').setHorizontalAlignment('center').setWrap(true);
   try { sh.setRowHeight(curRow, 30); } catch (e) {}
   curRow++;
 
@@ -1433,7 +1447,7 @@ function rebuildKhoanCongSummary_(ss, sheets, cfg) {
 
   if (statsList.length > 0) {
     var rows1 = [];
-    var sumQty = 0, sumMeters = 0, sumOver = 0, sumAmt = 0, sumBonus = 0, sumInc = 0, sumBatches = 0;
+    var sumQty = 0, sumMeters = 0, sumOver = 0, sumAmt = 0, sumBonus = 0, sumTopUp = 0, sumInc = 0, sumBatches = 0;
     for (var si = 0; si < statsList.length; si++) {
       var s = statsList[si];
       sumBatches += s.entryCount;
@@ -1442,6 +1456,7 @@ function rebuildKhoanCongSummary_(ss, sheets, cfg) {
       sumOver += s.overMeters;
       sumAmt += s.totalAmount;
       sumBonus += s.totalBonus;
+      sumTopUp += s.totalMinTopUp;
       sumInc += s.totalIncome;
       rows1.push([
         s.monthKey,
@@ -1453,6 +1468,7 @@ function rebuildKhoanCongSummary_(ss, sheets, cfg) {
         s.overMeters,
         s.totalAmount,
         s.totalBonus,
+        s.totalMinTopUp,
         s.totalIncome
       ]);
     }
@@ -1466,58 +1482,60 @@ function rebuildKhoanCongSummary_(ss, sheets, cfg) {
       Math.round(sumOver * 100) / 100,
       sumAmt,
       sumBonus,
+      sumTopUp,
       sumInc
     ]);
     var t1Start = curRow;
-    sh.getRange(t1Start, 1, rows1.length, 10).setValues(rows1);
-    styleRangeKieuViet_(sh.getRange(t1Start, 1, rows1.length, 10));
+    sh.getRange(t1Start, 1, rows1.length, 11).setValues(rows1);
+    styleRangeKieuViet_(sh.getRange(t1Start, 1, rows1.length, 11));
     sh.getRange(t1Start, 1, rows1.length, 1).setNumberFormat('@').setHorizontalAlignment('center');
     sh.getRange(t1Start, 2, rows1.length, 1).setHorizontalAlignment('center');
     sh.getRange(t1Start, 3, rows1.length, 2).setNumberFormat('#,##0').setHorizontalAlignment('right');
     sh.getRange(t1Start, 5, rows1.length, 3).setNumberFormat('#,##0.00').setHorizontalAlignment('right');
-    sh.getRange(t1Start, 8, rows1.length, 3).setNumberFormat('#,##0').setHorizontalAlignment('right');
-    sh.getRange(t1Start + rows1.length - 1, 1, 1, 10).setFontWeight('bold');
+    sh.getRange(t1Start, 8, rows1.length, 4).setNumberFormat('#,##0').setHorizontalAlignment('right');
+    sh.getRange(t1Start + rows1.length - 1, 1, 1, 11).setFontWeight('bold');
     curRow = t1Start + rows1.length + 1;
   } else {
-    sh.getRange(curRow, 1, 1, 10).merge().setValue('Chưa có dữ liệu sản lượng cống nào.');
-    styleRangeKieuViet_(sh.getRange(curRow, 1, 1, 10));
+    sh.getRange(curRow, 1, 1, 11).merge().setValue('Chưa có dữ liệu sản lượng cống nào.');
+    styleRangeKieuViet_(sh.getRange(curRow, 1, 1, 11));
     sh.getRange(curRow, 1).setHorizontalAlignment('center').setFontStyle('italic');
     curRow += 2;
   }
 
   for (var mIdx = 0; mIdx < statsList.length; mIdx++) {
     var ms = statsList[mIdx];
-    sh.getRange(curRow, 1, 1, 7).merge().setValue('II.' + (mIdx + 1) + '. BẢNG LƯƠNG KHOÁN CHI TIẾT CÔNG NHÂN THÁNG ' + ms.monthKey)
+    sh.getRange(curRow, 1, 1, 8).merge().setValue('II.' + (mIdx + 1) + '. BẢNG LƯƠNG KHOÁN CHI TIẾT CÔNG NHÂN THÁNG ' + ms.monthKey)
       .setFontFamily('Times New Roman').setFontSize(11).setFontWeight('bold').setFontColor('#000000').setBackground('#ffffff');
     curRow++;
 
-    var hdrW = ['STT', 'Họ và tên công nhân', 'Mã NV', 'Số ngày công', 'Lương khoán (đồng)', 'Thưởng vượt ĐM (đồng)', 'Tổng thu nhập (đồng)'];
-    sh.getRange(curRow, 1, 1, 7).setValues([hdrW]);
-    styleRangeKieuViet_(sh.getRange(curRow, 1, 1, 7));
-    sh.getRange(curRow, 1, 1, 7).setFontWeight('bold').setHorizontalAlignment('center').setWrap(true);
+    var hdrW = ['STT', 'Họ và tên công nhân', 'Mã NV', 'Số ngày công', 'Lương khoán (đồng)', 'Thưởng vượt ĐM (đồng)', 'Bù tối thiểu (đồng)', 'Tổng thu nhập (đồng)'];
+    sh.getRange(curRow, 1, 1, 8).setValues([hdrW]);
+    styleRangeKieuViet_(sh.getRange(curRow, 1, 1, 8));
+    sh.getRange(curRow, 1, 1, 8).setFontWeight('bold').setHorizontalAlignment('center').setWrap(true);
     try { sh.setRowHeight(curRow, 28); } catch (e) {}
     curRow++;
 
     var wRows = [];
-    var wTotPiece = 0, wTotBonus = 0, wTotInc = 0, wTotDays = 0;
+    var wTotPiece = 0, wTotBonus = 0, wTotTopUp = 0, wTotInc = 0, wTotDays = 0;
     for (var wi3 = 0; wi3 < ms.workerSummary.length; wi3++) {
       var ws = ms.workerSummary[wi3];
       wTotDays += ws.daysWorked;
       wTotPiece += ws.pieceWage;
       wTotBonus += ws.bonusWage;
+      wTotTopUp += ws.minTopUp;
       wTotInc += ws.totalIncome;
-      wRows.push([wi3 + 1, ws.name, ws.id, ws.daysWorked, ws.pieceWage, ws.bonusWage, ws.totalIncome]);
+      wRows.push([wi3 + 1, ws.name, ws.id, ws.daysWorked, ws.pieceWage, ws.bonusWage, ws.minTopUp, ws.totalIncome]);
     }
-    wRows.push(['', 'TỔNG CỘNG', '', wTotDays, wTotPiece, wTotBonus, wTotInc]);
+    wRows.push(['', 'TỔNG CỘNG', '', wTotDays, wTotPiece, wTotBonus, wTotTopUp, wTotInc]);
     var wStart = curRow;
-    sh.getRange(wStart, 1, wRows.length, 7).setValues(wRows);
-    styleRangeKieuViet_(sh.getRange(wStart, 1, wRows.length, 7));
+    sh.getRange(wStart, 1, wRows.length, 8).setValues(wRows);
+    styleRangeKieuViet_(sh.getRange(wStart, 1, wRows.length, 8));
     sh.getRange(wStart, 1, wRows.length, 1).setNumberFormat('#,##0').setHorizontalAlignment('center');
     sh.getRange(wStart, 2, wRows.length, 1).setHorizontalAlignment('left');
     sh.getRange(wStart, 3, wRows.length, 2).setHorizontalAlignment('center');
     sh.getRange(wStart, 4, wRows.length, 1).setNumberFormat('#,##0');
-    sh.getRange(wStart, 5, wRows.length, 3).setNumberFormat('#,##0').setHorizontalAlignment('right');
-    sh.getRange(wStart + wRows.length - 1, 1, 1, 7).setFontWeight('bold');
+    sh.getRange(wStart, 5, wRows.length, 4).setNumberFormat('#,##0').setHorizontalAlignment('right');
+    sh.getRange(wStart + wRows.length - 1, 1, 1, 8).setFontWeight('bold');
     curRow = wStart + wRows.length + 1;
   }
   return sh;
@@ -1563,6 +1581,7 @@ function rebuildCatalogSheet_(ss, cfg) {
   var up = st.unitPrices || DEFAULT_UNIT_PRICES_KV_;
   var qm = st.quotaMeters != null ? Number(st.quotaMeters) : DEFAULT_QUOTA_METERS_KV_;
   var bm = st.bonusPerMeter != null ? Number(st.bonusPerMeter) : DEFAULT_BONUS_PER_METER_KV_;
+  var mw = st.minMonthlyWage != null ? Number(st.minMonthlyWage) : DEFAULT_MIN_MONTHLY_WAGE_KV_;
 
   sh.getRange(curRow, 1, 1, 4).merge().setValue('II. ĐƠN GIÁ VÀ ĐỊNH MỨC KHOÁN CỐNG')
     .setFontFamily('Times New Roman').setFontSize(11).setFontWeight('bold').setFontColor('#000000').setBackground('#ffffff');
@@ -1577,7 +1596,8 @@ function rebuildCatalogSheet_(ss, cfg) {
     [3, 'Đơn giá cống D1000', Number(up.g1000 != null ? up.g1000 : 54000), 'đồng/mét'],
     [4, 'Đơn giá cống D1200 - D1500', Number(up.g1200_1500 != null ? up.g1200_1500 : 67500), 'đồng/mét'],
     [5, 'Định mức khoán tháng', qm, 'mét/tháng'],
-    [6, 'Đơn giá thưởng vượt định mức', bm, 'đồng/mét']
+    [6, 'Đơn giá thưởng vượt định mức', bm, 'đồng/mét'],
+    [7, 'Lương tối thiểu / người tham gia', mw, 'đồng/người/tháng']
   ];
   sh.getRange(curRow, 1, pRows.length, 4).setValues(pRows);
   styleRangeKieuViet_(sh.getRange(curRow, 1, pRows.length, 4));

@@ -220,6 +220,12 @@ function renderStatsGrid() {
 
   if (!isAccountant()) {
     // Storekeeper / Foreman & QC DO NOT see unit prices or money!
+    const quota = Number(s.quotaMeters || 1560);
+    const pct = quota > 0 ? Math.min(100, Math.round((s.totalMeters / quota) * 100)) : 0;
+    const remain = Math.max(0, quota - s.totalMeters);
+    const quotaTxt = s.overMeters > 0
+      ? `Vượt ĐM (${fmtNum(quota)}m): <strong>+${fmtNum(s.overMeters, 2)} m</strong>`
+      : `Còn ${fmtNum(remain, 2)} m đạt ĐM ${fmtNum(quota)} m (${pct}%)`;
     $('statsGrid').innerHTML = `
       <div class="stat-card">
         <div class="stat-title">Tổng số cống đã nhập</div>
@@ -227,9 +233,10 @@ function renderStatsGrid() {
         <div class="stat-desc">${ap.daysWithData} ngày có sản lượng trong tháng ${state.month}/${state.year}</div>
       </div>
       <div class="stat-card">
-        <div class="stat-title">Tổng mét dài sản xuất</div>
+        <div class="stat-title">Tổng mét dài &amp; Tiến độ vượt ĐM</div>
         <div class="stat-value">${fmtNum(s.totalMeters, 2)} m</div>
-        <div class="stat-desc">Đã được QC duyệt: ${fmtNum(ap.approvedMeters, 2)} m</div>
+        <div class="stat-desc">QC duyệt: ${fmtNum(ap.approvedMeters, 2)} m · ${quotaTxt}</div>
+        <div class="kv-quota-bar-wrap"><div class="kv-quota-bar-fill ${s.overMeters > 0 ? 'over' : ''}" style="width:${pct}%"></div></div>
       </div>
       <div class="stat-card">
         <div class="stat-title">Tiến độ QC / GĐ duyệt</div>
@@ -248,6 +255,10 @@ function renderStatsGrid() {
   const recText = rec
     ? (rec.diffDays === 0 ? `Khớp 100% (${rec.matchedDays} ngày)` : `Lệch ${rec.diffDays} ngày (${rec.deltaQty > 0 ? '+' : ''}${rec.deltaQty} cái)`)
     : 'Chưa upload Bravo';
+  const workerCnt = state.workers.filter((w) => w.active !== false).length;
+  const bonusDesc = s.overMeters > 0
+    ? `Thưởng vượt: ${fmtNum(s.totalBonus)} đ (÷ ${workerCnt} = ${fmtNum(s.bonusPerWorker)} đ/người)`
+    : `Thưởng vượt: 0 đ · Sàn tối thiểu: ${fmtNum(s.minMonthlyWage)} đ/người`;
   $('statsGrid').innerHTML = `
     <div class="stat-card">
       <div class="stat-title">Sản lượng &amp; Mét dài</div>
@@ -262,7 +273,7 @@ function renderStatsGrid() {
     <div class="stat-card">
       <div class="stat-title">Vượt định mức (${fmtNum(s.quotaMeters)}m)</div>
       <div class="stat-value">${s.overMeters > 0 ? `+${fmtNum(s.overMeters, 2)} m` : 'Chưa vượt'}</div>
-      <div class="stat-desc">Thưởng vượt: ${fmtNum(s.totalBonus)} đ</div>
+      <div class="stat-desc">${bonusDesc}</div>
     </div>
     <div class="stat-card">
       <div class="stat-title">Đối chiếu Bravo</div>
@@ -691,6 +702,21 @@ function renderQuickDayExcel() {
 function renderFullExcel() {
   const onlyNonEmpty = $('chkExcelOnlyNonEmpty').checked;
   const list = onlyNonEmpty ? state.calc.batches.filter((b) => b.totalQty > 0) : state.calc.batches;
+  const s = state.calc.summary;
+  const banner = $('excelQuotaBanner');
+  if (banner) {
+    const quota = Number(s.quotaMeters || 1560);
+    const overText = s.overMeters > 0
+      ? `Vượt định mức: <strong>+${fmtNum(s.overMeters, 2)} m</strong>`
+      : `Còn thiếu <strong>${fmtNum(Math.max(0, quota - s.totalMeters), 2)} m</strong> để vượt định mức ${fmtNum(quota)} m`;
+    if (isAccountant()) {
+      const rate = Number(state.settings.bonusPerMeter || 4500);
+      const cnt = state.workers.filter((w) => w.active !== false).length;
+      banner.innerHTML = `<strong>Tổng sản lượng tháng:</strong> ${fmtNum(s.totalMeters, 2)} m · <strong>Định mức:</strong> ${fmtNum(quota)} m · ${overText} · <strong>Thưởng vượt:</strong> ${s.overMeters > 0 ? `${fmtNum(s.overMeters, 2)} m × ${fmtNum(rate)} đ/m = ${fmtNum(s.totalBonus)} đ (÷ ${cnt} = ${fmtNum(s.bonusPerWorker)} đ/người)` : '0 đ'} · <strong>Lương tối thiểu:</strong> ${fmtNum(s.minMonthlyWage)} đ/người có công.`;
+    } else {
+      banner.innerHTML = `<strong>Tổng sản lượng tháng:</strong> ${fmtNum(s.totalMeters, 2)} m · <strong>Định mức quy định:</strong> ${fmtNum(quota)} m · ${overText}.`;
+    }
+  }
   $('fullExcelWrap').innerHTML = buildExcelGridHtml(list, isAccountant());
 }
 
@@ -839,20 +865,41 @@ function renderPayroll() {
 
   const calc = getPayrollCalc();
   const { workerSummary, summary, batches } = calc;
+  const bonusRate = Number(state.settings.bonusPerMeter ?? 4500);
+  const fBanner = $('payrollFormulaBanner');
+  if (fBanner) {
+    const overPart = summary.overMeters > 0
+      ? `+${fmtNum(summary.overMeters, 2)} m × ${fmtNum(bonusRate)} đ/m = <strong>${fmtNum(summary.totalBonus)} đ</strong> (÷ ${workerSummary.length} nhân công = <strong>${fmtNum(summary.bonusPerWorker)} đ/người</strong>)`
+      : `Chưa vượt định mức (0 đ)`;
+    fBanner.innerHTML = `<strong>Quy chế tính lương:</strong> Định mức <strong>${fmtNum(summary.quotaMeters)} m</strong> · Vượt ĐM: ${overPart} · Lương tháng &le; <strong>${fmtNum(summary.minMonthlyWage)} đ/người</strong> có tham gia sản xuất sẽ được tính hưởng đủ <strong>${fmtNum(summary.minMonthlyWage)} đ</strong>.`;
+  }
 
   $('workerPayrollWrap').innerHTML = `<table class="std-table">
     <thead>
-      <tr><th>STT</th><th>Họ và tên</th><th class="num">Số ngày công</th><th class="num">Lương khoán (đ)</th><th class="num">Lương vượt (${fmtNum(Math.max(0, summary.overMeters), 2)}m)</th><th class="num">Tổng thu nhập (đ)</th></tr>
+      <tr>
+        <th>STT</th>
+        <th>Họ và tên</th>
+        <th class="num">Số ngày công</th>
+        <th class="num">Lương khoán (đ)</th>
+        <th class="num">Lương vượt (${fmtNum(Math.max(0, summary.overMeters), 2)}m)</th>
+        <th class="num">Bù tối thiểu (&le; ${fmtNum(summary.minMonthlyWage)}đ)</th>
+        <th class="num">Tổng thu nhập (đ)</th>
+      </tr>
     </thead>
     <tbody>
       ${workerSummary.map((w, i) => `<tr>
         <td>${i + 1}</td><td><strong>${esc(w.name)}</strong></td>
         <td class="num">${fmtNum(w.daysWorked)}</td><td class="num">${fmtNum(w.pieceWage)}</td>
-        <td class="num">${fmtNum(w.bonusWage)}</td><td class="num"><strong>${fmtNum(w.totalIncome)}</strong></td>
+        <td class="num">${fmtNum(w.bonusWage)}</td>
+        <td class="num">${w.minTopUp > 0 ? fmtNum(w.minTopUp) : '0'}</td>
+        <td class="num"><strong>${fmtNum(w.totalIncome)}</strong></td>
       </tr>`).join('')}
       <tr class="row-total">
         <td colspan="2">TỔNG CỘNG</td><td class="num">${fmtNum(summary.totalDaysWorked)}</td>
-        <td class="num">${fmtNum(summary.totalWorkerPieceWage)}</td><td class="num">${fmtNum(summary.totalBonus)}</td><td class="num">${fmtNum(summary.totalWorkerIncome)}</td>
+        <td class="num">${fmtNum(summary.totalWorkerPieceWage)}</td>
+        <td class="num">${fmtNum(summary.totalBonus)}</td>
+        <td class="num">${fmtNum(summary.totalMinTopUp)}</td>
+        <td class="num">${fmtNum(summary.totalWorkerIncome)}</td>
       </tr>
     </tbody>
   </table>`;
@@ -1071,7 +1118,7 @@ function renderWorkflowAndGuide() {
       title: 'Tổng hợp công & Tải Excel lương',
       role: 'Kế toán (kieuvietkt)',
       active: ap.approvedDays > 0 && Boolean(rec),
-      desc: 'Tính lương khoán theo từng đợt làm việc, thưởng vượt định mức trên các ngày QC đã phê duyệt hiệu lực và xuất file Excel (.xlsx) chuẩn biểu mẫu.',
+      desc: 'Tính lương khoán theo từng đợt làm việc, vượt định mức 1.560 m × 4.500 đ/m chia đều tổng nhân công, đảm bảo tối thiểu 3.000.000 đ/người có công và xuất Excel (.xlsx).',
       live: `Sản lượng đã QC duyệt hiệu lực: ${fmtNum(ap.approvedMeters, 2)} m`,
       jumpTab: isAccountant() ? 'payroll' : 'guide',
       jumpLabel: isAccountant() ? 'Vào 7. Tính lương & Xuất Excel' : 'Hoàn tất quy trình',
@@ -1201,6 +1248,7 @@ function renderSettings() {
   $('setPrice3').value = s.unitPrices.g1200_1500;
   $('setQuota').value = s.quotaMeters;
   $('setBonusRate').value = s.bonusPerMeter;
+  $('setMinWage').value = s.minMonthlyWage ?? 3000000;
 
   $('setAccEmail').value = s.accountantEmail || '';
   $('setCcEmails').value = s.ccEmails || '';
@@ -1893,6 +1941,7 @@ $('btnSaveSettings').addEventListener('click', async () => {
     },
     quotaMeters: Number($('setQuota').value),
     bonusPerMeter: Number($('setBonusRate').value),
+    minMonthlyWage: Number($('setMinWage').value),
     accountantEmail: $('setAccEmail').value.trim(),
     ccEmails: $('setCcEmails').value.trim(),
     reminderDays: reminderDays.length ? reminderDays : [26, 27],

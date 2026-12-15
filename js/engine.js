@@ -25,6 +25,7 @@
     },
     quotaMeters: 1560,
     bonusPerMeter: 4500,
+    minMonthlyWage: 3000000,
     reminderDays: [26, 27],
     accountantEmail: '',
     ccEmails: '',
@@ -337,6 +338,7 @@
     const unitPrices = { ...DEFAULT_SETTINGS.unitPrices, ...(settings.unitPrices || {}) };
     const quotaMeters = Number(settings.quotaMeters ?? DEFAULT_SETTINGS.quotaMeters);
     const bonusPerMeter = Number(settings.bonusPerMeter ?? DEFAULT_SETTINGS.bonusPerMeter);
+    const minMonthlyWage = Number(settings.minMonthlyWage ?? DEFAULT_SETTINGS.minMonthlyWage);
 
     const batches = [];
     const workerDayWorked = {};
@@ -501,13 +503,20 @@
       for (const b of batches) {
         if (b.attendance[w.id] > 0) pieceWage += b.attendance[w.id] * b.perWorkerPay;
       }
+      const daysWorked = workerDayWorked[w.id].size;
+      const rawIncome = pieceWage + bonusPerWorker;
+      const minTopUp = (daysWorked > 0 && minMonthlyWage > 0 && rawIncome < minMonthlyWage)
+        ? (minMonthlyWage - rawIncome)
+        : 0;
       return {
         id: w.id,
         name: w.name,
-        daysWorked: workerDayWorked[w.id].size,
+        daysWorked,
         pieceWage: Math.round(pieceWage * 100) / 100,
         bonusWage: Math.round(bonusPerWorker * 100) / 100,
-        totalIncome: Math.round((pieceWage + bonusPerWorker) * 100) / 100,
+        minTopUp: Math.round(minTopUp * 100) / 100,
+        rawIncome: Math.round(rawIncome * 100) / 100,
+        totalIncome: Math.round((rawIncome + minTopUp) * 100) / 100,
       };
     });
 
@@ -529,8 +538,10 @@
         overMeters,
         totalBonus,
         bonusPerWorker,
+        minMonthlyWage,
         totalDaysWorked: workerSummary.reduce((s, w) => s + w.daysWorked, 0),
         totalWorkerPieceWage: Math.round(workerSummary.reduce((s, w) => s + w.pieceWage, 0) * 100) / 100,
+        totalMinTopUp: Math.round(workerSummary.reduce((s, w) => s + w.minTopUp, 0) * 100) / 100,
         totalWorkerIncome: Math.round(workerSummary.reduce((s, w) => s + w.totalIncome, 0) * 100) / 100,
       },
       workerSummary,
@@ -883,6 +894,7 @@
       shTinh.getRow(empSumRow).getCell(cWage).value = { formula: `SUM(${cWageLet}4:${cWageLet}${lastEmpRow})` };
     }
 
+    const minWage = Number(settings.minMonthlyWage ?? DEFAULT_SETTINGS.minMonthlyWage) || 0;
     for (let eIdx = 0; eIdx < W; eIdx++) {
       const r = 4 + eIdx;
       const w = activeWorkers[eIdx];
@@ -895,7 +907,9 @@
       shTinh.getRow(r).getCell(bonusCol).value = {
         formula: `IF('lương khoán cống'!$O$${bonusRow}>0,'lương khoán cống'!$O$${bonusRow}/COUNTA($B$4:$B$${lastEmpRow}),0)`,
       };
-      shTinh.getRow(r).getCell(totIncCol).value = { formula: `${wageSumLet}${r}+${bonusLet}${r}` };
+      shTinh.getRow(r).getCell(totIncCol).value = minWage > 0
+        ? { formula: `IF(${totCongLet}${r}>0,MAX(${minWage},${wageSumLet}${r}+${bonusLet}${r}),${wageSumLet}${r}+${bonusLet}${r})` }
+        : { formula: `${wageSumLet}${r}+${bonusLet}${r}` };
     }
 
     shTinh.getRow(empSumRow).getCell(totCongCol).value = { formula: `SUM(${totCongLet}4:${totCongLet}${lastEmpRow})` };
