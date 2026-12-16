@@ -596,11 +596,47 @@ function vlxAttRow_(mk, dayNum, empCode, rec, ts) {
 }
 
 function readVlxMisaCache(shVlxMisa, monthKey) {
-  return readBravoCache(shVlxMisa, monthKey);
+  var lastR = shVlxMisa.getLastRow();
+  if (lastR < 2) return null;
+  var mk = normMonthKey(monthKey);
+  var vals = shVlxMisa.getRange(2, 1, lastR - 1, 2).getValues();
+  var parts = [];
+  for (var i = 0; i < vals.length; i++) {
+    var k = String(vals[i][0] || '').trim();
+    if (normMonthKey(k) === mk && k.indexOf('#') === -1) {
+      parts.push({ idx: 0, text: String(vals[i][1] || '') });
+    } else if (k.indexOf(mk + '#') === 0) {
+      var idx = parseInt(k.slice(mk.length + 1), 10);
+      if (!isNaN(idx)) parts.push({ idx: idx, text: String(vals[i][1] || '') });
+    }
+  }
+  if (!parts.length) return null;
+  parts.sort(function (a, b) { return a.idx - b.idx; });
+  var joined = parts.map(function (p) { return p.text; }).join('');
+  try { return JSON.parse(joined || 'null'); } catch (e) { return null; }
 }
 
 function writeVlxMisaCache(shVlxMisa, monthKey, cacheObj) {
-  writeBravoCache(shVlxMisa, monthKey, cacheObj);
+  var mk = normMonthKey(monthKey);
+  shVlxMisa.getRange('A:A').setNumberFormat('@');
+  var lastR = shVlxMisa.getLastRow();
+  if (lastR >= 2) {
+    var keys = shVlxMisa.getRange(2, 1, lastR - 1, 1).getValues();
+    for (var i = keys.length - 1; i >= 0; i--) {
+      var k = String(keys[i][0] || '').trim();
+      if ((normMonthKey(k) === mk && k.indexOf('#') === -1) || k.indexOf(mk + '#') === 0) {
+        shVlxMisa.deleteRow(i + 2);
+      }
+    }
+  }
+  var jsonStr = JSON.stringify(cacheObj);
+  var nowStr = new Date().toISOString();
+  var chunkSize = 45000;
+  var rows = [];
+  for (var off = 0, cIdx = 0; off < jsonStr.length || cIdx === 0; off += chunkSize, cIdx++) {
+    rows.push([cIdx === 0 ? mk : (mk + '#' + cIdx), jsonStr.slice(off, off + chunkSize), nowStr]);
+  }
+  shVlxMisa.getRange(shVlxMisa.getLastRow() + 1, 1, rows.length, 3).setValues(rows);
 }
 
 function readVlxApprovals(shVlxAppr, monthKey) {
