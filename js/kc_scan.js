@@ -270,8 +270,12 @@ ${JSON.stringify(SAMPLE_1)}`;
           <input type="password" id="kcScanKey" class="input input-xs" placeholder="AIzaSy..." value="${esc(savedKey)}" />
         </div>
         <div class="field" style="flex:2;margin-bottom:6px">
-          <label>Ảnh trang sổ (.jpg, .png)</label>
-          <input type="file" id="kcScanFile" accept="image/*" capture="environment" />
+          <label>Chọn ảnh từ Thư viện / Máy (.jpg, .png) hoặc Chụp mới</label>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <input type="file" id="kcScanFile" accept="image/*" style="max-width:100%" />
+            <button type="button" class="btn btn-outline btn-xs" id="kcScanCameraBtn" title="Mở máy ảnh chụp trực tiếp trang sổ">📷 Chụp mới</button>
+            <input type="file" id="kcScanCamera" accept="image/*" capture="environment" class="hidden" />
+          </div>
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
@@ -382,17 +386,18 @@ ${JSON.stringify(SAMPLE_1)}`;
 
       if (root.GeminiClient && root.GeminiClient.warmupServer) root.GeminiClient.warmupServer();
       let prepareMs = 0;
-      $('kcScanFile').addEventListener('change', async (ev) => {
+      let loadToken = 0;
+      const handlePickedImage = async (f) => {
         if (root.GeminiClient && root.GeminiClient.warmupServer) root.GeminiClient.warmupServer();
-        const f = ev.target.files?.[0];
         imgBase64 = '';
         if (!f) return;
+        const myToken = ++loadToken;
         const start = performance.now();
         const url = URL.createObjectURL(f);
         $('kcScanStatus').textContent = 'Đang chuẩn bị ảnh…';
         try {
           const small = await downscaleImage(url);
-          if (ev.target.files?.[0] !== f || !$('kcScanImg')) return;
+          if (myToken !== loadToken || !$('kcScanImg')) return;
           imgBase64 = small.split(',')[1] || '';
           if (!imgBase64) throw new Error('Không mở được ảnh.');
           prepareMs = Math.round(performance.now() - start);
@@ -400,11 +405,14 @@ ${JSON.stringify(SAMPLE_1)}`;
           $('kcScanImg').classList.remove('hidden');
           $('kcScanStatus').textContent = `Đã nạp ảnh "${f.name}". Bấm "AI đọc ảnh".`;
         } catch (err) {
-          if (ev.target.files?.[0] === f && $('kcScanStatus')) $('kcScanStatus').textContent = err.message;
+          if (myToken === loadToken && $('kcScanStatus')) $('kcScanStatus').textContent = err.message;
         } finally {
           URL.revokeObjectURL(url);
         }
-      });
+      };
+      $('kcScanFile').addEventListener('change', (ev) => handlePickedImage(ev.target.files?.[0]));
+      $('kcScanCameraBtn').addEventListener('click', () => $('kcScanCamera').click());
+      $('kcScanCamera').addEventListener('change', (ev) => handlePickedImage(ev.target.files?.[0]));
 
       $('kcScanToggleText').addEventListener('click', () => $('kcScanTextBox').classList.toggle('hidden'));
 

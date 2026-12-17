@@ -984,9 +984,11 @@ CHỈ TRẢ VỀ MẢNG JSON HỢP LỆ:
         <input type="text" id="mdlOcrDict" class="input input-xs" value="${esc(savedDict)}" />
       </div>
       <div class="field" style="margin-bottom:8px">
-        <label>Chọn ảnh chụp bảng chấm công (.jpg, .png) hoặc tệp scan (.pdf)</label>
+        <label>Chọn ảnh từ Thư viện (.jpg, .png), tệp scan (.pdf) hoặc Chụp mới</label>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-          <input type="file" id="mdlOcrFile" accept="image/*,.pdf" />
+          <input type="file" id="mdlOcrFile" accept="image/*,.pdf" style="max-width:100%" />
+          <button type="button" class="btn btn-outline btn-xs" id="btnMdlOcrCamera" title="Mở máy ảnh chụp trực tiếp bảng chấm công">📷 Chụp mới</button>
+          <input type="file" id="mdlOcrCamera" accept="image/*" capture="environment" class="hidden" />
           <select id="mdlOcrPdfPage" class="input input-xs hidden" style="width:130px"></select>
           <button type="button" class="btn btn-primary btn-sm" id="btnMdlRunOcr">🤖 Bắt đầu AI Đọc chữ viết tay</button>
         </div>
@@ -1028,8 +1030,7 @@ CHỈ TRẢ VỀ MẢNG JSON HỢP LỆ:
         $('mdlOcrStatus').textContent = `Đã dựng xong trang ${pageNum}/${pdfDoc.numPages}. Bấm "Bắt đầu AI Đọc chữ viết tay".`;
       };
 
-      $('mdlOcrFile').addEventListener('change', async (ev) => {
-        const f = ev.target.files && ev.target.files[0];
+      const handleOcrPickedFile = async (f) => {
         if (!f) return;
         if (f.type === 'application/pdf' || f.name.toLowerCase().endsWith('.pdf')) {
           try {
@@ -1057,7 +1058,10 @@ CHỈ TRẢ VỀ MẢNG JSON HỢP LỆ:
           };
           reader.readAsDataURL(f);
         }
-      });
+      };
+      $('mdlOcrFile').addEventListener('change', (ev) => handleOcrPickedFile(ev.target.files && ev.target.files[0]));
+      $('btnMdlOcrCamera').addEventListener('click', () => $('mdlOcrCamera').click());
+      $('mdlOcrCamera').addEventListener('change', (ev) => handleOcrPickedFile(ev.target.files && ev.target.files[0]));
 
       $('mdlOcrPdfPage').addEventListener('change', () => renderPdfPageToImg(Number($('mdlOcrPdfPage').value)));
 
