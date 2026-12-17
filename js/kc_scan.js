@@ -264,18 +264,16 @@ ${JSON.stringify(SAMPLE_1)}`;
     const savedKey = localStorage.getItem('gemini_api_key') || '';
 
     const bodyHtml = `
-      <div class="field-row" style="gap:8px">
-        <div class="field" id="kcScanKeyField" style="flex:2;margin-bottom:6px">
-          <label id="kcScanKeyLabel">Gemini API Key (dùng chung với nút quét của Chấm công VLXD)</label>
-          <input type="password" id="kcScanKey" class="input input-xs" placeholder="AIzaSy..." value="${esc(savedKey)}" />
-        </div>
-        <div class="field" style="flex:2;margin-bottom:6px">
-          <label>Chọn ảnh từ Thư viện / Máy (.jpg, .png) hoặc Chụp mới</label>
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <input type="file" id="kcScanFile" accept="image/*" style="max-width:100%" />
-            <button type="button" class="btn btn-outline btn-xs" id="kcScanCameraBtn" title="Mở máy ảnh chụp trực tiếp trang sổ">📷 Chụp mới</button>
-            <input type="file" id="kcScanCamera" accept="image/*" capture="environment" class="hidden" />
-          </div>
+      <div class="field" id="kcScanKeyField" style="margin-bottom:8px">
+        <label id="kcScanKeyLabel">Gemini API Key (dùng chung với nút quét của Chấm công VLXD)</label>
+        <input type="password" id="kcScanKey" class="input input-xs" placeholder="AIzaSy..." value="${esc(savedKey)}" />
+      </div>
+      <div class="field" style="margin-bottom:8px">
+        <label>Chọn ảnh từ Thư viện / Máy (.jpg, .png) hoặc Chụp mới</label>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+          <input type="file" id="kcScanFile" accept="image/*" style="max-width:100%" />
+          <button type="button" class="btn btn-outline btn-xs" id="kcScanCameraBtn" title="Mở máy ảnh chụp trực tiếp trang sổ">📷 Chụp mới</button>
+          <input type="file" id="kcScanCamera" accept="image/*" capture="environment" class="hidden" />
         </div>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
