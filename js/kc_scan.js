@@ -289,7 +289,10 @@ ${JSON.stringify(SAMPLE_1)}`;
       </div>
       <div id="kcScanStatus" class="hint" style="margin-bottom:8px"></div>
       <div class="kc-scan-grid">
-        <div><img id="kcScanImg" class="hidden" alt="Ảnh trang sổ" /></div>
+        <div>
+          <img id="kcScanImg" class="hidden" alt="Ảnh trang sổ" title="Bấm vào ảnh để phóng to / thu gọn" />
+          <div id="kcScanImgHint" class="hint hidden" style="font-size:11px;text-align:center;margin-top:3px">Chạm vào ảnh để phóng to / thu gọn · Vuốt lên để xem bảng kết quả bên dưới</div>
+        </div>
         <div id="kcScanResult"></div>
       </div>
       <button type="button" class="btn btn-success btn-block hidden" id="kcScanApply" style="margin-top:10px">✓ Lưu các mẻ cống này vào ngày đã chọn</button>
@@ -326,6 +329,7 @@ ${JSON.stringify(SAMPLE_1)}`;
               ${workers.map((w) => `<button type="button" class="crew-chip ${crewSet.has(w.id) ? 'on' : ''}" data-kc-crew="${esc(w.id)}">${crewSet.has(w.id) ? '✓ ' : ''}${esc(w.name)}</button>`).join('')}
             </div>
           </div>
+          <div class="table-wrap">
           <table class="excel-table kc-scan-table" style="font-size:12px">
             <thead><tr><th>Đ.kính</th><th>Tải</th><th>Dài (m)</th><th>SL</th><th>KĐÂ</th><th>Mã cống</th><th></th></tr></thead>
             <tbody>
@@ -340,6 +344,7 @@ ${JSON.stringify(SAMPLE_1)}`;
               </tr>`).join('')}
             </tbody>
           </table>
+          </div>
           <button type="button" class="btn btn-outline btn-xs" id="kcScanAddRow" style="margin-top:6px">+ Thêm dòng</button>
           <div class="pipe-preview" style="margin-top:8px">
             Cộng các dòng: <strong>${sum} cái</strong>${result.total !== null ? ` · Sổ ghi tổng: <strong>${result.total} cái</strong> ${totalOk ? '<span class="tag-ok">Khớp</span>' : '<span class="tag-err">Lệch, kiểm tra lại</span>'}` : ''}
@@ -380,6 +385,12 @@ ${JSON.stringify(SAMPLE_1)}`;
         };
         rematch();
         renderResult();
+        if (window.innerWidth <= 760 && $('kcScanResult')) {
+          setTimeout(() => {
+            const resEl = $('kcScanResult');
+            if (resEl) resEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }, 60);
+        }
       };
 
       if (root.GeminiClient && root.GeminiClient.warmupServer) root.GeminiClient.warmupServer();
@@ -400,7 +411,8 @@ ${JSON.stringify(SAMPLE_1)}`;
           if (!imgBase64) throw new Error('Không mở được ảnh.');
           prepareMs = Math.round(performance.now() - start);
           $('kcScanImg').src = small;
-          $('kcScanImg').classList.remove('hidden');
+          $('kcScanImg').classList.remove('hidden', 'expanded');
+          if ($('kcScanImgHint')) $('kcScanImgHint').classList.remove('hidden');
           $('kcScanStatus').textContent = `Đã nạp ảnh "${f.name}". Bấm "AI đọc ảnh".`;
         } catch (err) {
           if (myToken === loadToken && $('kcScanStatus')) $('kcScanStatus').textContent = err.message;
@@ -411,6 +423,7 @@ ${JSON.stringify(SAMPLE_1)}`;
       $('kcScanFile').addEventListener('change', (ev) => handlePickedImage(ev.target.files?.[0]));
       $('kcScanCameraBtn').addEventListener('click', () => $('kcScanCamera').click());
       $('kcScanCamera').addEventListener('change', (ev) => handlePickedImage(ev.target.files?.[0]));
+      $('kcScanImg').addEventListener('click', () => $('kcScanImg').classList.toggle('expanded'));
 
       $('kcScanToggleText').addEventListener('click', () => $('kcScanTextBox').classList.toggle('hidden'));
 

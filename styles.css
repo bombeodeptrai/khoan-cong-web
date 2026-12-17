@@ -556,18 +556,49 @@ table.excel-grid tr.excel-total td {
 .settings-grid label { font-size: 12px; font-weight: 600; color: var(--kv-text-secondary); display: flex; flex-direction: column; gap: 4px; }
 
 /* Login / Modal */
+body:has(.modal-backdrop:not(.hidden)) { overflow: hidden; }
 .modal-backdrop {
   position: fixed; inset: 0;
   background: rgba(0, 66, 28, 0.58);
   backdrop-filter: blur(4px);
-  display: grid; place-items: center; padding: 16px; z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding: 16px;
+  z-index: 60;
 }
 .modal {
   background: #ffffff url('./assets/kv-bg.png') center center / cover no-repeat;
   border-radius: var(--radius-lg); width: 100%; max-width: 470px;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  margin: auto;
   padding: 20px; box-shadow: 0 24px 48px rgba(0, 40, 16, 0.32);
   border: 1px solid #b5dfc4;
   border-top: 5px solid var(--kv-primary);
+}
+.modal:has(.modal-body) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal:has(.modal-body) .modal-head {
+  flex-shrink: 0;
+}
+.modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  padding-bottom: 8px;
 }
 .login-brand-head {
   display: flex; flex-direction: column; align-items: center; text-align: center; margin-bottom: 12px;
@@ -803,9 +834,21 @@ select.vlx-ot-sel { padding-right: 2px !important; }
 .kc-scan-table td { vertical-align: top; }
 .kc-scan-table select { min-width: 78px; }
 @media (max-width: 760px) {
+  .modal-backdrop { padding: 8px; align-items: flex-start; }
+  .modal {
+    padding: 14px;
+    margin: 0 auto;
+    max-height: calc(100vh - 16px);
+    max-height: calc(100dvh - 16px);
+  }
   .kc-scan-grid { grid-template-columns: 1fr; }
-  #mdlOcrPreviewArea { grid-template-columns: 1fr !important; }
-  #kcScanResult { overflow-x: auto; }
+  .kc-scan-grid img { max-height: 30vh; background: #f8fafc; cursor: zoom-in; }
+  .kc-scan-grid img.expanded { max-height: 72vh; cursor: zoom-out; }
+  #mdlOcrPreviewArea {
+    grid-template-columns: 1fr !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
 }
 .vlx-loc-badge-row { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .vlx-loc-pill {

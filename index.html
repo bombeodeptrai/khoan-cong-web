@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Nhà máy VLXD Kiểu Việt · Nhập khối lượng &amp; QC duyệt</title>
   <link rel="icon" type="image/png" href="./assets/kieu-viet-logo.png" />
-  <link rel="stylesheet" href="./styles.css?v=mobile-gallery-4" />
+  <link rel="stylesheet" href="./styles.css?v=mobile-scroll-6" />
 </head>
 <body>
   <header class="kv-site-header">
@@ -45,17 +45,40 @@
               <option value="07">Tháng 7</option>
               <option value="08">Tháng 8</option>
               <option value="09">Tháng 9</option>
-              <option value="10" selected>Tháng 10</option>
+              <option value="10">Tháng 10</option>
               <option value="11">Tháng 11</option>
               <option value="12">Tháng 12</option>
             </select>
             <select id="yearNumSelect" class="mp-select" aria-label="Chọn năm">
               <option value="2024">2024</option>
               <option value="2025">2025</option>
-              <option value="2026" selected>2026</option>
+              <option value="2026">2026</option>
               <option value="2027">2027</option>
+              <option value="2028">2028</option>
+              <option value="2029">2029</option>
+              <option value="2030">2030</option>
             </select>
-            <input type="hidden" id="monthInput" value="2026-10" />
+            <input type="hidden" id="monthInput" value="" />
+            <script>
+              (function () {
+                var p = new URLSearchParams(location.search);
+                var sp = p.get('sample');
+                var now = new Date();
+                var mk = p.get('month') || (sp === 'oct2026' ? '2026-10' : sp === 'nov2026' ? '2026-11' : (now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0')));
+                var parts = mk.split('-');
+                var ms = document.getElementById('monthNumSelect');
+                var ys = document.getElementById('yearNumSelect');
+                var mi = document.getElementById('monthInput');
+                if (mi) mi.value = mk;
+                if (ms && parts[1]) ms.value = parts[1];
+                if (ys && parts[0]) {
+                  if (!ys.querySelector('option[value="' + parts[0] + '"]')) {
+                    var o = document.createElement('option'); o.value = parts[0]; o.textContent = parts[0]; ys.appendChild(o);
+                  }
+                  ys.value = parts[0];
+                }
+              })();
+            </script>
           </div>
           <button type="button" class="role-pill" id="btnOpenLogin" title="Đổi tài khoản / phân quyền">
             <span class="role-dot"></span>
@@ -770,10 +793,10 @@
   <script src="./js/vlx_engine.js"></script>
   <script src="./js/kv_combo.js"></script>
   <script src="./js/gemini_client.js?v=ocr-fast-3"></script>
-  <script src="./js/vlx_ui.js?v=mobile-gallery-4"></script>
-  <script src="./js/engine.js?v=mobile-gallery-4"></script>
+  <script src="./js/vlx_ui.js?v=mobile-scroll-6"></script>
+  <script src="./js/engine.js?v=mobile-scroll-6"></script>
   <script src="./js/storage.js?v=scan-batch-1"></script>
-  <script src="./app.js?v=mobile-gallery-4"></script>
-  <script src="./js/kc_scan.js?v=mobile-gallery-5"></script>
+  <script src="./app.js?v=mobile-scroll-6"></script>
+  <script src="./js/kc_scan.js?v=mobile-scroll-6"></script>
 </body>
 </html>

@@ -300,6 +300,10 @@ function renderDayStrip() {
     </button>`;
   }
   $('dayStrip').innerHTML = html;
+  const activeDayBtn = $('dayStrip').querySelector('.day-btn.active');
+  if (activeDayBtn) {
+    $('dayStrip').scrollLeft = Math.max(0, activeDayBtn.offsetLeft - ($('dayStrip').clientWidth - activeDayBtn.offsetWidth) / 2);
+  }
   $('selectedDayLabel').textContent = `Ngày ${String(selectedDay).padStart(2, '0')}/${String(state.month).padStart(2, '0')}/${state.year}`;
   $('formDayNum').textContent = selectedDay;
   $('btnDayNum').textContent = selectedDay;
@@ -1265,6 +1269,8 @@ function openModal(title, bodyHtml) {
   $('modalTitle').textContent = title;
   $('modalBody').innerHTML = bodyHtml;
   $('modalBackdrop').classList.remove('hidden');
+  $('modalBody').scrollTop = 0;
+  $('modalBackdrop').scrollTop = 0;
 }
 function closeModal() { $('modalBackdrop').classList.add('hidden'); }
 
@@ -2062,11 +2068,26 @@ else if (apiParam) {
 
 const sampleParam = urlParams.get('sample');
 const tabParam = urlParams.get('tab');
-const initMonth = urlParams.get('month') || '2026-10';
+const nowCalDate = new Date();
+const curCalendarMonthKey = `${nowCalDate.getFullYear()}-${String(nowCalDate.getMonth() + 1).padStart(2, '0')}`;
+const initMonth = urlParams.get('month')
+  || (sampleParam === 'oct2026' ? '2026-10' : sampleParam === 'nov2026' ? '2026-11' : curCalendarMonthKey);
+if (!urlParams.get('month') && initMonth === curCalendarMonthKey) {
+  selectedDay = nowCalDate.getDate();
+  if (window.VlxUI) window.VlxUI.selectedDay = nowCalDate.getDate();
+}
 $('monthInput').value = initMonth;
 const [initY, initM] = initMonth.split('-');
 if (initM) $('monthNumSelect').value = initM;
-if (initY) $('yearNumSelect').value = initY;
+if (initY && $('yearNumSelect')) {
+  if (![...$('yearNumSelect').options].some((o) => o.value === initY)) {
+    const opt = document.createElement('option');
+    opt.value = initY;
+    opt.textContent = initY;
+    $('yearNumSelect').appendChild(opt);
+  }
+  $('yearNumSelect').value = initY;
+}
 session = Storage.getSavedSession();
 
 (async () => {
