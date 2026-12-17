@@ -10,8 +10,29 @@ let shiftMode = 'full';  // 'full' | 'split'
 let selectedCrew = new Set();
 let amCrew = new Set();
 let pmCrew = new Set();
+let loadMonthSeq = 0;
 
 const $ = (id) => document.getElementById(id);
+
+function foldSearch(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase()
+    .replace(/(\d),(\d)/g, '$1.$2')
+    .replace(/[-_/()[\]·]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function matchesSearchTokens(haystack, query) {
+  const q = foldSearch(query);
+  if (!q) return true;
+  const h = foldSearch(haystack);
+  return q.split(' ').every((tok) => h.includes(tok));
+}
 
 function esc(s) {
   return String(s ?? '')
@@ -57,10 +78,10 @@ function statusMeta(st) {
   }
 }
 
-async function loadMonth(monthKey) {
-  state = await Storage.loadState(monthKey);
-  $('monthInput').value = state.monthKey;
-  const [yy, mm] = state.monthKey.split('-');
+function syncMonthControls(mk) {
+  if (!mk) return;
+  $('monthInput').value = mk;
+  const [yy, mm] = String(mk).split('-');
   if (mm && $('monthNumSelect')) $('monthNumSelect').value = mm;
   if (yy && $('yearNumSelect')) {
     if (![...$('yearNumSelect').options].some((o) => o.value === yy)) {
@@ -71,26 +92,53 @@ async function loadMonth(monthKey) {
     }
     $('yearNumSelect').value = yy;
   }
-  if (selectedDay > state.calc.daysInMonth) selectedDay = 1;
-  const activeWorkers = state.workers.filter((w) => w.active !== false);
-  const syncCrewSet = (set) => {
-    if (set.size === 0) activeWorkers.forEach((w) => set.add(w.id));
-    else {
-      const filtered = [...set].filter((id) => activeWorkers.some((w) => w.id === id));
-      set.clear();
-      (filtered.length ? filtered : activeWorkers.map((w) => w.id)).forEach((id) => set.add(id));
+}
+
+async function loadMonth(monthKey, opts = {}) {
+  const mySeq = ++loadMonthSeq;
+  const silent = Boolean(opts && opts.silent);
+  syncMonthControls(monthKey);
+  const banner = $('monthLoadingBanner');
+  const mainEl = document.querySelector('main.container');
+  if (!silent) {
+    const [yy, mm] = String(monthKey || '').split('-');
+    if (banner) {
+      banner.textContent = `⏳ Đang tải dữ liệu Tháng ${mm || ''}/${yy || ''}...`;
+      banner.classList.remove('hidden');
     }
-  };
-  syncCrewSet(selectedCrew);
-  syncCrewSet(amCrew);
-  syncCrewSet(pmCrew);
-  if (window.VlxUI) window.VlxUI.onMonthLoaded(state);
-  applyRoleAccess();
-  if (tabParam) {
-    const targetBtn = document.querySelector(`.tab[data-tab="${tabParam}"]`);
-    if (targetBtn && !targetBtn.classList.contains('hidden')) switchTab(tabParam);
+    if (mainEl) mainEl.classList.add('is-loading-month');
   }
-  renderAll();
+  try {
+    const nextState = await Storage.loadState(monthKey);
+    if (mySeq !== loadMonthSeq) return;
+    state = nextState;
+    syncMonthControls(state.monthKey);
+    if (selectedDay > state.calc.daysInMonth) selectedDay = 1;
+    const activeWorkers = state.workers.filter((w) => w.active !== false);
+    const syncCrewSet = (set) => {
+      if (set.size === 0) activeWorkers.forEach((w) => set.add(w.id));
+      else {
+        const filtered = [...set].filter((id) => activeWorkers.some((w) => w.id === id));
+        set.clear();
+        (filtered.length ? filtered : activeWorkers.map((w) => w.id)).forEach((id) => set.add(id));
+      }
+    };
+    syncCrewSet(selectedCrew);
+    syncCrewSet(amCrew);
+    syncCrewSet(pmCrew);
+    if (window.VlxUI) window.VlxUI.onMonthLoaded(state);
+    applyRoleAccess();
+    if (tabParam) {
+      const targetBtn = document.querySelector(`.tab[data-tab="${tabParam}"]`);
+      if (targetBtn && !targetBtn.classList.contains('hidden')) switchTab(tabParam);
+    }
+    renderAll();
+  } finally {
+    if (mySeq === loadMonthSeq) {
+      if (banner) banner.classList.add('hidden');
+      if (mainEl) mainEl.classList.remove('is-loading-month');
+    }
+  }
 }
 
 function applyRoleAccess() {
@@ -214,7 +262,8 @@ function renderStatsGrid() {
     return;
   }
 
-  const s = state.calc.summary;
+  const payrollOnlyApproved = curTab === 'payroll' && $('chkOnlyApprovedPayroll') && $('chkOnlyApprovedPayroll').checked;
+  const s = payrollOnlyApproved ? getPayrollCalc().summary : state.calc.summary;
   const ap = state.calc.approvalStats;
   const rec = state.reconciliation;
 
@@ -255,18 +304,19 @@ function renderStatsGrid() {
   const recText = rec
     ? (rec.diffDays === 0 ? `Khớp 100% (${rec.matchedDays} ngày)` : `Lệch ${rec.diffDays} ngày (${rec.deltaQty > 0 ? '+' : ''}${rec.deltaQty} cái)`)
     : 'Chưa upload Bravo';
-  const workerCnt = state.workers.filter((w) => w.active !== false).length;
+  const partCnt = s.participatingWorkers ?? state.workers.filter((w) => w.active !== false).length;
   const bonusDesc = s.overMeters > 0
-    ? `Thưởng vượt: ${fmtNum(s.totalBonus)} đ (÷ ${workerCnt} = ${fmtNum(s.bonusPerWorker)} đ/người)`
+    ? `Thưởng vượt: ${fmtNum(s.totalBonus)} đ (÷ ${partCnt} người có công = ${fmtNum(s.bonusPerWorker)} đ/người)`
     : `Thưởng vượt: 0 đ · Sàn tối thiểu: ${fmtNum(s.minMonthlyWage)} đ/người`;
+  const filterNote = payrollOnlyApproved ? ' · Đang lọc ngày QC duyệt' : '';
   $('statsGrid').innerHTML = `
     <div class="stat-card">
-      <div class="stat-title">Sản lượng &amp; Mét dài</div>
+      <div class="stat-title">Sản lượng &amp; Mét dài${filterNote}</div>
       <div class="stat-value">${fmtNum(s.totalQty)} cái · ${fmtNum(s.totalMeters, 2)} m</div>
       <div class="stat-desc">QC đã duyệt: ${fmtNum(ap.approvedDays)}/${ap.daysWithData} ngày (${fmtNum(ap.approvedMeters, 2)} m)</div>
     </div>
     <div class="stat-card">
-      <div class="stat-title">Tiền khoán tháng (tạm tính)</div>
+      <div class="stat-title">Tiền khoán tháng${payrollOnlyApproved ? ' (đã duyệt)' : ' (tạm tính)'}</div>
       <div class="stat-value">${fmtNum(s.totalAmount)} đ</div>
       <div class="stat-desc">Đã duyệt hiệu lực: ${fmtNum(ap.approvedAmount)} đ</div>
     </div>
@@ -371,14 +421,14 @@ function getSelectedPipeSpec() {
 }
 
 function renderPipeSelect() {
-  const kw = $('pipeSearch').value.trim().toLowerCase();
+  const kw = $('pipeSearch').value;
   const list = state.pipeCatalog.filter((p) => {
     if (diamFilter !== 'all') {
       if (diamFilter === '1200') {
         if (p.diam < 1200) return false;
       } else if (Number(p.diam) !== Number(diamFilter)) return false;
     }
-    if (kw && !p.code.toLowerCase().includes(kw) && !p.name.toLowerCase().includes(kw)) return false;
+    if (kw && !matchesSearchTokens(`${p.code} ${p.name} ${p.length}m D${p.diam}`, kw)) return false;
     return true;
   });
 
@@ -608,12 +658,19 @@ function renderDayEntries() {
     }
   }
   if (isQC()) {
-    bar.innerHTML = `
-      <button type="button" class="btn btn-success" id="btnQcApproveDay">✓ Phê duyệt ngày ${selectedDay}</button>
-      <button type="button" class="btn btn-danger" id="btnQcRejectDay">✕ Trả lại yêu cầu sửa</button>
-    `;
-    $('btnQcApproveDay').addEventListener('click', () => handleQcApprove([selectedDay]));
-    $('btnQcRejectDay').addEventListener('click', () => openRejectModal(selectedDay));
+    if (curAppr.status === 'approved') {
+      bar.innerHTML = `<button type="button" class="btn btn-outline" id="btnQcUnlockDay">🔓 Mở khóa ngày ${selectedDay} để sửa lại</button>`;
+      $('btnQcUnlockDay').addEventListener('click', () => openRejectModal(selectedDay, true));
+    } else if (curAppr.status === 'pending') {
+      bar.innerHTML = `
+        <button type="button" class="btn btn-success" id="btnQcApproveDay">✓ Phê duyệt ngày ${selectedDay}</button>
+        <button type="button" class="btn btn-danger" id="btnQcRejectDay">✕ Trả lại yêu cầu sửa</button>
+      `;
+      $('btnQcApproveDay').addEventListener('click', () => handleQcApprove([selectedDay]));
+      $('btnQcRejectDay').addEventListener('click', () => openRejectModal(selectedDay, false));
+    } else {
+      bar.innerHTML = `<span class="tag-warn">Chờ Quản đốc kiểm tra xong và bấm "Gửi QC duyệt" ngày ${selectedDay}.</span>`;
+    }
   }
 }
 
@@ -642,8 +699,7 @@ function buildExcelGridHtml(batches, showMoney) {
       <td class="num">${gMet(b.groups[3])}</td>
       <td class="num"><strong>${fmtNum(b.totalQty)}</strong></td>
       <td class="num"><strong>${fmtNum(b.totalMeters, 2)}</strong></td>
-      <td class="ctr">${b.workerCount}</td>
-      ${showMoney ? `<td class="num">${fmtNum(b.amount)}</td><td class="num">${fmtNum(b.perWorkerPay)}</td>` : ''}
+      ${showMoney ? `<td class="num">${fmtNum(b.amount)}</td><td class="ctr">${b.workerCount}</td><td class="num">${fmtNum(b.perWorkerPay)}</td>` : `<td class="ctr">${b.workerCount}</td>`}
       <td class="ctr"><span class="${st.cls}">${st.text}</span></td>
     </tr>`;
   }).join('');
@@ -652,8 +708,8 @@ function buildExcelGridHtml(batches, showMoney) {
     <thead>
       <tr class="excel-col-letters">
         <th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th><th>H</th><th>I</th>
-        <th>J</th><th>K</th><th>L</th><th>M</th><th>N</th><th>O</th><th>Q</th>
-        ${showMoney ? '<th>P</th><th>R</th>' : ''}<th>QC</th>
+        <th>J</th><th>K</th><th>L</th><th>M</th><th>N</th><th>O</th>
+        ${showMoney ? '<th>P</th><th>Q</th><th>R</th>' : '<th>P</th>'}<th>QC</th>
       </tr>
       <tr class="excel-hdr">
         <th rowspan="2">Đợt/Ngày</th>
@@ -661,8 +717,7 @@ function buildExcelGridHtml(batches, showMoney) {
         <th colspan="4">Số mét sản xuất theo nhóm</th>
         <th rowspan="2">Tổng cống</th>
         <th rowspan="2">Tổng mét</th>
-        <th rowspan="2">Số NC</th>
-        ${showMoney ? '<th rowspan="2">Thành tiền</th><th rowspan="2">Lương/NC</th>' : ''}
+        ${showMoney ? '<th rowspan="2">Thành tiền</th><th rowspan="2">Số NC</th><th rowspan="2">Lương/NC</th>' : '<th rowspan="2">Số NC</th>'}
         <th rowspan="2">Duyệt QC</th>
       </tr>
       <tr class="excel-subhdr">
@@ -690,8 +745,7 @@ function buildExcelGridHtml(batches, showMoney) {
         <td class="num">${fmtNum(sumM[3], 2)}</td>
         <td class="num">${fmtNum(totC)}</td>
         <td class="num">${fmtNum(totM, 2)}</td>
-        <td></td>
-        ${showMoney ? `<td class="num">${fmtNum(totPay)}</td><td></td>` : ''}
+        ${showMoney ? `<td class="num">${fmtNum(totPay)}</td><td></td><td></td>` : '<td></td>'}
         <td></td>
       </tr>
     </tbody>
@@ -715,8 +769,8 @@ function renderFullExcel() {
       : `Còn thiếu <strong>${fmtNum(Math.max(0, quota - s.totalMeters), 2)} m</strong> để vượt định mức ${fmtNum(quota)} m`;
     if (isAccountant()) {
       const rate = Number(state.settings.bonusPerMeter || 4500);
-      const cnt = state.workers.filter((w) => w.active !== false).length;
-      banner.innerHTML = `<strong>Tổng sản lượng tháng:</strong> ${fmtNum(s.totalMeters, 2)} m · <strong>Định mức:</strong> ${fmtNum(quota)} m · ${overText} · <strong>Thưởng vượt:</strong> ${s.overMeters > 0 ? `${fmtNum(s.overMeters, 2)} m × ${fmtNum(rate)} đ/m = ${fmtNum(s.totalBonus)} đ (÷ ${cnt} = ${fmtNum(s.bonusPerWorker)} đ/người)` : '0 đ'} · <strong>Lương tối thiểu:</strong> ${fmtNum(s.minMonthlyWage)} đ/người có công.`;
+      const cnt = s.participatingWorkers ?? state.workers.filter((w) => w.active !== false).length;
+      banner.innerHTML = `<strong>Tổng sản lượng tháng:</strong> ${fmtNum(s.totalMeters, 2)} m · <strong>Định mức:</strong> ${fmtNum(quota)} m · ${overText} · <strong>Thưởng vượt:</strong> ${s.overMeters > 0 ? `${fmtNum(s.overMeters, 2)} m × ${fmtNum(rate)} đ/m = ${fmtNum(s.totalBonus)} đ (÷ ${cnt} người có công = ${fmtNum(s.bonusPerWorker)} đ/người)` : '0 đ'} · <strong>Lương tối thiểu:</strong> ${fmtNum(s.minMonthlyWage)} đ/người có công.`;
     } else {
       banner.innerHTML = `<strong>Tổng sản lượng tháng:</strong> ${fmtNum(s.totalMeters, 2)} m · <strong>Định mức quy định:</strong> ${fmtNum(quota)} m · ${overText}.`;
     }
@@ -728,9 +782,22 @@ function renderCalendarGrid() {
   const numDays = state.calc.daysInMonth;
   const rDays = (state.settings && state.settings.reminderDays) || [26, 27];
   const pendingDays = [];
+  const dowLabels = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
 
+  if ($('calendarWeekdays')) {
+    $('calendarWeekdays').innerHTML = dowLabels
+      .map((lbl, idx) => `<div class="cal-weekday ${idx === 6 ? 'is-sun' : ''}">${lbl}</div>`)
+      .join('');
+  }
+
+  const firstDow = (new Date(state.year, state.month - 1, 1).getDay() + 6) % 7;
   let html = '';
+  for (let pad = 0; pad < firstDow; pad++) {
+    html += '<div class="cal-cell-empty" aria-hidden="true"></div>';
+  }
   for (let d = 1; d <= numDays; d++) {
+    const dowIdx = (firstDow + d - 1) % 7;
+    const dowShort = dowLabels[dowIdx];
     const dayEntries = state.entries.filter((e) => Number(e.day) === d);
     const qty = dayEntries.reduce((s, e) => s + Number(e.qty), 0);
     const meters = dayEntries.reduce((s, e) => s + Number(e.qty) * Number(e.length), 0);
@@ -745,15 +812,17 @@ function renderCalendarGrid() {
       actions += `<button type="button" class="btn btn-accent btn-sm" data-cal-submit="${d}">Gửi QC</button>`;
     }
     if (qty > 0 && isQC()) {
-      if (appr.status !== 'approved') {
+      if (appr.status === 'approved') {
+        actions += `<button type="button" class="btn btn-outline btn-sm" data-cal-unlock="${d}">🔓 Mở khóa</button>`;
+      } else if (appr.status === 'pending') {
         actions += `<button type="button" class="btn btn-success btn-sm" data-cal-approve="${d}">Duyệt</button>`;
+        actions += `<button type="button" class="btn btn-danger btn-sm" data-cal-reject="${d}">Trả lại</button>`;
       }
-      actions += `<button type="button" class="btn btn-danger btn-sm" data-cal-reject="${d}">Trả lại</button>`;
     }
 
     html += `<div class="cal-cell ${st.dayCls} ${isRemind ? 'is-remind' : ''}">
       <div class="cal-top">
-        <span class="cal-day">Ngày ${d}${isRemind ? ' 🔔' : ''}</span>
+        <span class="cal-day">${dowShort} · Ngày ${d}${isRemind ? ' 🔔' : ''}</span>
         <span class="${st.cls}">${st.text}</span>
       </div>
       <div class="cal-qty">${qty > 0 ? `${fmtNum(qty)} cái · ${fmtNum(meters, 2)} m` : 'Không phát sinh'}</div>
@@ -872,8 +941,9 @@ function renderPayroll() {
   const bonusRate = Number(state.settings.bonusPerMeter ?? 4500);
   const fBanner = $('payrollFormulaBanner');
   if (fBanner) {
+    const partCnt = summary.participatingWorkers ?? workerSummary.filter((w) => w.daysWorked > 0).length;
     const overPart = summary.overMeters > 0
-      ? `+${fmtNum(summary.overMeters, 2)} m × ${fmtNum(bonusRate)} đ/m = <strong>${fmtNum(summary.totalBonus)} đ</strong> (÷ ${workerSummary.length} nhân công = <strong>${fmtNum(summary.bonusPerWorker)} đ/người</strong>)`
+      ? `+${fmtNum(summary.overMeters, 2)} m × ${fmtNum(bonusRate)} đ/m = <strong>${fmtNum(summary.totalBonus)} đ</strong> (÷ ${partCnt} người có đi làm = <strong>${fmtNum(summary.bonusPerWorker)} đ/người</strong>)`
       : `Chưa vượt định mức (0 đ)`;
     fBanner.innerHTML = `<strong>Quy chế tính lương:</strong> Định mức <strong>${fmtNum(summary.quotaMeters)} m</strong> · Vượt ĐM: ${overPart} · Lương tháng &le; <strong>${fmtNum(summary.minMonthlyWage)} đ/người</strong> có tham gia sản xuất sẽ được tính hưởng đủ <strong>${fmtNum(summary.minMonthlyWage)} đ</strong>.`;
   }
@@ -908,27 +978,33 @@ function renderPayroll() {
     </tbody>
   </table>`;
 
-  $('batchCountHint').textContent = `${batches.length} đợt (${fmtNum(summary.totalQty)} cái · ${fmtNum(summary.totalMeters, 2)} m)`;
   const nonEmpty = batches.filter((b) => b.totalQty > 0);
+  const activeDaysCount = new Set(nonEmpty.map((b) => b.day)).size;
+  $('batchCountHint').textContent = `${nonEmpty.length} đợt sản xuất (${activeDaysCount} ngày · ${fmtNum(summary.totalQty)} cái · ${fmtNum(summary.totalMeters, 2)} m)`;
   $('batchesTableWrap').innerHTML = buildExcelGridHtml(nonEmpty, true);
 }
 
 const AUDIT_META = {
-  ADD_ENTRY:       { label: 'Nhập mẻ mới',      cls: 'tag-ok' },
-  UPDATE_ENTRY:    { label: 'Sửa SL / người',    cls: 'tag-info' },
-  SPLIT_ENTRY:     { label: 'Tách kíp',          cls: 'tag-warn' },
-  DELETE_ENTRY:    { label: 'Xóa mẻ',            cls: 'tag-err' },
-  SUBMIT_DAY:      { label: 'Gửi QC duyệt',      cls: 'tag-info' },
-  APPROVE_DAY:     { label: 'QC đã duyệt',       cls: 'tag-ok' },
-  REJECT_DAY:      { label: 'QC trả lại',        cls: 'tag-err' },
-  BRAVO_UPLOAD:    { label: 'Nạp file Bravo',    cls: 'tag-info' },
-  SYNC_BRAVO:      { label: 'Đồng bộ Bravo',     cls: 'tag-warn' },
-  SAVE_SETTINGS:   { label: 'Lưu cài đặt',       cls: 'tag-info' },
-  VLX_ATTENDANCE:  { label: 'Chấm công VLXD',    cls: 'tag-ok' },
-  VLX_SYNC:        { label: 'Đồng bộ công VLXD', cls: 'tag-info' },
-  VLX_SETTINGS:    { label: 'Cấu hình VLXD',     cls: 'tag-info' },
-  VLX_MISA_UPLOAD: { label: 'Nạp file MISA',     cls: 'tag-info' },
-  VLX_APPROVAL:    { label: 'Duyệt ngày VLXD',   cls: 'tag-ok' },
+  ADD_ENTRY:       { label: 'Nhập mẻ mới',        cls: 'tag-ok' },
+  ADD_SHIFT_PAIR:  { label: 'Nhập ca sáng/chiều', cls: 'tag-ok' },
+  SCAN_ADD:        { label: 'Quét ảnh sổ tay',    cls: 'tag-ok' },
+  UPDATE_ENTRY:    { label: 'Sửa SL / người',     cls: 'tag-info' },
+  SPLIT_ENTRY:     { label: 'Tách kíp',           cls: 'tag-warn' },
+  DELETE_ENTRY:    { label: 'Xóa mẻ',             cls: 'tag-err' },
+  SUBMIT_DAY:      { label: 'Gửi QC duyệt',       cls: 'tag-info' },
+  APPROVE_DAY:     { label: 'QC đã duyệt',        cls: 'tag-ok' },
+  REJECT_DAY:      { label: 'QC trả lại',         cls: 'tag-err' },
+  UNLOCK_DAY:      { label: 'QC mở khóa duyệt',   cls: 'tag-warn' },
+  SAVE_PIPE:       { label: 'Lưu mã cống nhanh',  cls: 'tag-ok' },
+  REMOVE_PIPE:     { label: 'Xóa mã cống tự lưu', cls: 'tag-warn' },
+  BRAVO_UPLOAD:    { label: 'Nạp file Bravo',     cls: 'tag-info' },
+  SYNC_BRAVO:      { label: 'Đồng bộ Bravo',      cls: 'tag-warn' },
+  SAVE_SETTINGS:   { label: 'Lưu cài đặt',        cls: 'tag-info' },
+  VLX_ATTENDANCE:  { label: 'Chấm công VLXD',     cls: 'tag-ok' },
+  VLX_SYNC:        { label: 'Đồng bộ công VLXD',  cls: 'tag-info' },
+  VLX_SETTINGS:    { label: 'Cấu hình VLXD',      cls: 'tag-info' },
+  VLX_MISA_UPLOAD: { label: 'Nạp file MISA',      cls: 'tag-info' },
+  VLX_APPROVAL:    { label: 'Duyệt ngày VLXD',    cls: 'tag-ok' },
 };
 
 function fmtTime(iso) {
@@ -987,15 +1063,16 @@ function getFilteredHistory() {
   const dVal = $('histDayFilter').value;
   const tVal = $('histTypeFilter').value;
   const rVal = $('histRoleFilter').value;
-  const kw = $('histSearchInput').value.trim().toLowerCase();
+  const kw = $('histSearchInput').value;
 
   return logs.filter((l) => {
     if (dVal !== 'all' && Number(l.day) !== Number(dVal)) return false;
     if (tVal !== 'all' && l.actionType !== tVal) return false;
     if (rVal !== 'all' && l.actorRole !== rVal) return false;
     if (kw) {
-      const hay = `${l.actorName} ${l.actorUsername} ${l.targetCode} ${l.summary} ${l.beforeText} ${l.afterText}`.toLowerCase();
-      if (!hay.includes(kw)) return false;
+      const m = AUDIT_META[l.actionType] || { label: l.actionType };
+      const hay = `${l.actorName} ${l.actorUsername} ${m.label} ${l.targetCode} ${l.summary} ${l.beforeText} ${l.afterText}`;
+      if (!matchesSearchTokens(hay, kw)) return false;
     }
     return true;
   });
@@ -1011,9 +1088,9 @@ function renderAuditHistory() {
   $('histDayFilter').value = curDay;
 
   const allLogs = getAuditLogsSafe();
-  const addCnt = allLogs.filter((l) => l.actionType === 'ADD_ENTRY').length;
+  const addCnt = allLogs.filter((l) => ['ADD_ENTRY', 'ADD_SHIFT_PAIR', 'SCAN_ADD'].includes(l.actionType)).length;
   const editCnt = allLogs.filter((l) => ['UPDATE_ENTRY', 'SPLIT_ENTRY', 'DELETE_ENTRY'].includes(l.actionType)).length;
-  const qcCnt = allLogs.filter((l) => ['SUBMIT_DAY', 'APPROVE_DAY', 'REJECT_DAY'].includes(l.actionType)).length;
+  const qcCnt = allLogs.filter((l) => ['SUBMIT_DAY', 'APPROVE_DAY', 'REJECT_DAY', 'UNLOCK_DAY'].includes(l.actionType)).length;
 
   $('historyCounters').innerHTML = `
     <div class="hc-pill"><span>Tổng lượt ghi nhận</span><strong>${fmtNum(allLogs.length)}</strong></div>
@@ -1122,7 +1199,7 @@ function renderWorkflowAndGuide() {
       title: 'Tổng hợp công & Tải Excel lương',
       role: 'Kế toán (kieuvietkt)',
       active: ap.approvedDays > 0 && Boolean(rec),
-      desc: 'Tính lương khoán theo từng đợt làm việc, vượt định mức 1.560 m × 4.500 đ/m chia đều tổng nhân công, đảm bảo tối thiểu 3.000.000 đ/người có công và xuất Excel (.xlsx).',
+      desc: 'Tính lương khoán theo từng đợt làm việc, vượt định mức 1.560 m × 4.500 đ/m chia đều cho công nhân có đi làm trong tháng, đảm bảo tối thiểu 3.000.000 đ/người có công và xuất Excel (.xlsx).',
       live: `Sản lượng đã QC duyệt hiệu lực: ${fmtNum(ap.approvedMeters, 2)} m`,
       jumpTab: isAccountant() ? 'payroll' : 'guide',
       jumpLabel: isAccountant() ? 'Vào 7. Tính lương & Xuất Excel' : 'Hoàn tất quy trình',
@@ -1226,6 +1303,35 @@ function renderWorkflowAndGuide() {
   `).join('');
 
   window.__kvGuidesData = guides;
+
+  if ($('extraFeatureGuideCard')) {
+    $('extraFeatureGuideCard').innerHTML = `
+      <div class="card-head">
+        <div>
+          <h2>Hướng dẫn nhanh: Quét ảnh sổ ghi tay AI &amp; Chấm công Nhà máy VLXD (Tab 9 – 10)</h2>
+          <span class="hint">Tối ưu cho thao tác trên điện thoại của Quản đốc và xuất biểu mẫu chuẩn MISA AMIS của Kế toán</span>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="shift-panel shift-pm">
+          <div class="shift-panel-head"><strong>📷 1. Quét ảnh sổ ghi tay bằng AI (Tab 1 &amp; Tab 9)</strong><span class="tag-ok">Điện thoại &amp; Máy tính</span></div>
+          <ol class="guide-steps">
+            <li>Ở Tab 1, bấm <strong>"📷 Quét ảnh sổ ghi tay"</strong> → bấm <strong>Chọn tệp</strong> để lấy ảnh từ Thư viện hoặc <strong>📷 Chụp mới</strong> để mở máy ảnh chụp trực tiếp trang sổ.</li>
+            <li>Bấm <strong>"🤖 AI đọc ảnh"</strong> (hoặc <strong>"🎯 Đọc kỹ lại"</strong> nếu nét chữ mờ): AI tự nhận ngày, tổ công nhân đi làm/nghỉ và từng dòng cống (kể cả ký hiệu KĐÂ).</li>
+            <li>Kiểm tra đối chiếu tổng số cái với dòng tổng trên sổ, chỉnh sửa hoặc bấm <strong>✕</strong> bỏ dòng dư rồi bấm <strong>Lưu vào ngày đã chọn</strong>.</li>
+          </ol>
+        </div>
+        <div class="shift-panel shift-am">
+          <div class="shift-panel-head"><strong>🏭 2. Chấm công 33 NV VLXD &amp; Xuất MISA (Tab 9 – Tab 10)</strong><span class="tag-info">Quy trình 3 cấp ký</span></div>
+          <ol class="guide-steps">
+            <li><strong>Tab 9 (Quản đốc):</strong> Chọn ngày, bấm <strong>"↻ Lấy công Đội Cống từ Khoán Cống"</strong> hoặc chấm X/S/C/K, chọn khung Tăng ca Sáng/Trưa/Chiều, xe &amp; công trình rồi bấm <strong>Lưu chấm công ngày</strong> và <strong>Quản đốc ký</strong>.</li>
+            <li><strong>Tab 9 (GĐ Nhà máy):</strong> Kiểm tra và bấm <strong>"✓ GĐ Nhà máy phê duyệt"</strong> để khóa ngày chấm công.</li>
+            <li><strong>Tab 10 (Kế toán):</strong> Đối chiếu giờ GPS tự đồng bộ từ MISA, rà soát cảnh báo lệch và tải đủ 3 tệp nhập khẩu MISA (Phân ca · Dữ liệu chấm công · Bảng công chi tiết 14 cột).</li>
+          </ol>
+        </div>
+      </div>
+    `;
+  }
 }
 
 function openLightbox(idx) {
@@ -1237,12 +1343,54 @@ function openLightbox(idx) {
   $('lightboxBackdrop').classList.remove('hidden');
 }
 
+function captureSettingsFormDraft() {
+  if (!state) return;
+  const rows = [...$('workersEditor').querySelectorAll('.worker-row')];
+  if (rows.length === state.workers.length) {
+    state.workers = rows.map((row, idx) => ({
+      ...state.workers[idx],
+      name: row.querySelector('.w-name').value,
+      active: row.querySelector('.w-active').checked,
+    }));
+  }
+  if (!state.settings) return;
+  const s = state.settings;
+  if ($('setPrice0') && $('setPrice0').value !== '') s.unitPrices.g400_600 = Number($('setPrice0').value);
+  if ($('setPrice1') && $('setPrice1').value !== '') s.unitPrices.g800 = Number($('setPrice1').value);
+  if ($('setPrice2') && $('setPrice2').value !== '') s.unitPrices.g1000 = Number($('setPrice2').value);
+  if ($('setPrice3') && $('setPrice3').value !== '') s.unitPrices.g1200_1500 = Number($('setPrice3').value);
+  if ($('setQuota') && $('setQuota').value !== '') s.quotaMeters = Number($('setQuota').value);
+  if ($('setBonusRate') && $('setBonusRate').value !== '') s.bonusPerMeter = Number($('setBonusRate').value);
+  if ($('setMinWage') && $('setMinWage').value !== '') s.minMonthlyWage = Number($('setMinWage').value);
+  if ($('setAccEmail')) s.accountantEmail = $('setAccEmail').value;
+  if ($('setCcEmails')) s.ccEmails = $('setCcEmails').value;
+  if ($('setReminderDays')) {
+    const parsedDays = $('setReminderDays').value.split(',').map((x) => parseInt(x.trim(), 10)).filter((n) => n >= 1 && n <= 31);
+    if (parsedDays.length) s.reminderDays = parsedDays;
+  }
+  if ($('setReminderEnabled')) s.reminderEnabled = $('setReminderEnabled').checked;
+  if (s.roleAccounts) {
+    if ($('passForeman') && $('passForeman').value) s.roleAccounts.foreman.password = $('passForeman').value;
+    if ($('passQc') && $('passQc').value) s.roleAccounts.qc.password = $('passQc').value;
+    if ($('passAccountant') && $('passAccountant').value) s.roleAccounts.accountant.password = $('passAccountant').value;
+  }
+}
+
 function renderSettings() {
+  const coreIds = new Set((Engine.DEFAULT_WORKERS || []).map((w) => w.id));
+  const usedInMonth = new Set();
+  for (const e of (state.entries || [])) {
+    (e.workerIds || []).forEach((id) => usedInMonth.add(id));
+  }
   $('workersEditor').innerHTML = state.workers
-    .map((w, idx) => `<div class="worker-row" data-idx="${idx}">
-      <input type="text" class="input w-name" value="${esc(w.name)}" />
-      <label class="chk-inline"><input type="checkbox" class="w-active" ${w.active !== false ? 'checked' : ''} /> Hoạt động</label>
-    </div>`)
+    .map((w, idx) => {
+      const canRemove = !coreIds.has(w.id) && !usedInMonth.has(w.id);
+      return `<div class="worker-row" data-idx="${idx}">
+        <input type="text" class="input w-name" value="${esc(w.name)}" />
+        <label class="chk-inline" style="white-space:nowrap"><input type="checkbox" class="w-active" ${w.active !== false ? 'checked' : ''} /> Hoạt động</label>
+        ${canRemove ? `<button type="button" class="btn btn-danger btn-sm" data-del-worker="${idx}" title="Xóa dòng nhân sự mới thêm">✕</button>` : ''}
+      </div>`;
+    })
     .join('');
 
   const s = state.settings;
@@ -1282,7 +1430,7 @@ function openEditModal(entryId) {
 
   openModal(
     `Sửa mẻ ${e.code} (Ngày ${e.day})`,
-    `<div class="field"><label>Số lượng (cái)</label><input type="number" id="modalQty" class="input" value="${e.qty}" min="0.5" step="1" /></div>
+    `<div class="field"><label>Số lượng (cái)</label><input type="number" id="modalQty" class="input" value="${e.qty}" min="0.5" step="0.5" /></div>
     <div class="field"><label>Công nhân tham gia</label><div class="crew-chips" id="modalCrewChips">
       ${activeWorkers.map((w) => `<button type="button" class="crew-chip ${crewSet.has(w.id) ? 'on' : ''}" data-mwid="${esc(w.id)}">${esc(w.name)}</button>`).join('')}
     </div></div>
@@ -1316,7 +1464,7 @@ function openSplitModal(entryId) {
     `Tách kíp cho ${e.code} (hiện có ${e.qty} cái)`,
     `<p class="hint">Dùng khi cùng 1 loại cống nhưng chia 2 kíp khác số người (vd: 7 cái làm 6 người, 5 cái làm 5 người).</p>
     <div class="field"><label>Số lượng tách sang kíp mới (nhỏ hơn ${e.qty})</label>
-      <input type="number" id="splitQty" class="input" value="${Math.floor(e.qty / 2) || 1}" min="1" max="${e.qty - 0.5}" step="1" />
+      <input type="number" id="splitQty" class="input" value="${Math.floor(e.qty / 2) || 0.5}" min="0.5" max="${e.qty - 0.5}" step="0.5" />
     </div>
     <div class="field"><label>Công nhân làm kíp tách này</label><div class="crew-chips" id="splitCrewChips">
       ${activeWorkers.map((w) => `<button type="button" class="crew-chip ${crewSet.has(w.id) ? 'on' : ''}" data-swid="${esc(w.id)}">${esc(w.name)}</button>`).join('')}
@@ -1339,16 +1487,54 @@ function openSplitModal(entryId) {
   });
 }
 
-function openRejectModal(day) {
+function openDeleteEntryModal(entryId) {
+  const e = state.entries.find((x) => x.id === entryId);
+  if (!e) return;
+  const m = Number(e.qty || 0) * Number(e.length || 0);
   openModal(
-    `Trả lại khối lượng Ngày ${day}`,
-    `<div class="field"><label>Lý do trả lại để Quản đốc (Nhà máy VLXD) sửa</label>
+    `Xác nhận xóa mẻ cống (Ngày ${e.day})`,
+    `<p style="margin:0 0 12px;font-size:13.5px">Bạn có chắc chắn muốn xóa mẻ <strong>${esc(e.code)}</strong> — <strong>${fmtNum(e.qty)} cái (${fmtNum(m, 2)} m)</strong> khỏi Ngày ${e.day}/${state.month}/${state.year}?</p>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button type="button" class="btn btn-outline" id="btnCancelDeleteEntry">Hủy giữ lại</button>
+      <button type="button" class="btn btn-danger" id="btnConfirmDeleteEntry">Xác nhận xóa mẻ cống</button>
+    </div>`
+  );
+  $('btnCancelDeleteEntry').addEventListener('click', closeModal);
+  $('btnConfirmDeleteEntry').addEventListener('click', async () => {
+    $('btnConfirmDeleteEntry').disabled = true;
+    try {
+      state = await Storage.deleteEntry({ monthKey: currentMonthKey(), id: e.id, currentState: state });
+      closeModal();
+      renderAll();
+      toast(`Đã xóa mẻ ${e.code} (${e.qty} cái) ở ngày ${e.day}.`);
+    } catch (err) {
+      $('btnConfirmDeleteEntry').disabled = false;
+      toast(err.message, true);
+    }
+  });
+}
+
+function openRejectModal(day, isUnlock = false) {
+  const prevAppr = state.approvals[String(day)] || { status: 'draft' };
+  const title = isUnlock ? `Mở khóa phê duyệt Ngày ${day}` : `Trả lại khối lượng Ngày ${day}`;
+  const label = isUnlock
+    ? 'Lý do mở khóa ngày đã duyệt (bắt buộc nhập để lưu nhật ký kiểm soát)'
+    : 'Lý do trả lại để Quản đốc (Nhà máy VLXD) sửa (bắt buộc nhập)';
+  const btnTxt = isUnlock ? `🔓 Xác nhận mở khóa ngày ${day}` : `✕ Xác nhận trả lại ngày ${day}`;
+  openModal(
+    title,
+    `<div class="field"><label>${label}</label>
       <input type="text" id="rejectReasonInput" class="input" placeholder="Vd: Sai số lượng D600-4m hoặc thiếu người..." />
     </div>
-    <button type="button" class="btn btn-danger btn-block" id="btnConfirmReject">Xác nhận trả lại ngày ${day}</button>`
+    <button type="button" class="btn btn-danger btn-block" id="btnConfirmReject">${btnTxt}</button>`
   );
+  setTimeout(() => { if ($('rejectReasonInput')) $('rejectReasonInput').focus(); }, 40);
   $('btnConfirmReject').addEventListener('click', async () => {
-    const note = $('rejectReasonInput').value.trim() || 'Yêu cầu kiểm tra lại';
+    const note = $('rejectReasonInput').value.trim();
+    if (!note) {
+      $('rejectReasonInput').focus();
+      return toast(isUnlock ? 'Vui lòng nhập lý do mở khóa ngày đã duyệt.' : 'Vui lòng nhập rõ lý do trả lại để Quản đốc sửa.', true);
+    }
     try {
       state = await Storage.setDayApproval({
         monthKey: currentMonthKey(),
@@ -1356,15 +1542,19 @@ function openRejectModal(day) {
         status: 'rejected',
         by: (session && session.operatorName) || 'QC / GĐNM',
         note,
+        isUnlock,
+        prevStatus: prevAppr.status,
       });
       closeModal();
       renderAll();
-      toast(`Đã trả lại ngày ${day}.`);
+      toast(isUnlock ? `Đã mở khóa ngày ${day} để chỉnh sửa.` : `Đã trả lại ngày ${day}.`);
     } catch (err) { toast(err.message, true); }
   });
 }
 
 async function handleSubmitDay(day) {
+  const dayEntries = state.entries.filter((e) => Number(e.day) === Number(day) && Number(e.qty) > 0);
+  if (dayEntries.length === 0) return toast(`Ngày ${day} chưa có mẻ cống nào để gửi duyệt.`, true);
   try {
     state = await Storage.setDayApproval({
       monthKey: currentMonthKey(),
@@ -1379,16 +1569,24 @@ async function handleSubmitDay(day) {
 }
 
 async function handleQcApprove(days) {
+  const validDays = (days || []).filter((d) => {
+    const hasEntries = state.entries.some((e) => Number(e.day) === Number(d) && Number(e.qty) > 0);
+    const st = (state.approvals[String(d)] || {}).status || 'draft';
+    return hasEntries && st === 'pending';
+  });
+  if (validDays.length === 0) {
+    return toast('Chỉ phê duyệt được các ngày có sản lượng đã được Quản đốc gửi QC duyệt.', true);
+  }
   try {
     state = await Storage.setDayApproval({
       monthKey: currentMonthKey(),
-      days,
+      days: validDays,
       status: 'approved',
       by: (session && session.operatorName) || 'QC / GĐNM',
       note: '',
     });
     renderAll();
-    toast(`QC đã phê duyệt ${days.length} ngày!`);
+    toast(`QC đã phê duyệt ${validDays.length} ngày!`);
   } catch (err) { toast(err.message, true); }
 }
 
@@ -1501,9 +1699,21 @@ $('loginForm').addEventListener('submit', (e) => {
     return toast('Sai tên tài khoản hoặc mật khẩu. Vui lòng kiểm tra lại.', true);
   }
   const selOp = $('loginOperatorSelect').value;
-  const opName = selOp === '__custom__'
-    ? ($('loginNameInput').value.trim() || Engine.ROLE_META[matched.role].short)
-    : selOp;
+  let opName = '';
+  if (selOp === '__custom__') {
+    const rawCustom = $('loginNameInput').value.trim().replace(/^(Quản đốc|QC|GĐ Nhà máy|Kế toán)\s*[-·:]\s*/i, '').trim();
+    const rolePrefix = Engine.ROLE_META[matched.role].short;
+    opName = rawCustom ? `${rolePrefix} - ${rawCustom}` : rolePrefix;
+  } else {
+    const presetObj = Engine.ROLE_OPERATORS.find((o) => o.value === selOp);
+    if (presetObj && presetObj.username === matched.username) {
+      opName = presetObj.value;
+    } else {
+      const autoMatch = Engine.ROLE_OPERATORS.find((o) => o.username === matched.username);
+      opName = autoMatch ? autoMatch.value : Engine.ROLE_META[matched.role].short;
+      $('loginOperatorSelect').value = autoMatch ? autoMatch.value : '__custom__';
+    }
+  }
   const remember = $('rememberLoginChk').checked;
   session = { role: matched.role, username: matched.username, operatorName: opName, remember };
   Storage.setSavedSession(session, remember);
@@ -1806,11 +2016,7 @@ $('dayEntriesList').addEventListener('click', async (e) => {
   if (action === 'edit') return openEditModal(eid);
   if (action === 'split') return openSplitModal(eid);
   if (action === 'delete') {
-    try {
-      state = await Storage.deleteEntry({ monthKey: currentMonthKey(), id: eid, currentState: state });
-      renderAll();
-      toast('Đã xóa mẻ cống.');
-    } catch (err) { toast(err.message, true); }
+    return openDeleteEntryModal(eid);
   }
 });
 
@@ -1830,7 +2036,9 @@ $('calendarGrid').addEventListener('click', (e) => {
   const appBtn = e.target.closest('[data-cal-approve]');
   if (appBtn) return handleQcApprove([Number(appBtn.dataset.calApprove)]);
   const rejBtn = e.target.closest('[data-cal-reject]');
-  if (rejBtn) return openRejectModal(Number(rejBtn.dataset.calReject));
+  if (rejBtn) return openRejectModal(Number(rejBtn.dataset.calReject), false);
+  const unlBtn = e.target.closest('[data-cal-unlock]');
+  if (unlBtn) return openRejectModal(Number(unlBtn.dataset.calUnlock), true);
 });
 
 $('btnQcApproveAllPending').addEventListener('click', () => {
@@ -1840,7 +2048,10 @@ $('btnQcApproveAllPending').addEventListener('click', () => {
 });
 
 $('chkExcelOnlyNonEmpty').addEventListener('change', renderFullExcel);
-$('chkOnlyApprovedPayroll').addEventListener('change', renderPayroll);
+$('chkOnlyApprovedPayroll').addEventListener('change', () => {
+  renderPayroll();
+  renderStatsGrid();
+});
 
 $('btnUploadBravo').addEventListener('click', async () => {
   const file = $('bravoFileInput').files[0];
@@ -1907,13 +2118,14 @@ $('btnExportExcel').addEventListener('click', async () => {
       workers: state.workers,
       settings: state.settings,
       entries: entriesForExport,
+      preparedBy: (session && session.operatorName) || '',
     });
     const blob = new Blob([outBuf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     const mm = String(state.month).padStart(2, '0');
     a.href = url;
-    a.download = `${state.month}.3 KHOAN CONG THANG ${mm}.${state.year}.xlsx`;
+    a.download = `BANG TONG HOP LUONG KHOAN CONG THANG ${mm}.${state.year}.xlsx`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -1925,9 +2137,30 @@ $('btnExportExcel').addEventListener('click', async () => {
 });
 
 $('btnAddWorker').addEventListener('click', () => {
+  captureSettingsFormDraft();
   state.workers.push({ id: `w_${Date.now()}`, name: 'Nhân công mới', active: true });
   renderSettings();
 });
+
+$('workersEditor').addEventListener('click', (e) => {
+  const delBtn = e.target.closest('[data-del-worker]');
+  if (!delBtn) return;
+  captureSettingsFormDraft();
+  const idx = Number(delBtn.dataset.delWorker);
+  if (idx >= 0 && idx < state.workers.length) {
+    state.workers.splice(idx, 1);
+    renderSettings();
+  }
+});
+
+if ($('btnToggleSettingsPw')) {
+  $('btnToggleSettingsPw').addEventListener('click', () => {
+    const ids = ['passForeman', 'passQc', 'passAccountant'];
+    const show = $(ids[0]) && $(ids[0]).type === 'password';
+    ids.forEach((id) => { if ($(id)) $(id).type = show ? 'text' : 'password'; });
+    $('btnToggleSettingsPw').textContent = show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu';
+  });
+}
 
 $('btnSaveSettings').addEventListener('click', async () => {
   const rows = [...$('workersEditor').querySelectorAll('.worker-row')];
@@ -2028,6 +2261,17 @@ $('btnCopyShareLink').addEventListener('click', async () => {
 $('btnCloseModal').addEventListener('click', closeModal);
 $('modalBackdrop').addEventListener('click', (e) => {
   if (e.target === $('modalBackdrop')) closeModal();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if ($('lightboxBackdrop') && !$('lightboxBackdrop').classList.contains('hidden')) {
+    $('lightboxBackdrop').classList.add('hidden');
+  } else if ($('modalBackdrop') && !$('modalBackdrop').classList.contains('hidden')) {
+    closeModal();
+  } else if ($('loginBackdrop') && !$('loginBackdrop').classList.contains('hidden') && !$('btnCloseLogin').classList.contains('hidden')) {
+    $('loginBackdrop').classList.add('hidden');
+  }
 });
 
 window.__KhoanCongCtx = {
@@ -2134,7 +2378,7 @@ session = Storage.getSavedSession();
     renderAll();
     if (!session) openLoginModal(false);
     // Sync Google Sheets silently in background without blocking UI
-    loadMonth(initMonth).catch(() => {});
+    loadMonth(initMonth, { silent: true }).catch(() => {});
     return;
   }
   await loadMonth(initMonth);

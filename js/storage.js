@@ -112,6 +112,28 @@
     };
   }
 
+  function mergePipeCatalog(rawCatalog, builtInCatalog) {
+    const builtIn = Array.isArray(builtInCatalog) ? clone(builtInCatalog) : [];
+    if (!Array.isArray(rawCatalog) || rawCatalog.length === 0) return builtIn;
+    const seen = new Set();
+    const out = [];
+    for (const item of builtIn) {
+      if (!item || !item.code) continue;
+      const key = String(item.code).trim().toUpperCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(item);
+    }
+    for (const item of rawCatalog) {
+      if (!item || !item.code) continue;
+      const key = String(item.code).trim().toUpperCase();
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push(clone(item));
+    }
+    return out;
+  }
+
   function loadLocalDb() {
     const eng = getEngine();
     try {
@@ -120,7 +142,7 @@
         const db = JSON.parse(raw);
         if (!db.workers) db.workers = clone(eng.DEFAULT_WORKERS);
         db.settings = mergeSettings(db.settings);
-        if (!db.pipeCatalog) db.pipeCatalog = clone(eng.KNOWN_PIPE_CODES);
+        db.pipeCatalog = mergePipeCatalog(db.pipeCatalog, eng.KNOWN_PIPE_CODES);
         db.vlxSettings = mergeVlxSettings(db.vlxSettings);
         if (!db.months) db.months = {};
         return db;
@@ -180,7 +202,7 @@
     const { year, month, monthKey: mk } = parseMonthKey(monthKey);
     const wList = workers && workers.length ? workers : clone(eng.DEFAULT_WORKERS);
     const sObj = mergeSettings(settings);
-    const pCat = pipeCatalog && pipeCatalog.length ? pipeCatalog : clone(eng.KNOWN_PIPE_CODES);
+    const pCat = mergePipeCatalog(pipeCatalog, eng.KNOWN_PIPE_CODES);
     const entList = entries || [];
     const apprMap = approvals || {};
     const localMirror = loadLocalDb();
@@ -648,7 +670,7 @@
     return loadState(mk);
   }
 
-  async function setDayApproval({ monthKey, days, status, by, note }) {
+  async function setDayApproval({ monthKey, days, status, by, note, isUnlock = false, prevStatus = '' }) {
     const { monthKey: mk } = parseMonthKey(monthKey);
     const dayList = (Array.isArray(days) ? days : [days]).map((d) => Number(d)).filter((d) => d >= 1);
     const record = {
@@ -658,15 +680,25 @@
       note: String(note || '').trim(),
     };
 
-    const actionLabel = status === 'approved' ? 'QC phê duyệt khóa sổ' : status === 'rejected' ? 'QC trả lại yêu cầu sửa' : 'Gửi QC duyệt';
-    const actType = status === 'approved' ? 'APPROVE_DAY' : status === 'rejected' ? 'REJECT_DAY' : 'SUBMIT_DAY';
+    const actionLabel = isUnlock
+      ? 'QC mở khóa ngày đã duyệt'
+      : (status === 'approved' ? 'QC phê duyệt khóa sổ' : status === 'rejected' ? 'QC trả lại yêu cầu sửa' : 'Gửi QC duyệt');
+    const actType = isUnlock
+      ? 'UNLOCK_DAY'
+      : (status === 'approved' ? 'APPROVE_DAY' : status === 'rejected' ? 'REJECT_DAY' : 'SUBMIT_DAY');
+    const beforeLabel = isUnlock || prevStatus === 'approved'
+      ? 'Đã duyệt & Khóa sổ'
+      : (status === 'pending' ? 'Nháp / Cần duyệt' : 'Chờ QC duyệt');
+    const afterLabel = isUnlock
+      ? `Mở khóa sửa lại (${record.note || 'Kiểm tra lại'})`
+      : (status === 'approved' ? 'Đã duyệt & Khóa sổ' : status === 'rejected' ? `Trả lại (${record.note || 'Kiểm tra lại'})` : 'Chờ QC duyệt');
     const audit = buildAuditRecord({
       actionType: actType,
       day: dayList.length === 1 ? dayList[0] : null,
       targetCode: dayList.map((d) => `N${d}`).join(','),
       summary: `${actionLabel} (${dayList.length === 1 ? `Ngày ${dayList[0]}` : `${dayList.length} ngày: ${dayList.join(', ')}`})${record.note ? ` · Lý do: ${record.note}` : ''}`,
-      beforeText: status === 'pending' ? 'Nháp / Cần duyệt' : 'Chờ QC duyệt',
-      afterText: status === 'approved' ? 'Đã duyệt & Khóa sổ' : status === 'rejected' ? `Trả lại (${record.note || 'Kiểm tra lại'})` : 'Chờ QC duyệt',
+      beforeText: beforeLabel,
+      afterText: afterLabel,
     });
 
     const apiUrl = getApiUrl();
@@ -987,12 +1019,17 @@
     const merged = mergeVlxSettings(vlxSettings);
     const db = loadLocalDb();
     db.vlxSettings = merged;
+    const otModeVi = {
+      standard_with_mau3: 'Chuẩn ca + Mẫu 3 (14 cột)',
+      combine_after_1630: 'Gộp nối tiếp sau 16:30',
+      actual_times: 'Giữ giờ thật theo giấy',
+    }[merged.shiftRules.otMode] || merged.shiftRules.otMode;
     const audit = buildAuditRecord({
       actionType: 'VLX_SETTINGS',
       targetCode: 'VLXD-CFG',
       summary: `Cập nhật cấu hình VLXD (${merged.workers.filter((w) => w.active !== false).length} NV, ${merged.aliases.length} từ điển địa điểm)`,
       beforeText: 'Cấu hình cũ',
-      afterText: `OT: ${merged.shiftRules.otMode}`,
+      afterText: `Chế độ OT: ${otModeVi}`,
     });
     pushLocalAudit(db, mk, audit);
     saveLocalDb(db);
@@ -1077,13 +1114,26 @@
     dayList.forEach((d) => {
       db.months[mk].vlxApprovals[String(d)] = cleanAppr;
     });
+    const vlxStVi = {
+      draft: 'Mở khóa sửa lại',
+      submitted: 'Quản đốc đã ký gửi duyệt',
+      approved: 'GĐ Nhà máy đã phê duyệt',
+      reconciled: 'Kế toán đã chốt công',
+    }[cleanAppr.status] || cleanAppr.status;
+    const prevFirst = (currentState && currentState.vlxApprovals && currentState.vlxApprovals[String(dayList[0])] && currentState.vlxApprovals[String(dayList[0])].status) || 'draft';
+    const prevStVi = {
+      draft: 'Đang nhập (Nháp)',
+      submitted: 'Quản đốc đã ký',
+      approved: 'GĐ Nhà máy đã duyệt',
+      reconciled: 'Kế toán đã chốt',
+    }[prevFirst] || prevFirst;
     const audit = buildAuditRecord({
       actionType: 'VLX_APPROVAL',
       day: dayList.length === 1 ? dayList[0] : null,
-      targetCode: `VLXD-D${dayList.join(',')}`,
-      summary: summaryText || `Cập nhật duyệt chấm công VLXD (${cleanAppr.status}) cho ngày ${dayList.join(', ')}`,
-      beforeText: 'Trạng thái cũ',
-      afterText: `${cleanAppr.status}${cleanAppr.note ? ` · ${cleanAppr.note}` : ''}`,
+      targetCode: `VLXD-N${dayList.join(',')}`,
+      summary: summaryText || `${vlxStVi} cho ngày ${dayList.join(', ')}`,
+      beforeText: prevStVi,
+      afterText: `${vlxStVi}${cleanAppr.note ? ` · ${cleanAppr.note}` : ''}`,
     });
     pushLocalAudit(db, mk, audit);
     saveLocalDb(db);

@@ -149,13 +149,21 @@ function auditActionVi_(actionType) {
     reject_day: 'QC trả lại',
     qc_submit: 'Gửi QC duyệt',
     submit_day: 'Gửi QC duyệt',
+    unlock_day: 'Mở khóa duyệt QC',
     save_pipe: 'Lưu quy cách cống',
     remove_pipe: 'Xóa quy cách cống',
     bravo_import: 'Đối chiếu Bravo',
+    bravo_upload: 'Nạp file Bravo',
+    sync_bravo: 'Đồng bộ Bravo',
     settings_save: 'Lưu cài đặt',
     save_settings: 'Lưu cài đặt',
     vlx_save: 'Chấm công VLXD',
-    vlx_approve: 'Duyệt VLXD'
+    vlx_attendance: 'Chấm công VLXD',
+    vlx_sync: 'Đồng bộ công VLXD',
+    vlx_settings: 'Cấu hình VLXD',
+    vlx_misa_upload: 'Nạp file MISA',
+    vlx_approve: 'Duyệt VLXD',
+    vlx_approval: 'Duyệt ngày VLXD'
   };
   return map[t] || raw;
 }
@@ -1235,10 +1243,21 @@ function getUnitPriceFromCfg_(gIdx, unitPrices) {
 }
 
 function computeMonthStatsKV_(monthKey, entries, approvals, cfg) {
+  var workedIds = {};
+  for (var ew = 0; ew < (entries || []).length; ew++) {
+    var ewEnt = entries[ew];
+    if (Number(ewEnt.qty) > 0 && Array.isArray(ewEnt.workerIds)) {
+      for (var ewi = 0; ewi < ewEnt.workerIds.length; ewi++) {
+        workedIds[String(ewEnt.workerIds[ewi])] = true;
+      }
+    }
+  }
   var activeWorkers = [];
   var allW = resolveWorkersList_(cfg);
   for (var wi = 0; wi < allW.length; wi++) {
-    if (allW[wi] && allW[wi].active !== false) activeWorkers.push(allW[wi]);
+    if (allW[wi] && (allW[wi].active !== false || workedIds[String(allW[wi].id)])) {
+      activeWorkers.push(allW[wi]);
+    }
   }
   var activeSet = {};
   var workerDayWorked = {};
@@ -1356,7 +1375,11 @@ function computeMonthStatsKV_(monthKey, entries, approvals, cfg) {
   totalAmount = Math.round(totalAmount * 100) / 100;
   var overMeters = Math.round((totalMeters - quotaMeters) * 10000) / 10000;
   var totalBonus = overMeters > 0 ? Math.round(overMeters * bonusPerMeter * 100) / 100 : 0;
-  var bonusPerWorker = activeWorkers.length > 0 ? totalBonus / activeWorkers.length : 0;
+  var participatingCount = 0;
+  for (var wp = 0; wp < activeWorkers.length; wp++) {
+    if (Object.keys(workerDayWorked[String(activeWorkers[wp].id)]).length > 0) participatingCount++;
+  }
+  var bonusPerWorker = participatingCount > 0 ? totalBonus / participatingCount : 0;
 
   var workerSummary = [];
   var totalMinTopUp = 0;
@@ -1369,10 +1392,11 @@ function computeMonthStatsKV_(monthKey, entries, approvals, cfg) {
       if (batches[bi2].attendance[wid2] > 0) pieceWage += batches[bi2].attendance[wid2] * batches[bi2].perWorkerPay;
     }
     var daysWorked = Object.keys(workerDayWorked[wid2]).length;
-    var rawInc = pieceWage + bonusPerWorker;
+    var workerBonus = daysWorked > 0 ? bonusPerWorker : 0;
+    var rawInc = pieceWage + workerBonus;
     var topUp = (daysWorked > 0 && minMonthlyWage > 0 && rawInc < minMonthlyWage) ? (minMonthlyWage - rawInc) : 0;
     var pw = Math.round(pieceWage);
-    var bw = Math.round(bonusPerWorker);
+    var bw = Math.round(workerBonus);
     var tu = Math.round(topUp);
     var totInc = Math.round(rawInc + topUp);
     totalMinTopUp += tu;

@@ -1281,10 +1281,17 @@
       c.value = t; c.font = boldFont; c.border = thinBorder;
       c.alignment = { horizontal: 'center', vertical: 'middle' };
     });
+    const ANOMALY_VI = {
+      misa_missing_half_punch: 'Thiếu mốc chấm ca trên MISA',
+      late_over_6m: 'Quẹt vào trễ >= 6 phút',
+      paper_off_misa_present: 'Giấy ghi Nghỉ (0) nhưng có GPS',
+      noon_boundary_1201: 'Giờ quẹt sát mốc trưa 12h',
+      false_eat_risk: 'Nguy cơ nhảy thừa Công ăn ca',
+    };
     const anomList = (plan && plan.misaAnomalies) || [];
     anomList.forEach((a, idx) => {
       const r = ws4.getRow(4 + idx);
-      const vals = [idx + 1, `${pad2(a.day)}/${pad2(month)}/${year}`, a.empCode, a.empName, a.type, a.message];
+      const vals = [idx + 1, `${pad2(a.day)}/${pad2(month)}/${year}`, a.empCode, a.empName, ANOMALY_VI[a.type] || a.type, a.message];
       vals.forEach((v, cIdx) => {
         const cell = r.getCell(cIdx + 1);
         cell.value = v; cell.font = baseFont; cell.border = thinBorder;

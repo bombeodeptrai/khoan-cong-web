@@ -57,10 +57,21 @@
 
   function position() {
     if (!activeInput || !dropEl) return;
+    const inModal = Boolean(activeInput.closest('.modal'));
+    dropEl.classList.toggle('in-modal', inModal);
     const r = activeInput.getBoundingClientRect();
-    dropEl.style.left = `${Math.round(r.left + window.scrollX)}px`;
+    if (!inModal) {
+      const hdr = document.querySelector('.kv-site-header');
+      const minTop = hdr ? hdr.getBoundingClientRect().bottom : 0;
+      if (r.bottom <= minTop || r.top >= window.innerHeight) {
+        dropEl.classList.add('hidden');
+        return;
+      }
+      dropEl.classList.remove('hidden');
+    }
+    dropEl.style.left = `${Math.round(Math.max(6, Math.min(window.innerWidth - 230, r.left)) + window.scrollX)}px`;
     dropEl.style.top = `${Math.round(r.bottom + window.scrollY + 2)}px`;
-    dropEl.style.minWidth = `${Math.max(220, Math.round(r.width))}px`;
+    dropEl.style.minWidth = `${Math.max(220, Math.min(window.innerWidth - 16, Math.round(r.width)))}px`;
   }
 
   function render() {

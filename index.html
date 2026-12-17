@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Nhà máy VLXD Kiểu Việt · Nhập khối lượng &amp; QC duyệt</title>
   <link rel="icon" type="image/png" href="./assets/kieu-viet-logo.png" />
-  <link rel="stylesheet" href="./styles.css?v=mobile-scroll-6" />
+  <link rel="stylesheet" href="./styles.css?v=qa-polish-7" />
 </head>
 <body>
   <header class="kv-site-header">
@@ -105,6 +105,7 @@
   </div>
 
   <main class="container">
+    <div id="monthLoadingBanner" class="month-loading-banner hidden">⏳ Đang tải dữ liệu kỳ tháng...</div>
     <div id="reminderBanner" class="banner-remind hidden"></div>
     <div id="statsGrid" class="stats-grid"></div>
 
@@ -184,7 +185,7 @@
                 </div>
                 <div class="field" style="flex:1;min-width:100px;margin-bottom:6px">
                   <label>Chiều dài (m)</label>
-                  <input type="number" id="customLength" class="input" value="2.5" min="0.1" max="10" step="0.05" />
+                  <input type="number" id="customLength" class="input" value="2.5" min="0.1" max="10" step="0.01" />
                 </div>
               </div>
               <div class="field-row">
@@ -218,7 +219,7 @@
                 <label for="qtyInput">3) Số lượng cả ngày (cái)</label>
                 <div class="stepper">
                   <button type="button" class="step-btn" id="btnQtyMinus">−</button>
-                  <input type="number" id="qtyInput" class="input qty-input" value="1" min="0.5" step="1" />
+                  <input type="number" id="qtyInput" class="input qty-input" value="1" min="0.5" step="0.5" />
                   <button type="button" class="step-btn" id="btnQtyPlus">+</button>
                 </div>
               </div>
@@ -243,7 +244,7 @@
                 </div>
                 <div class="field" style="margin-bottom:8px">
                   <label>Số lượng Ca sáng (cái)</label>
-                  <input type="number" id="amQtyInput" class="input" value="5" min="0" step="1" />
+                  <input type="number" id="amQtyInput" class="input" value="5" min="0" step="0.5" />
                 </div>
                 <div class="field" style="margin-bottom:8px">
                   <label>Công nhân Ca sáng</label>
@@ -262,7 +263,7 @@
                 </div>
                 <div class="field" style="margin-bottom:8px">
                   <label>Số lượng Ca chiều (cái)</label>
-                  <input type="number" id="pmQtyInput" class="input" value="5" min="0" step="1" />
+                  <input type="number" id="pmQtyInput" class="input" value="5" min="0" step="0.5" />
                 </div>
                 <div class="field" style="margin-bottom:8px">
                   <label>Công nhân Ca chiều</label>
@@ -288,7 +289,7 @@
             </div>
             <div class="day-check-input-row">
               <label for="expectedDayTotalInput">Đối chiếu tổng cống thực tế cả ngày (tùy chọn):</label>
-              <input type="number" id="expectedDayTotalInput" class="input" style="max-width:150px;padding:5px 8px;font-size:13px" min="0" step="1" placeholder="Vd: 12" />
+              <input type="number" id="expectedDayTotalInput" class="input" style="max-width:150px;padding:5px 8px;font-size:13px" min="0" step="0.5" placeholder="Vd: 12" />
             </div>
           </div>
 
@@ -337,6 +338,7 @@
         <p class="hint" style="margin-top:0">
           Quy trình: <strong>Quản đốc (Nhà máy VLXD)</strong> nhập sản lượng hàng ngày &amp; gửi duyệt → <strong>QC / Giám đốc nhà máy</strong> kiểm tra khối lượng &amp; phê duyệt → <strong>Kế toán</strong> đối chiếu Bravo &amp; tính lương (lịch nhắc mail ngày 26–27).
         </p>
+        <div id="calendarWeekdays" class="calendar-weekdays"></div>
         <div id="calendarGrid" class="calendar-grid"></div>
       </div>
     </section>
@@ -379,8 +381,17 @@
             <option value="SUBMIT_DAY">Gửi QC duyệt</option>
             <option value="APPROVE_DAY">QC phê duyệt</option>
             <option value="REJECT_DAY">QC trả lại</option>
-            <option value="BRAVO_UPLOAD">Đối chiếu Bravo</option>
+            <option value="UNLOCK_DAY">QC mở khóa duyệt</option>
+            <option value="SAVE_PIPE">Lưu mã cống nhanh</option>
+            <option value="REMOVE_PIPE">Xóa mã cống tự lưu</option>
+            <option value="BRAVO_UPLOAD">Nạp file Bravo</option>
+            <option value="SYNC_BRAVO">Đồng bộ Bravo</option>
             <option value="SAVE_SETTINGS">Cập nhật cài đặt</option>
+            <option value="VLX_ATTENDANCE">Chấm công VLXD</option>
+            <option value="VLX_SYNC">Đồng bộ công VLXD</option>
+            <option value="VLX_APPROVAL">Duyệt ngày VLXD</option>
+            <option value="VLX_MISA_UPLOAD">Nạp file MISA</option>
+            <option value="VLX_SETTINGS">Cấu hình VLXD</option>
           </select>
           <select id="histRoleFilter" class="input">
             <option value="all">Tất cả bộ phận</option>
@@ -416,6 +427,8 @@
         </div>
         <div id="visualGuideGrid" class="guide-grid"></div>
       </div>
+
+      <div class="card" id="extraFeatureGuideCard"></div>
     </section>
 
     <!-- TAB 4: BRAVO RECONCILE (ACCOUNTANT ONLY) -->
@@ -498,11 +511,14 @@
             <button type="button" class="btn btn-outline btn-sm" id="btnTestReminderEmail">Gửi mail nhắc thử ngay</button>
           </div>
 
-          <h2 style="font-size:14px;color:var(--kv-primary-dark);margin:16px 0 8px">Mật khẩu đăng nhập 3 tài khoản</h2>
-          <div class="settings-grid" style="grid-template-columns:1fr 1fr 1fr">
-            <label>Quản đốc / Nhà máy VLXD (<code>kieuvietqd</code>)<input type="text" id="passForeman" class="input" /></label>
-            <label>QC / GĐNM (<code>kieuvietqc</code>)<input type="text" id="passQc" class="input" /></label>
-            <label>Kế toán (<code>kieuvietkt</code>)<input type="text" id="passAccountant" class="input" /></label>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px;gap:8px;flex-wrap:wrap">
+            <h2 style="font-size:14px;color:var(--kv-primary-dark);margin:0">Mật khẩu đăng nhập 3 tài khoản</h2>
+            <button type="button" class="btn btn-outline btn-sm" id="btnToggleSettingsPw">Hiện mật khẩu</button>
+          </div>
+          <div class="settings-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+            <label>Quản đốc / Nhà máy VLXD (<code>kieuvietqd</code>)<input type="password" id="passForeman" class="input" autocomplete="new-password" /></label>
+            <label>QC / GĐNM (<code>kieuvietqc</code>)<input type="password" id="passQc" class="input" autocomplete="new-password" /></label>
+            <label>Kế toán (<code>kieuvietkt</code>)<input type="password" id="passAccountant" class="input" autocomplete="new-password" /></label>
           </div>
 
           <button type="button" class="btn btn-primary btn-block" id="btnSaveSettings" style="margin-top:14px">Lưu toàn bộ cài đặt</button>
@@ -789,14 +805,14 @@
   <script src="./vendor/xlsx.full.min.js"></script>
   <script src="./vendor/exceljs.min.js"></script>
   <script src="./vendor/jszip.min.js"></script>
-  <script src="./js/vlx_master.js"></script>
-  <script src="./js/vlx_engine.js"></script>
-  <script src="./js/kv_combo.js"></script>
+  <script src="./js/vlx_master.js?v=qa-polish-7"></script>
+  <script src="./js/vlx_engine.js?v=qa-polish-7"></script>
+  <script src="./js/kv_combo.js?v=qa-polish-7"></script>
   <script src="./js/gemini_client.js?v=ocr-fast-3"></script>
-  <script src="./js/vlx_ui.js?v=mobile-scroll-6"></script>
-  <script src="./js/engine.js?v=mobile-scroll-6"></script>
-  <script src="./js/storage.js?v=scan-batch-1"></script>
-  <script src="./app.js?v=mobile-scroll-6"></script>
-  <script src="./js/kc_scan.js?v=mobile-scroll-6"></script>
+  <script src="./js/vlx_ui.js?v=qa-polish-7"></script>
+  <script src="./js/engine.js?v=qa-polish-7"></script>
+  <script src="./js/storage.js?v=qa-polish-7"></script>
+  <script src="./app.js?v=qa-polish-7"></script>
+  <script src="./js/kc_scan.js?v=qa-polish-7"></script>
 </body>
 </html>

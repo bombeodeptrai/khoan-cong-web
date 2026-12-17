@@ -146,17 +146,19 @@
     }
 
     let btns = '';
-    if ((isFore || isAcc) && st === 'draft') {
+    if (isFore && st === 'draft') {
       btns += `<button type="button" class="btn btn-accent btn-xs" data-vlx-appr-act="submit">✍ Quản đốc ký &amp; Gửi GĐNM duyệt</button>`;
     }
-    if ((isQC || isAcc) && (st === 'draft' || st === 'submitted')) {
+    if (isQC && (st === 'draft' || st === 'submitted')) {
       btns += `<button type="button" class="btn btn-success btn-xs" data-vlx-appr-act="approve">✓ GĐ Nhà máy phê duyệt ngày ${VlxUI.selectedDay}</button>`;
     }
-    if ((isQC || isAcc) && pendingDays.length > 1) {
+    if (isQC && pendingDays.length > 1) {
       btns += `<button type="button" class="btn btn-outline btn-xs" data-vlx-appr-act="approve_all" data-days="${pendingDays.join(',')}">✓ Duyệt cả ${pendingDays.length} ngày chờ</button>`;
     }
-    if (isAcc && st !== 'reconciled') {
+    if (isAcc && st === 'approved') {
       btns += `<button type="button" class="btn btn-primary btn-xs" data-vlx-appr-act="reconcile">🔒 Kế toán chốt công</button>`;
+    } else if (isAcc && st !== 'reconciled') {
+      btns += `<span class="hint">Chờ GĐ Nhà máy duyệt trước khi chốt</span>`;
     }
     if ((isQC || isAcc) && (st === 'approved' || st === 'reconciled' || st === 'submitted')) {
       btns += `<button type="button" class="btn btn-outline btn-xs" data-vlx-appr-act="reopen">↩ Mở khóa sửa lại</button>`;
@@ -263,7 +265,7 @@
       <thead>
         <tr>
           <th style="width:34px">STT</th>
-          <th style="min-width:165px">Nhân sự / Đội</th>
+          <th class="vlx-sticky-emp" style="min-width:165px">Nhân sự / Đội</th>
           <th style="min-width:205px">Chấm công ngày</th>
           <th style="min-width:245px">Tăng ca (Sáng · Trưa · Chiều)</th>
           <th style="min-width:285px">Phương tiện · Công việc · Địa điểm</th>
@@ -333,7 +335,7 @@
 
       html += `<tr data-emp-row="${esc(w.empCode)}">
         <td class="num">${idx + 1}${idx > 0 ? `<button type="button" ${disAttr} class="btn btn-outline btn-xs vlx-copy-above" data-vlx-copy-above="${esc(w.empCode)}" title="Chép toàn bộ dòng trên xuống dòng này">⤓ Như trên</button>` : ''}</td>
-        <td>
+        <td class="vlx-sticky-emp">
           <div class="vlx-emp-name">${esc(w.name)}</div>
           <div class="vlx-emp-meta"><code>${esc(w.empCode)}</code> · ${esc(w.teamLabel)}${w.defaultShiftLoc ? ` · <span title="Địa điểm phân ca cố định">[${esc(w.defaultShiftLoc)}]</span>` : ''}</div>
         </td>
@@ -480,6 +482,15 @@
 
     if ($('vlxExportWarningsWrap')) {
       let wHtml = '';
+      const attMap = state.vlxAttendance || {};
+      const apprMap = state.vlxApprovals || {};
+      const popSelDays = selDays.filter((d) => Object.values(attMap[String(d)] || {}).some((r) => r && (r.status || r.otMorning || r.otNoon || r.otAfternoon)));
+      const apprSelDays = popSelDays.filter((d) => ['approved', 'reconciled'].includes((apprMap[String(d)] || {}).status));
+      if (popSelDays.length > 0 && apprSelDays.length < popSelDays.length) {
+        wHtml += `<div class="alert-warn" style="margin-bottom:10px">
+          <strong>⚠ Lưu ý hiệu lực phê duyệt:</strong> Mới có <strong>${apprSelDays.length}/${popSelDays.length}</strong> ngày chấm công trong khoảng lọc được <strong>GĐ Nhà máy phê duyệt</strong>. Nên hoàn tất duyệt tại Tab 9 trước khi chốt đẩy lên MISA.
+        </div>`;
+      }
       if (plan.warnings.length > 0) {
         wHtml += `<div class="alert-err" style="margin-bottom:10px">
           <strong>Cảnh báo chưa hợp lệ (${plan.warnings.length} mục — cần xử lý trước khi xuất):</strong>
@@ -628,17 +639,27 @@
         wrap.innerHTML = '<p class="hint">Không phát hiện xung đột giữa giờ Mobile GPS MISA và Bảng giấy trong khoảng ngày này.</p>';
         return;
       }
+      const ANOMALY_TYPE_META = {
+        misa_missing_half_punch: { label: 'Thiếu mốc chấm ca trên MISA', cls: 'tag-warn' },
+        late_over_6m:            { label: 'Quẹt vào trễ >= 6 phút',       cls: 'tag-warn' },
+        paper_off_misa_present:  { label: 'Giấy ghi Nghỉ (0) nhưng có GPS', cls: 'tag-err' },
+        noon_boundary_1201:      { label: 'Giờ quẹt sát mốc trưa 12h',    cls: 'tag-warn' },
+        false_eat_risk:          { label: 'Nguy cơ nhảy thừa Công ăn ca', cls: 'tag-err' },
+      };
       wrap.innerHTML = `<table class="excel-table">
         <thead><tr><th>STT</th><th>Ngày</th><th>Mã NV</th><th>Họ và tên</th><th>Loại cảnh báo</th><th>Chi tiết đối chiếu</th></tr></thead>
         <tbody>
-          ${list.map((a, i) => `<tr>
+          ${list.map((a, i) => {
+            const am = ANOMALY_TYPE_META[a.type] || { label: a.type, cls: 'tag-info' };
+            return `<tr>
             <td class="num">${i + 1}</td>
             <td class="num">${pad2(a.day)}/${pad2(plan.month)}/${plan.year}</td>
             <td><code>${esc(a.empCode)}</code></td>
             <td><strong>${esc(a.empName)}</strong></td>
-            <td><code>${esc(a.type)}</code></td>
+            <td><span class="${am.cls}">${esc(am.label)}</span></td>
             <td>${esc(a.message)}</td>
-          </tr>`).join('')}
+          </tr>`;
+          }).join('')}
         </tbody>
       </table>`;
     }
@@ -843,9 +864,10 @@
         });
       }
       $('mdlLocSearch').addEventListener('input', () => {
-        const q = $('mdlLocSearch').value.trim().toLowerCase();
+        const q = stripVn($('mdlLocSearch').value);
+        const toks = q ? q.split(' ') : [];
         const curVal = $('mdlLocSelect').value;
-        const filtered = q ? locs.filter((l) => l.toLowerCase().includes(q)) : locs;
+        const filtered = toks.length ? locs.filter((l) => { const h = stripVn(l); return toks.every((t) => h.includes(t)); }) : locs;
         $('mdlLocSelect').innerHTML = `<option value="">-- Để trống địa điểm --</option>` +
           filtered.map((l) => `<option value="${esc(l)}" ${l === curVal ? 'selected' : ''}>${esc(l)}</option>`).join('');
       });
@@ -1220,9 +1242,11 @@ CHỈ TRẢ VỀ MẢNG JSON HỢP LỆ:
         }
       });
       $('mdlPoolSearch').addEventListener('input', () => {
-        const q = $('mdlPoolSearch').value.trim().toLowerCase();
+        const q = stripVn($('mdlPoolSearch').value);
+        const toks = q ? q.split(' ') : [];
         document.querySelectorAll('#mdlPoolList [data-pool-txt]').forEach((row) => {
-          row.style.display = !q || row.dataset.poolTxt.includes(q) ? 'flex' : 'none';
+          const hay = stripVn(row.dataset.poolTxt);
+          row.style.display = !toks.length || toks.every((t) => hay.includes(t)) ? 'flex' : 'none';
         });
       });
       $('btnMdlSavePool').addEventListener('click', async () => {
@@ -1567,25 +1591,43 @@ CHỈ TRẢ VỀ MẢNG JSON HỢP LỆ:
     });
 
     if ($('btnVlxLoadDecSeed')) {
-      $('btnVlxLoadDecSeed').addEventListener('click', async () => {
-        try {
-          const res = await fetch('./data/dec2026_vlx_01_08.json');
-          if (!res.ok) throw new Error('Không tìm thấy gói dữ liệu 24 tờ scan T12.');
-          const payload = await res.json();
-          root.KhoanCongStorage.seedVlxLocalMonth({ ...payload, force: true });
-          const nextState = await root.KhoanCongStorage.saveVlxBatchDays({
-            monthKey: '2026-12',
-            daysMap: payload.vlxAttendance,
-            summaryText: 'Nạp dữ liệu chuẩn 24 trang scan T12 (01/12–08/12/2026)',
-            currentState: ctx.getState(),
-          });
-          if (ctx.currentMonthKey() === '2026-12') {
-            ctx.setState(nextState);
-            ensureDraftForDay(nextState, VlxUI.selectedDay);
-            ctx.renderAll();
+      $('btnVlxLoadDecSeed').addEventListener('click', () => {
+        ctx.openCustomModal(
+          'Xác nhận nạp lại dữ liệu 24 tờ scan T12 (01–08/12/2026)',
+          `<p style="margin:0 0 12px;font-size:13.5px">Thao tác này sẽ nạp và <strong>ghi đè dữ liệu chấm công các ngày 01/12–08/12/2026</strong> bằng bộ gốc 264 bản ghi từ 24 tờ scan tháng 12.</p>
+          <div style="display:flex;gap:8px;justify-content:flex-end">
+            <button type="button" class="btn btn-outline" id="btnCancelDecSeed">Hủy</button>
+            <button type="button" class="btn btn-primary" id="btnConfirmDecSeed">Xác nhận nạp dữ liệu</button>
+          </div>`,
+          () => {
+            $('btnCancelDecSeed').addEventListener('click', () => ctx.closeModal());
+            $('btnConfirmDecSeed').addEventListener('click', async () => {
+              $('btnConfirmDecSeed').disabled = true;
+              try {
+                const res = await fetch('./data/dec2026_vlx_01_08.json');
+                if (!res.ok) throw new Error('Không tìm thấy gói dữ liệu 24 tờ scan T12.');
+                const payload = await res.json();
+                root.KhoanCongStorage.seedVlxLocalMonth({ ...payload, force: true });
+                const nextState = await root.KhoanCongStorage.saveVlxBatchDays({
+                  monthKey: '2026-12',
+                  daysMap: payload.vlxAttendance,
+                  summaryText: 'Nạp dữ liệu chuẩn 24 trang scan T12 (01/12–08/12/2026)',
+                  currentState: ctx.getState(),
+                });
+                ctx.closeModal();
+                if (ctx.currentMonthKey() === '2026-12') {
+                  ctx.setState(nextState);
+                  ensureDraftForDay(nextState, VlxUI.selectedDay);
+                  ctx.renderAll();
+                }
+                ctx.toast('Đã nạp đầy đủ 264 bản ghi của 24 tờ scan Tháng 12 (01/12–08/12/2026)!');
+              } catch (err) {
+                $('btnConfirmDecSeed').disabled = false;
+                ctx.toast(err.message, true);
+              }
+            });
           }
-          ctx.toast('Đã nạp đầy đủ 264 bản ghi của 24 tờ scan Tháng 12 (01/12–08/12/2026)!');
-        } catch (err) { ctx.toast(err.message, true); }
+        );
       });
     }
 

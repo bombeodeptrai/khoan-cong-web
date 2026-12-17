@@ -415,6 +415,16 @@
     return new Date(year, month, 0).getDate();
   }
 
+  function getEffectivePayrollWorkers(workers, entries) {
+    const workedIds = new Set();
+    for (const e of (entries || [])) {
+      if (Number(e.qty) > 0 && Array.isArray(e.workerIds)) {
+        e.workerIds.forEach((id) => workedIds.add(id));
+      }
+    }
+    return (workers || []).filter((w) => w.active !== false || workedIds.has(w.id));
+  }
+
   function calculateMonth({
     year,
     month,
@@ -426,7 +436,8 @@
     onlyApproved = false,
   }) {
     const numDays = daysInMonth(year, month);
-    const activeWorkers = workers.filter((w) => w.active !== false);
+    const defaultActiveWorkers = workers.filter((w) => w.active !== false);
+    const activeWorkers = getEffectivePayrollWorkers(workers, entries);
     const activeIds = new Set(activeWorkers.map((w) => w.id));
     const unitPrices = { ...DEFAULT_SETTINGS.unitPrices, ...(settings.unitPrices || {}) };
     const quotaMeters = Number(settings.quotaMeters ?? DEFAULT_SETTINGS.quotaMeters);
@@ -488,7 +499,7 @@
           : parsePipeCode(e.code, e.name);
         if (!parsed.ok) continue;
 
-        const validCrew = (Array.isArray(e.workerIds) ? e.workerIds : activeWorkers.map((w) => w.id))
+        const validCrew = (Array.isArray(e.workerIds) ? e.workerIds : defaultActiveWorkers.map((w) => w.id))
           .filter((id) => activeIds.has(id));
         const uniqueCrew = [...new Set(validCrew)].sort();
         const sig = uniqueCrew.join(',');
@@ -589,7 +600,8 @@
     totalAmount = Math.round(totalAmount * 100) / 100;
     const overMeters = Math.round((totalMeters - quotaMeters) * 10000) / 10000;
     const totalBonus = overMeters > 0 ? Math.round(overMeters * bonusPerMeter * 100) / 100 : 0;
-    const bonusPerWorker = activeWorkers.length > 0 ? totalBonus / activeWorkers.length : 0;
+    const participatingWorkers = activeWorkers.filter((w) => workerDayWorked[w.id].size > 0).length;
+    const bonusPerWorker = participatingWorkers > 0 ? totalBonus / participatingWorkers : 0;
 
     const workerSummary = activeWorkers.map((w) => {
       let pieceWage = 0;
@@ -597,7 +609,8 @@
         if (b.attendance[w.id] > 0) pieceWage += b.attendance[w.id] * b.perWorkerPay;
       }
       const daysWorked = workerDayWorked[w.id].size;
-      const rawIncome = pieceWage + bonusPerWorker;
+      const workerBonus = daysWorked > 0 ? bonusPerWorker : 0;
+      const rawIncome = pieceWage + workerBonus;
       const minTopUp = (daysWorked > 0 && minMonthlyWage > 0 && rawIncome < minMonthlyWage)
         ? (minMonthlyWage - rawIncome)
         : 0;
@@ -606,7 +619,7 @@
         name: w.name,
         daysWorked,
         pieceWage: Math.round(pieceWage * 100) / 100,
-        bonusWage: Math.round(bonusPerWorker * 100) / 100,
+        bonusWage: Math.round(workerBonus * 100) / 100,
         minTopUp: Math.round(minTopUp * 100) / 100,
         rawIncome: Math.round(rawIncome * 100) / 100,
         totalIncome: Math.round((rawIncome + minTopUp) * 100) / 100,
@@ -631,6 +644,7 @@
         overMeters,
         totalBonus,
         bonusPerWorker,
+        participatingWorkers,
         minMonthlyWage,
         totalDaysWorked: workerSummary.reduce((s, w) => s + w.daysWorked, 0),
         totalWorkerPieceWage: Math.round(workerSummary.reduce((s, w) => s + w.pieceWage, 0) * 100) / 100,
@@ -760,12 +774,45 @@
     return { height: row.height, cells };
   }
 
-  async function exportKhoanCongBuffer({ templateBuffer, year, month, calcResult, workers, settings, entries = [] }) {
+  function buildTotCongFormula(batches, attStartCol, rowNum) {
+    if (!batches || batches.length === 0) return '0';
+    const daySpans = [];
+    for (let i = 0; i < batches.length; i++) {
+      const col = attStartCol + i;
+      const day = batches[i].day;
+      const last = daySpans[daySpans.length - 1];
+      if (last && last.day === day) last.endCol = col;
+      else daySpans.push({ day, startCol: col, endCol: col });
+    }
+    const terms = [];
+    let singleStart = null;
+    let singleEnd = null;
+    const flushSingles = () => {
+      if (singleStart !== null) {
+        terms.push(`COUNTIF(${colLetter(singleStart)}${rowNum}:${colLetter(singleEnd)}${rowNum},">0")`);
+        singleStart = null;
+        singleEnd = null;
+      }
+    };
+    for (const sp of daySpans) {
+      if (sp.startCol === sp.endCol) {
+        if (singleStart === null) singleStart = sp.startCol;
+        singleEnd = sp.endCol;
+      } else {
+        flushSingles();
+        terms.push(`SIGN(COUNTIF(${colLetter(sp.startCol)}${rowNum}:${colLetter(sp.endCol)}${rowNum},">0"))`);
+      }
+    }
+    flushSingles();
+    return terms.length > 0 ? terms.join('+') : '0';
+  }
+
+  async function exportKhoanCongBuffer({ templateBuffer, year, month, calcResult, workers, settings, entries = [], preparedBy = '' }) {
     const wb = new ExcelJS.Workbook();
     await wb.xlsx.load(templateBuffer);
 
     const { batches, daysInMonth: dim } = calcResult;
-    const activeWorkers = workers.filter((w) => w.active !== false);
+    const activeWorkers = getEffectivePayrollWorkers(workers, entries);
     const W = activeWorkers.length;
     const N = batches.length;
     const mm = String(month).padStart(2, '0');
@@ -847,10 +894,16 @@
       const letC = colLetter(c);
       shKhoan.getRow(totalRow).getCell(c).value = { formula: `SUM(${letC}5:${letC}${lastDataRow})` };
     });
+    const totCongColForKhoan = 3 + N;
+    const totCongLetForKhoan = colLetter(totCongColForKhoan);
     shKhoan.getRow(quotaRow).getCell(15).value = Number(settings.quotaMeters ?? 1560);
     shKhoan.getRow(overRow).getCell(15).value = { formula: `O${totalRow}-O${quotaRow}` };
     shKhoan.getRow(bonusRow).getCell(15).value = { formula: `IF(O${overRow}>0,O${overRow}*${Number(settings.bonusPerMeter ?? 4500)},0)` };
-    shKhoan.getRow(perEmpBonusRow).getCell(15).value = { formula: `O${bonusRow}/COUNTA('tính lương cống'!$B$4:$B$${lastEmpRow})` };
+    shKhoan.getRow(perEmpBonusRow).getCell(15).value = W > 0
+      ? { formula: `IF(COUNTIF('tính lương cống'!$${totCongLetForKhoan}$4:$${totCongLetForKhoan}$${lastEmpRow},">0")>0,O${bonusRow}/COUNTIF('tính lương cống'!$${totCongLetForKhoan}$4:$${totCongLetForKhoan}$${lastEmpRow},">0"),0)` }
+      : 0;
+    const cleanPreparedBy = String(preparedBy ?? '').replace(/^(Kế toán|Quản đốc|QC|GĐ Nhà máy)\s*[-·:]\s*/i, '').trim();
+    shKhoan.getRow(totalRow + 6).getCell(3).value = cleanPreparedBy;
     shKhoan.mergeCells(`L${overRow}:N${overRow}`);
 
     const endKhoanRow = totalRow + footerTpls.length;
@@ -994,11 +1047,13 @@
       shTinh.getRow(r).getCell(1).value = eIdx + 1;
       shTinh.getRow(r).getCell(2).value = w.name;
       shTinh.getRow(r).getCell(totCongCol).value = {
-        formula: `SUMPRODUCT(ISNUMBER($C$3:$${attEndLet}$3)*1,C${r}:${attEndLet}${r})`,
+        formula: buildTotCongFormula(batches, attStartCol, r),
       };
-      shTinh.getRow(r).getCell(wageSumCol).value = { formula: `SUM(${wageStartLet}${r}:${wageEndLet}${r})` };
+      shTinh.getRow(r).getCell(wageSumCol).value = N > 0
+        ? { formula: `SUM(${wageStartLet}${r}:${wageEndLet}${r})` }
+        : 0;
       shTinh.getRow(r).getCell(bonusCol).value = {
-        formula: `IF('lương khoán cống'!$O$${bonusRow}>0,'lương khoán cống'!$O$${bonusRow}/COUNTA($B$4:$B$${lastEmpRow}),0)`,
+        formula: `IF(AND(${totCongLet}${r}>0,'lương khoán cống'!$O$${bonusRow}>0),'lương khoán cống'!$O$${bonusRow}/COUNTIF($${totCongLet}$4:$${totCongLet}$${lastEmpRow},">0"),0)`,
       };
       shTinh.getRow(r).getCell(totIncCol).value = minWage > 0
         ? { formula: `IF(${totCongLet}${r}>0,MAX(${minWage},${wageSumLet}${r}+${bonusLet}${r}),${wageSumLet}${r}+${bonusLet}${r})` }

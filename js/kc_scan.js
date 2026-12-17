@@ -331,16 +331,16 @@ ${JSON.stringify(SAMPLE_1)}`;
           </div>
           <div class="table-wrap">
           <table class="excel-table kc-scan-table" style="font-size:12px">
-            <thead><tr><th>Đ.kính</th><th>Tải</th><th>Dài (m)</th><th>SL</th><th>KĐÂ</th><th>Mã cống</th><th></th></tr></thead>
+            <thead><tr><th>Đ.kính</th><th>Tải</th><th>Dài (m)</th><th>SL</th><th>KĐÂ</th><th>Mã cống</th><th>Xóa</th></tr></thead>
             <tbody>
               ${result.items.map((it, i) => `<tr data-kc-row="${i}">
                 <td><select class="input input-xs" data-kc-f="diam">${DIAMS.map((d) => `<option value="${d}" ${d === it.diam ? 'selected' : ''}>D${d}</option>`).join('')}</select></td>
-                <td><input class="input input-xs" data-kc-f="spec" value="${esc(it.spec)}" style="width:52px" /></td>
-                <td><input class="input input-xs" data-kc-f="length" type="number" step="0.01" value="${esc(it.length)}" style="width:62px" /></td>
-                <td><input class="input input-xs" data-kc-f="qty" type="number" step="1" min="0" value="${esc(it.qty)}" style="width:52px" /></td>
+                <td><input class="input input-xs" data-kc-f="spec" value="${esc(it.spec)}" style="width:54px" /></td>
+                <td><input class="input input-xs" data-kc-f="length" type="number" step="0.01" value="${esc(it.length)}" style="width:66px" /></td>
+                <td><input class="input input-xs" data-kc-f="qty" type="number" step="0.5" min="0" value="${esc(it.qty)}" style="width:56px" /></td>
                 <td style="text-align:center"><input type="checkbox" data-kc-f="kda" ${it.kda ? 'checked' : ''} /></td>
-                <td>${it.match && it.match.ok ? `<code>${esc(it.match.code)}</code>${it.match.isNew ? ' <span class="tag-warn">mã mới</span>' : ''}` : `<span class="tag-err">${esc((it.match && it.match.error) || 'Lỗi')}</span>`}${it.rawText ? `<div class="hint" style="font-size:10.5px">${esc(it.rawText)}</div>` : ''}</td>
-                <td><button type="button" class="btn btn-outline btn-xs" data-kc-del="${i}" title="Bỏ dòng này khỏi kết quả quét (chưa lưu gì)">✕</button></td>
+                <td class="kc-code-cell">${it.match && it.match.ok ? `<code>${esc(it.match.code)}</code>${it.match.isNew ? ' <span class="tag-warn">mã mới</span>' : ''}` : `<span class="tag-err">${esc((it.match && it.match.error) || 'Lỗi')}</span>`}${it.rawText ? `<div class="hint" style="font-size:10.5px;white-space:normal">${esc(it.rawText)}</div>` : ''}</td>
+                <td class="kc-del-cell"><button type="button" class="btn btn-danger btn-xs" data-kc-del="${i}" title="Bỏ dòng này khỏi kết quả quét (chưa lưu gì)">✕</button></td>
               </tr>`).join('')}
             </tbody>
           </table>
