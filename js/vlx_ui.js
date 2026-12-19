@@ -956,7 +956,7 @@
     const vehLines = (master.vehiclesCatalog || []).map((v) => `- ${v.typeName}: ${v.plate} (viết tắt: ${v.shortCodes.join(', ')})`).join('\n');
     return `Bạn là chuyên gia số hóa Bảng chấm công viết tay của Nhà máy VLXD Công ty Kiểu Việt.
 Hãy trích xuất chính xác toàn bộ các dòng công nhân có dữ liệu trong ảnh bảng chấm công.
-Danh sách công nhân chuẩn để đối chiếu tên viết tay (như "Ng Thành Phong" -> "Nguyễn Thành Phong"):
+Danh sách công nhân chuẩn để đối chiếu tên viết tay (như "Ng Thành Phong" -> "Nguyễn Thành Phong"; lưu ý Đội Cống nét viết tay của anh Tùng chữ "Lộc" dấu mũ ô rất dễ nhầm thành móc râu chữ "Lực", cần soi kỹ "Lê Văn Lộc" vs "Nguyễn Văn Lực"):
 ${workerNames}
 
 QUY TẮC BẮT BUỘC:

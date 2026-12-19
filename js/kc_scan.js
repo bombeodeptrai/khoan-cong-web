@@ -166,7 +166,8 @@ Mỗi trang là một ngày, viết theo mẫu:
   Ký hiệu "#" là chữ H viết tay: "#5" = H5, "#30" = H30, "#10" = H10. Đường kính chỉ có 400, 600, 800, 1000, 1200, 1500.
   Chiều dài có thể lẻ như "2,78m" (dấu phẩy là dấu thập phân). Chú ý phân biệt chữ số 1 và 4, 3 và 8, 6 và 0.
 - Dòng cuối bắt đầu bằng "*" hoặc "x": tên gọi của tổ làm trong ngày, cách nhau bằng dấu chấm.
-Tổ hiện có: ${workerNames}. Tên trên sổ thường chỉ là tên gọi (Lâm, Lộc, Lực, Trung, Nhơn, Nghĩa). Chú ý "Lộc" và "Lực" khác nhau ở dấu.
+Tổ hiện có: ${workerNames}. Tên trên sổ thường chỉ là tên gọi (Lâm, Lộc, Lực, Trung, Nhơn, Nghĩa).
+Lưu ý đặc biệt nét chữ viết tay của anh Tùng: chữ "Lộc" viết nhanh nét mũ "ô" đôi khi lệch sang phải trông rất giống móc râu chữ "ư" của "Lực". Bắt buộc soi kỹ dấu mũ "ô" trên đầu chữ (Lộc) khác với móc râu "ư" bên hông phải (Lực), đồng thời đối chiếu chéo với ghi chú "(... nghỉ)" ở đầu trang (người đã ghi nghỉ tuyệt đối không có trong to_lam).
 Kiểm tra lại: tổng số cái của các dòng phải bằng số "Tổng". Nếu không bằng, đọc lại các chữ số.
 ${extraHint ? `Ghi chú thêm: ${extraHint}\n` : ''}
 CHỈ TRẢ VỀ MỘT ĐỐI TƯỢNG JSON, không kèm chữ khác. Ví dụ đúng cho một trang sổ:
@@ -325,6 +326,15 @@ ${JSON.stringify(SAMPLE_1)}`;
           </div>
           <div class="field" style="margin-bottom:6px">
             <label>Tổ làm (bấm để bật/tắt)${result.unmatched.length ? ` · <span style="color:#b91c1c">Chưa khớp: ${esc(result.unmatched.join(', '))}</span>` : ''}${result.absent.length ? ` · Nghỉ: ${esc(result.absent.join(', '))}` : ''}</label>
+            ${(() => {
+              const lucW = workers.find((w) => /\bLực$/i.test(w.name));
+              const locW = workers.find((w) => /\bLộc$/i.test(w.name));
+              if (lucW && locW && crewSet.has(lucW.id) !== crewSet.has(locW.id)) {
+                const working = crewSet.has(locW.id) ? 'Lộc đi làm · Lực nghỉ' : 'Lực đi làm · Lộc nghỉ';
+                return `<div class="tag-warn" style="margin-bottom:6px;display:inline-block">⚠ Kiểm tra kỹ nét chữ anh Tùng (Lộc / Lực): đang nhận <strong>${working}</strong></div>`;
+              }
+              return '';
+            })()}
             <div class="crew-chips">
               ${workers.map((w) => `<button type="button" class="crew-chip ${crewSet.has(w.id) ? 'on' : ''}" data-kc-crew="${esc(w.id)}">${crewSet.has(w.id) ? '✓ ' : ''}${esc(w.name)}</button>`).join('')}
             </div>
